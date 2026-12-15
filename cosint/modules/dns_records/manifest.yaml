@@ -1,0 +1,155 @@
+# modules/dns_records/manifest.yaml
+# Module par defaut COSINT 2.0 : enregistrements DNS publics d'un domaine
+# (A, AAAA, MX, NS, TXT, _dmarc), puis, depuis la 1.1.0 qui absorbe l'ancien
+# module du Market « DNS avance », CAA, SOA, DS, HTTPS, MTA-STS, TLS-RPT,
+# BIMI et nom inverse (PTR) de deux adresses au plus, via l'API JSON de
+# Google Public DNS. Accepte aussi un e-mail : seul son domaine est
+# interroge (MX, TXT, _dmarc), jamais les enregistrements en plus.
+
+api_version: "1.0.0"
+slug: dns_records
+kind: domain
+version: "1.1.0"
+trust_tier: bundled
+name: "DNS Records (Google Public DNS JSON)"
+description: "Enregistrements DNS publics d'un domaine (A, AAAA, MX, NS, TXT, DMARC, puis CAA, SOA, DNSSEC, HTTPS, MTA-STS, TLS-RPT, BIMI et nom inverse des adresses) : IP, serveurs de messagerie, fournisseur e-mail, services vérifiés, autorités de certification autorisées, signature DNSSEC. Sur un e-mail, seul son domaine est lu (MX, TXT, DMARC)."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - domain
+  - email
+
+scope:
+  domains:
+    - dns.google
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 3
+  backoff_on_429: exponential
+  per_target_timeout_s: 40
+
+legal_notice:
+  fr: |
+    Ce module lit des enregistrements DNS publics via l'API JSON documentée
+    de Google Public DNS (dns.google), sans clé. Les données DNS sont
+    publiques par conception ; aucune boîte aux lettres n'est contactée et
+    aucune donnée personnelle n'est recherchée. Requêtes : pour un domaine,
+    6 de base (A, AAAA, MX, NS, TXT, DMARC) puis, si le domaine existe, 7 en
+    plus (CAA, SOA, DS, HTTPS, MTA-STS, TLS-RPT, BIMI) et le nom inverse de
+    2 adresses au plus, soit 13 à 15 ; pour un e-mail, 3 sur son domaine
+    seul (MX, TXT, DMARC), jamais les requêtes en plus ; pour une adresse IP
+    seule, aucune. Données lues : adresses IP, serveurs de messagerie et de
+    noms, SPF, DMARC, jetons TXT de vérification, autorités de certification
+    (CAA), serveur maître et numéro de série du SOA, état DNSSEC,
+    enregistrement HTTPS, politiques MTA-STS, TLS-RPT et BIMI, noms inverses.
+    Jamais renvoyés : le contact du SOA, les CAA iodef, la partie locale des
+    adresses de rapport TLS-RPT ; toute autre boîte aux lettres trouvée dans
+    ces enregistrements en plus est masquée. En revanche, les adresses de
+    rapport DMARC (rua, ruf) sont renvoyées telles que le domaine les publie
+    (en général des adresses de rôle). Le nom inverse d'une adresse peut
+    exceptionnellement désigner un particulier (son accès Internet). Google
+    voit chaque question ; les serveurs de noms du domaine, et ceux de la
+    zone inverse, la voient venir de Google et non de votre adresse IP
+    (paramètre edns_client_subnet=0.0.0.0/0). Conditions de Google Public
+    DNS non relues, ni pour la 1.0.0 ni pour les types ajoutés en 1.1.0
+    (aucune date de lecture notée, voir LEGAL.md). Base légale : intérêt
+    légitime (RGPD art. 6.1.f). Usage de l'API documentée sans contourner
+    ses limites, robots.txt respecté, débit prudent (1 requête par seconde).
+  en: |
+    This module reads public DNS records through Google Public DNS's
+    documented JSON API (dns.google), without a key. DNS data is public by
+    design; no mailbox is contacted and no personal data is searched.
+    Requests: for a domain, 6 basic ones (A, AAAA, MX, NS, TXT, DMARC) then,
+    if the domain exists, 7 more (CAA, SOA, DS, HTTPS, MTA-STS, TLS-RPT,
+    BIMI) and the reverse name of at most 2 addresses, 13 to 15 in all; for
+    an e-mail, 3 on its domain only (MX, TXT, DMARC), never the extra ones;
+    for a bare IP address, none. Data read: IP addresses, mail and name
+    servers, SPF, DMARC, TXT verification tokens, certificate authorities
+    (CAA), SOA primary server and serial number, DNSSEC state, HTTPS record,
+    MTA-STS, TLS-RPT and BIMI policies, reverse names. Never returned: the
+    SOA contact, CAA iodef entries, the local part of TLS-RPT report
+    addresses; any other mailbox found in these extra records is masked. On
+    the other hand, DMARC report addresses (rua, ruf) are returned as the
+    domain publishes them (usually role addresses). The reverse name of an
+    address can occasionally point to a private individual (their Internet
+    access). Google sees every question; the domain's name servers, and
+    those of the reverse zone, see it coming from Google, not from your IP
+    address (parameter edns_client_subnet=0.0.0.0/0). Google Public DNS
+    terms not re-read, neither for 1.0.0 nor for the record types added in
+    1.1.0 (no reading date recorded, see LEGAL.md). Legal basis:
+    legitimate interest (GDPR art. 6.1.f). It uses the documented API
+    without bypassing its limits, obeys robots.txt and uses a conservative
+    rate (1 request per second).
+
+legal:
+  tos_url: "https://developers.google.com/speed/public-dns/terms"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://developers.google.com/speed/public-dns/docs/doh/json"
+  - "https://dns.google/"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+    - "unusual traffic"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - ip_address
+  - mx_host
+  - mail_provider
+  - accepts_mail
+  - nameserver
+  - spf
+  - dmarc
+  - email
+  - dns_record
+  - soa_serial
+  - dnssec
+  - https_record
+  - mta_sts
+  - tls_rpt
+  - bimi
+  - domain
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - dns
+  - domain
+  - email
+  - dnssec
+  - infrastructure

@@ -187,6 +187,16 @@
 .hm-side__foot .tu-launch__new {
   margin-left: auto;
 }
+/* v2.0 (T-0017) : pastille du bouton « Outils de recherche » tant que les outils n'ont jamais
+   été choisis — même forme que celle du tutoriel ; l'infobulle du bouton dit ce qu'elle signifie. */
+.hm-action__dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
 
 /* ——— Zone principale : liste des tableaux ——— */
 .hm-main {
@@ -211,6 +221,61 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+}
+
+/* v2.0 (T-0017) : carte « Nouveau en 2.0 », au-dessus de la liste. Sobre : un filet d'accent à
+   gauche, le texte, deux boutons qui passent sous le texte quand la place manque, « Masquer ». */
+.hm-news {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-3) 40px var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+}
+.hm-news__text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.hm-news__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.hm-news__body {
+  margin: 3px 0 0;
+  max-width: 72ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.hm-news__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.hm-news__dismiss {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+/* v2.0 (T-0017) : fenêtre « Nouveautés 2.0 » (components/onboarding/WhatsNewDialog.tsx). */
+.hm-whatsnew {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
 }
 .hm-joinbar__row {
   display: flex;
@@ -388,6 +453,44 @@
   .hm-board__date,
   .hm-board--head .hm-board__main span:nth-child(3) {
     display: none;
+  }
+}
+
+/* Fenêtre basse (zoom au-delà d'environ 115 %) : la barre latérale resserre ses espaces pour que
+   « Paramètres » reste à l'écran. Rien n'est masqué ; au-delà de 520 px de haut, rien ne change. */
+@media (max-height: 520px) {
+  .hm-side {
+    gap: var(--sp-3);
+    padding-top: var(--sp-3);
+    padding-bottom: var(--sp-2);
+  }
+  .hm-screen--branded .hm-brand {
+    padding-bottom: var(--sp-2);
+  }
+  /* v2.0 (T-0017) : 4 px au lieu de 5, et un pied un peu plus serré : la ligne « Outils de
+     recherche » s'ajoute sans faire sortir la signature (mesuré à 680 × 430, fr et pl). */
+  .hm-side .hm-action,
+  .hm-side__foot .tu-launch {
+    padding-block: 4px;
+  }
+  .hm-side__foot {
+    gap: 1px;
+  }
+  .hm-side .hm-action--primary {
+    margin-bottom: var(--sp-1);
+    padding-block: 6px;
+  }
+  .hm-side__note {
+    margin-bottom: var(--sp-1);
+    padding-block: 5px;
+  }
+  .hm-brand__author {
+    margin-top: var(--sp-1);
+  }
+  /* v2.0 (T-0017) : la carte « Nouveau en 2.0 » se resserre aussi (rien n'est masqué). */
+  .hm-news {
+    margin-bottom: var(--sp-3);
+    padding-block: var(--sp-2);
   }
 }
 

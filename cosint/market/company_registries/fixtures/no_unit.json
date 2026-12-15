@@ -1,0 +1,44 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://data.brreg.no/enhetsregisteret/api/enheter/900000014"
+    }
+  },
+  "organisasjonsnummer": "900000014",
+  "navn": "COSINT PROBE AS",
+  "organisasjonsform": {
+    "kode": "AS",
+    "beskrivelse": "Aksjeselskap"
+  },
+  "forretningsadresse": {
+    "adresse": [
+      "Eksempelveien 1"
+    ],
+    "kommune": "OSLO",
+    "kommunenummer": "0301",
+    "land": "Norge",
+    "landkode": "NO",
+    "postnummer": "0001",
+    "poststed": "OSLO"
+  },
+  "postadresse": {
+    "adresse": [
+      "Postboks 1"
+    ],
+    "postnummer": "0001",
+    "poststed": "OSLO",
+    "land": "Norge"
+  },
+  "naeringskode1": {
+    "kode": "62.010",
+    "beskrivelse": "Programmeringstjenester"
+  },
+  "hjemmeside": "www.cosint-probe.example",
+  "telefon": "00 00 00 00",
+  "antallAnsatte": 12,
+  "konkurs": false,
+  "underAvvikling": false,
+  "underTvangsavviklingEllerTvangsopplosning": false,
+  "registreringsdatoEnhetsregisteret": "2001-02-03",
+  "stiftelsesdato": "2001-01-15"
+}

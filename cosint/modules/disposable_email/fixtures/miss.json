@@ -1,0 +1,10 @@
+{
+  "_comment": "Domaines absents de la liste : le module emet domain + disposable=false (confiance 0.60, l'absence ne prouve rien). Cibles invalides : zero Finding.",
+  "not_listed": [
+    {"target": "someone@gmail.com", "kind": "email", "domain": "gmail.com", "disposable": "false"},
+    {"target": "gmail.com", "kind": "domain", "domain": "gmail.com", "disposable": "false"},
+    {"target": "http://WWW.Example.org:8080/path", "kind": "domain", "domain": "example.org", "disposable": "false"},
+    {"target": "contact@bücher.de", "kind": "email", "domain": "xn--bcher-kva.de", "disposable": "false"}
+  ],
+  "invalid": ["", "   ", "cosint_probe", "user@", "user@localhost", "user@[192.168.0.1]", "10.0.0.12", "a..b.com", "-bad-.com"]
+}

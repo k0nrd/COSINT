@@ -32,7 +32,12 @@
   gap: var(--sp-1);
   /* Gauche et droite grandissent à parts égales : le champ de recherche reste centré. */
   flex: 1 1 0;
-  min-width: 0;
+  /* v2.0 (T-0038) — plancher : Accueil (30 px) + › + un bout de titre. Avec `min-width: 0`, la
+     gauche tombait à 0 px dès 110 % de zoom (la droite, `min-width: max-content`, prenait toute
+     la place) : Accueil passait SOUS le champ de recherche et un clic dessus l'ouvrait. Avec ce
+     plancher, c'est le champ de recherche (le seul à pouvoir rétrécir) qui cède, puis les paliers
+     de plus bas (@media) qui resserrent la droite. */
+  min-width: 96px;
 }
 .bd-topbar__right {
   display: flex;
@@ -51,12 +56,18 @@
    recherche du tableau (saisie, options, navigation) juste en dessous. */
 .bd-topbar__search {
   flex: 0 1 340px;
-  min-width: 120px;
+  /* v2.0 (T-0038) — le champ cède seul quand la barre manque de place (la gauche et la droite ont
+     un plancher) et descend jusqu'à sa loupe : 34 px = bordures (2 × 1 px) + padding (2 × 9 px) +
+     loupe (14 px), qui reste centrée. Son libellé disparaît alors tout seul (@container plus bas). */
+  min-width: 34px;
+  /* Le champ est le conteneur de sa propre requête : le libellé se masque selon la largeur DU
+     CHAMP, pas selon celle de la fenêtre (en solo à 853 px il a de la place : il garde son texte). */
+  container-type: inline-size;
   height: 30px;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: 0 10px;
+  padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg);
@@ -84,6 +95,49 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* v2.0 (T-0018, repris par T-0038) — fenêtre minimale (1 024 px) et fort zoom : la largeur utile
+   en pixels CSS est celle de la fenêtre divisée par le zoom (592 px à 173 %). La droite de la barre
+   (annuler/rétablir, journal, connexion, présence, accès, Partage, Export, Paramètres) ne rétrécit
+   pas ; pour que rien ne sorte de l'écran ni ne passe sous un autre contrôle, même avec 8 membres
+   et en polonais, le champ de recherche cède d'abord (jusqu'à sa loupe), puis la droite se
+   resserre par PALIERS, du moins au plus gênant. Aucun bouton n'est caché : seuls des libellés
+   disparaissent, le nom accessible (aria-label) et l'infobulle restent.
+   Seuils mesurés sur la barre réelle (zoom 100 → 173 %, 1 à 8 membres, fr/en/pl, deux vues). */
+
+/* 1) Champ de recherche trop étroit pour son texte (loupe + 8 px + au moins ~60 px de texte +
+   bordures et marges ≈ 110 px) : il se réduit à sa loupe. */
+@container (max-width: 109px) {
+  .bd-topbar__search-label {
+    display: none;
+  }
+}
+/* 2) La droite se resserre, le libellé de la connexion est plafonné. */
+@media (max-width: 840px) {
+  .bd-topbar__right {
+    gap: var(--sp-1);
+  }
+  /* Ellipse déjà posée plus bas ; aria-label et title gardent l'état complet. Sélecteur plus
+     précis que la règle de base, qui vient après dans le fichier et l'écraserait sinon. */
+  .bd-status.bd-status--topbar .bd-status__label {
+    max-width: 90px;
+  }
+}
+/* 3) Partage devient une icône (sélecteur à deux classes : plus fort que .cm-btn de base.css). */
+@media (max-width: 760px) {
+  .bd-topbar .bd-topbar__share {
+    padding: 6px;
+  }
+  .bd-topbar__share-label {
+    display: none;
+  }
+}
+/* 4) La pastille de connexion se réduit à son point (couleur de l'état) ; un clic ouvre toujours
+   le diagnostic. */
+@media (max-width: 680px) {
+  .bd-status.bd-status--topbar .bd-status__label {
+    display: none;
+  }
 }
 /* Annuler / rétablir, séparés du reste par un filet. */
 .bd-topbar__history {

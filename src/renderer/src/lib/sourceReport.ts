@@ -2,9 +2,15 @@
  * Génération du « Rapport des sources » en Markdown (§4).
  * Liste structurée : pour chaque source, sa fiabilité/crédibilité, sa date, son
  * URL et les éléments du tableau qui lui sont rattachés (liens « source de »).
+ *
+ * Le fichier est ouvert ailleurs que dans COSINT : toute valeur qui n'est pas un texte
+ * traduit de l'application passe par lib/markdownSafe (ni image, ni lien, ni balise).
  */
 import type { BoardEdgeData, BoardMeta, BoardNodeData } from '@/types'
 import { resolveSourceAttachments } from '@/lib/entities'
+// Valeurs libres : `mdValue`, `mdItem` (tête d'élément de liste) et `mdHeading` (titre),
+// partagés avec le journal des recherches et la liste de résultats (lib/markdownSafe.ts).
+import { mdHeading, mdItem, mdUrl, mdValue } from '@/lib/markdownSafe'
 import { hasStatusBadge, statusDef } from '@/lib/status'
 import { t, formatDateTime, type MessageKey } from '@/i18n'
 
@@ -44,7 +50,7 @@ export function buildSourceReport(
   const lines: string[] = []
   lines.push(`# ${t('report.title')}`)
   lines.push('')
-  lines.push(`**${t('report.board')} :** ${meta.title || t('board.untitled')}`)
+  lines.push(`**${t('report.board')} :** ${mdValue(meta.title || t('board.untitled'))}`)
   lines.push(`**${t('report.generatedAt')} :** ${formatDateTime(generatedAt)}`)
   lines.push('')
 
@@ -60,21 +66,22 @@ export function buildSourceReport(
   })
 
   for (const source of sorted) {
-    lines.push(`## ${nodeLabel(source)}`)
+    lines.push(`## ${mdHeading(nodeLabel(source))}`)
     lines.push('')
     const type = source.sourceType ? t(`sourceType.${source.sourceType}` as Parameters<typeof t>[0]) : ''
-    if (type) lines.push(`- **${t('source.type')} :** ${type}`)
+    if (type) lines.push(`- **${t('source.type')} :** ${mdValue(type)}`)
     // Badge de statut de la source (§3 v1.5).
     if (hasStatusBadge(source.status)) {
       lines.push(`- **${t('status.badge.label')} :** ${t(statusDef(source.status).labelKey)}`)
     }
     lines.push(
-      `- **${t('report.reliability')} :** ${source.reliability || t('report.unset')}` +
-        (source.credibility ? ` / ${t('report.credibility')} ${source.credibility}` : '')
+      `- **${t('report.reliability')} :** ${source.reliability ? mdValue(source.reliability) : t('report.unset')}` +
+        (source.credibility ? ` / ${t('report.credibility')} ${mdValue(source.credibility)}` : '')
     )
     const consulted = fieldValue(source, 'field.consultedAt')
-    if (consulted) lines.push(`- **${t('report.date')} :** ${consulted}`)
-    if (source.content.trim() !== '') lines.push(`- **${t('report.url')} :** ${source.content}`)
+    if (consulted) lines.push(`- **${t('report.date')} :** ${mdValue(consulted)}`)
+    const url = source.content.trim()
+    if (url !== '') lines.push(`- **${t('report.url')} :** ${mdUrl(url)}`)
 
     // Éléments rattachés à cette source (quelle que soit l'orientation du lien).
     const attached = (attachments.get(source.id) ?? [])
@@ -86,7 +93,7 @@ export function buildSourceReport(
     if (attached.length === 0) {
       lines.push(`- _${t('report.noAttached')}_`)
     } else {
-      for (const node of attached) lines.push(`- ${nodeLabel(node)}${statusSuffix(node)}`)
+      for (const node of attached) lines.push(`- ${mdItem(nodeLabel(node))}${statusSuffix(node)}`)
     }
     lines.push('')
   }

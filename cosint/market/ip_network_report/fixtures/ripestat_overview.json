@@ -1,0 +1,17 @@
+{
+  "messages": [],
+  "version": "1.3",
+  "data_call_name": "prefix-overview",
+  "data_call_status": "supported",
+  "status": "ok",
+  "status_code": 200,
+  "data": {
+    "is_less_specific": true,
+    "announced": true,
+    "asns": [{"asn": 15169, "holder": "GOOGLE - Google LLC"}],
+    "related_prefixes": [],
+    "resource": "8.8.8.0/24",
+    "type": "prefix",
+    "block": {"resource": "8.0.0.0/8", "desc": "Administered by ARIN", "name": "IANA IPv4 Address Space Registry"}
+  }
+}

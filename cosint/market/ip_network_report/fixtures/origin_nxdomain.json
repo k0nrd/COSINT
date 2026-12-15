@@ -1,0 +1,5 @@
+{
+  "Status": 3,
+  "Question": [{"name": "origin.asn.cymru.com.", "type": 16}],
+  "Authority": [{"name": "asn.cymru.com.", "type": 6, "TTL": 300, "data": "ns.example.org. hostmaster.example.org. 1 2 3 4 5"}]
+}

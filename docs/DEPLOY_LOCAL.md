@@ -39,22 +39,25 @@ The organization names, subtitles and colours in the examples are yours to adapt
 9. [Provisioning the workstations](#9-provisioning-the-workstations)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Day-to-day operation](#11-day-to-day-operation)
+12. [Modules in an organization](#12-modules-in-an-organization)
 
 ---
 
 ## 1. What you are installing
 
-The signalling server is a **WebSocket relay of about 140 lines**, with a single dependency
+The signalling server is a **WebSocket relay of about 200 lines**, with a single dependency
 (`ws`). Its only job is to introduce peers to each other.
 
 | Item | Does it pass through the server? |
 | --- | --- |
 | Board content (entities, links, images) | **No** — directly peer to peer, AES-GCM encrypted |
 | Nicknames, share codes, session secrets | **No** |
-| Room identifiers | Yes, but HKDF-derived — not reversible |
+| Room identifiers | Yes, derived from the share code by a fast HKDF — a very determined attacker who can see the server could in theory recover the code by exhaustive search (see [SECURITY.md](../SECURITY.md#share-code-strength)) |
 | Peer-introduction messages | Yes, encrypted |
+| Workstation IP addresses, and which ones share a room | **Yes** |
 
-Practical consequence: **compromising the server grants access to no investigation.** The
+Practical consequence: **compromising the server grants access to no investigation**, apart
+from the theoretical exhaustive search of the share code (row "Room identifiers" above). The
 access control described below exists to stop third parties from *using your relay* and to
 reduce the attack surface — not to protect the data, which cryptography already protects.
 
@@ -580,9 +583,11 @@ Parser constraints: `cosintOrgProfile` must equal `1`, `signalingUrl` must be `w
 `wss://` (≤ 300 characters), token ≤ 512, organization ≤ 60. The `organization` field is
 indicative only — the name actually displayed comes from the server.
 
-**On each workstation**: Settings → Network → Organization profile → **Import**, review,
-save. 100 % local mode, address and token are set in one go; logo and title arrive from the
-server on connection.
+**On each workstation**: Settings → Network → pick **100% local (self-hosted)** (the
+"Organization profile" block only shows in this mode) → **Import a profile**, review, then
+**Save**. Importing only fills the Settings form: nothing applies until you click "Save".
+Mode, address and token are set in one go; logo and title arrive from the server on
+connection. Module lookups are then blocked: see [§12](#12-modules-in-an-organization).
 
 > **This file contains the token in clear text.** Distribute it by USB key or internal
 > share, never by e-mail or consumer messaging. Treat it as a secret: `chmod 600`, and
@@ -687,6 +692,46 @@ sudo tr '\0' '\n' < /proc/$(systemctl show -p MainPID --value cosint-signaling)/
 ```
 
 A difference between the two means a forgotten `daemon-reload` or `restart`.
+
+---
+
+## 12. Modules in an organization
+
+Since 2.0, COSINT runs lookup modules, most of which query public websites. Know this before
+planning them for a fleet of workstations.
+
+### In 100 % local mode, no lookup
+
+A `.cosint-org` profile puts the workstation in 100 % local mode when you click **Save** (see
+[§9](#automatic-provisioning-the-cosint-org-file), with its warning: the file holds the token
+in clear text, it is a secret). This mode blocks:
+
+- preparing Python;
+- lookups by every module, offline ones included;
+- installing and running add-ons;
+- downloading profile photos.
+
+Installing a module from the Market is still possible.
+
+The "Server access token" field only exists in 100 % local mode, and what it holds is only
+sent in that mode. Lookups need standard mode, which contacts public services by default:
+check the "What the app will contact" recap.
+
+### On a workstation that runs lookups
+
+- **Python 3.11 to 3.14**, installed on each workstation. The **Set up the Python
+  environment** button downloads from PyPI the dependencies pinned in a hash-checked lock
+  file. No internal mirror: `pip.ini`, `pip.conf` and `PIP_*` variables are ignored.
+  `HTTP_PROXY` and `HTTPS_PROXY` are passed on to pip. To be redone when a COSINT update
+  changes the lock file.
+- **Mandatory proxy: online module lookups are impossible.** Modules and profile photos
+  connect directly, even when a proxy is set on the workstation. Offline modules (phone
+  number, disposable e-mail address) still work.
+- **Internal certificate authority** (TLS inspection): online module lookups fail. The engine
+  uses its own list of authorities and reads neither the Windows certificate store nor
+  `SSL_CERT_FILE`.
+- **AppLocker / WDAC**: COSINT runs programs from `%APPDATA%\COSINT` (`python-env`,
+  `addons`). A rule that forbids it blocks modules and add-ons.
 
 ---
 

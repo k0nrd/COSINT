@@ -1,0 +1,153 @@
+# modules/email_footprint/manifest.yaml
+# Empreinte publique d'une adresse e-mail : ce que son titulaire a publie
+# lui-meme, et rien que les signaux qu'aucun autre module ne donne.
+# A) analyse hors ligne (type de fournisseur, adresse de fonction, forme
+#    canonique, service d'alias, pseudo possible) ;
+# B) Libravatar : empreinte SHA-256, redirection non suivie ;
+# E) GitHub : recherche par adresse publique de profil + un appel de
+#    confirmation ;
+# C) dns.google : enregistrement SRV d'un serveur d'avatars du domaine.
+# GET uniquement, sans cle, 4 requetes au plus. Aucun formulaire d'inscription,
+# de connexion ou de mot de passe oublie, aucune sonde SMTP.
+# Nom affiche (champ `name`, le meme dans toutes les langues pour un module
+# livre) : « Empreinte publique d'une adresse e-mail ». Nom anglais de la
+# specification, pour memoire : "E-mail public footprint".
+
+api_version: "1.0.0"
+slug: email_footprint
+kind: email
+version: "1.1.0"
+trust_tier: bundled
+name: "Empreinte publique d’une adresse e-mail"
+description: "Empreinte publique d’une adresse e-mail : ce que son titulaire a publié lui-même (avatar Libravatar, profil GitHub affichant l’adresse) et le type d’adresse (webmail, domaine propre, alias, fonction)."
+license: MIT
+runtime: async
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - email
+
+scope:
+  domains:
+    - seccdn.libravatar.org
+    - api.github.com
+    - dns.google
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 30
+
+robots_override: false
+
+# L'adresse en clair part vers un service (GitHub), son empreinte vers un autre.
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Ce module montre ce que le titulaire d’une adresse e-mail a publié
+    lui-même, en lecture seule et sans clé. « Trouvé » veut dire : publié par
+    le titulaire (un avatar Libravatar, un profil GitHub qui affiche cette
+    adresse). « Rien trouvé »
+    veut dire : rien de publié sur ces services ; cela ne dit pas que
+    l’adresse est inutilisée, invalide ou sans compte. Le module ne sait pas
+    dire si la boîte existe : il n’utilise aucun formulaire d’inscription, de
+    connexion ou de mot de passe oublié, et n’interroge jamais le serveur de
+    messagerie de l’adresse. La personne cherchée n’est pas contactée. Ce qui
+    quitte votre poste : l’empreinte SHA-256 de l’adresse vers Libravatar,
+    l’adresse en clair vers GitHub, le nom de domaine seul vers Google Public
+    DNS. GitHub compte ses quotas par
+    adresse IP : derrière un VPN partagé ils sont souvent épuisés, la source
+    est alors ignorée et la synthèse le dit. Le « pseudo possible » est une
+    déduction de la partie locale, pas un constat ; un alias ou une adresse de
+    fonction ne désigne pas une personne. Les requêtes partent de votre
+    adresse IP, visible des services interrogés ; pour une enquête sensible,
+    activez un VPN avant de lancer. Base légale : intérêt légitime (RGPD
+    art. 6.1.f).
+  en: |
+    This module shows what the owner of an e-mail address published
+    themselves, read-only and without a key. "Found" means: published by the
+    owner (a Libravatar avatar, a GitHub profile that displays this address). "Nothing found" means:
+    nothing published on these services; it does not mean the address is
+    unused, invalid or without accounts. The module cannot tell whether the
+    mailbox exists: it uses no sign-up, login or password-reset form, and
+    never queries the mail server of the address. The person searched is not
+    contacted. What leaves your computer: the SHA-256 hash of the address to
+    Libravatar, the clear address to GitHub, the domain name only to Google
+    Public DNS. GitHub counts its quotas per
+    IP address: behind a shared VPN they are often spent, the source is then
+    skipped and the summary says so. The "possible username" is derived from
+    the local part, not observed; an alias or a role address does not
+    designate a person. Requests leave from your own IP address, which the
+    services contacted can see; for a sensitive investigation, turn on a VPN
+    first. Legal basis: legitimate interest (GDPR art. 6.1.f).
+
+legal:
+  tos_url: "https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies"
+  robots_checked_at: "2026-11-17T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - owner_published_identity
+    - email_to_identity_link
+    - technical_metadata
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://wiki.libravatar.org/api/"
+  - "https://seccdn.libravatar.org/"
+  - "https://docs.github.com/en/search-github/searching-on-github/searching-users"
+  - "https://docs.github.com/en/rest/users/users#get-a-user"
+  - "https://api.github.com/"
+  - "https://developers.google.com/speed/public-dns/docs/doh/json"
+  - "https://dns.google/"
+
+blocked_signals:
+  http_status: [403, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - email_provider_class
+  - role_address
+  - canonical_address
+  - alias_service
+  - possible_username
+  - avatar_url
+  - avatar_server
+  - profile_url
+  - username
+  - lookup_summary
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - email
+  - libravatar
+  - github
+  - footprint

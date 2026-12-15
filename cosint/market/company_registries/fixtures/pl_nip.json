@@ -1,0 +1,34 @@
+{
+  "result": {
+    "subject": {
+      "name": "PRZYKŁAD SPÓŁKA AKCYJNA",
+      "nip": "9990000014",
+      "statusVat": "Czynny",
+      "regon": "000000019",
+      "pesel": null,
+      "krs": "0000000019",
+      "residenceAddress": null,
+      "workingAddress": "PRZYKŁADOWA 1/2, 00-001 WARSZAWA",
+      "representatives": [
+        {
+          "companyName": null,
+          "firstName": "JAN",
+          "lastName": "PRZYKLADOWY",
+          "nip": null,
+          "pesel": null
+        }
+      ],
+      "authorizedClerks": [],
+      "partners": [],
+      "registrationLegalDate": "2003-12-31",
+      "removalDate": null,
+      "accountNumbers": [
+        "00000000000000000000000001",
+        "00000000000000000000000002"
+      ],
+      "hasVirtualAccounts": false
+    },
+    "requestDateTime": "17-11-2026 01:56:49",
+    "requestId": "fixture-0001"
+  }
+}

@@ -1,0 +1,139 @@
+# market/ip_network_report/manifest.yaml
+# Module du Market "domain" : « qui exploite cette adresse ». Operateur reseau
+# (AS d'origine) et prefixe annonce via la zone DNS publique de Team Cymru,
+# interrogee par dns.google (RIPEstat en secours) ; service d'hebergement ou de
+# diffusion d'apres les plages officielles LIVREES avec le module (data/ranges,
+# aucune requete) ; presence dans la liste des relais de sortie Tor (IPv4).
+# Un nom d'hote est d'abord resolu par dns.google.
+
+api_version: "1.0.0"
+slug: ip_network_report
+kind: domain
+version: "1.0.1"
+trust_tier: local
+name: "Rapport réseau d’une adresse IP"
+description: "Indique quel réseau annonce une adresse IP (opérateur, préfixe), si elle appartient à une plage officielle de Google, Cloudflare, Fastly, Oracle ou GitHub, et si c’est un relais de sortie Tor."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - domain
+
+scope:
+  domains:
+    - dns.google
+    - stat.ripe.net
+    - check.torproject.org
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 30
+
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Ce module dit quel réseau exploite une adresse IP publique. L’adresse est
+    envoyée à Google Public DNS, qui interroge la zone publique de Team Cymru
+    (numéro et nom du réseau d’origine, préfixe annoncé) ; si cette source ne
+    répond pas, une requête de secours part vers RIPEstat (RIPE NCC). Un nom
+    d’hôte est d’abord résolu par Google Public DNS. Le service d’hébergement
+    ou de diffusion vient de plages officielles livrées avec le module (aucune
+    requête) : il vaut à la date du relevé affichée. La liste des relais de
+    sortie Tor est téléchargée entière et comparée sur votre poste : le projet
+    Tor ne reçoit pas l’adresse cherchée. Les requêtes DNS sont faites sans
+    « EDNS Client Subnet » : Team Cymru et les serveurs du domaine cherché ne
+    voient que Google. Aucune donnée de personne n’est recherchée ; le
+    contact d’abus n’est pas demandé ; le nom d’un réseau est celui que son
+    titulaire a publié. Base légale : intérêt légitime (RGPD art. 6.1.f). Une
+    recherche à la demande, respect de robots.txt. Les requêtes partent de votre adresse IP, visible des services
+    interrogés ; pour une enquête sensible, activez un VPN avant de lancer.
+  en: |
+    This module tells which network operates a public IP address. The address
+    is sent to Google Public DNS, which queries Team Cymru's public zone
+    (origin network number and name, announced prefix); if that source does
+    not answer, one fallback request goes to RIPEstat (RIPE NCC). A host name
+    is first resolved through Google Public DNS. The hosting or delivery
+    service comes from official ranges shipped with the module (no request):
+    it holds as of the snapshot date shown. The Tor exit list is downloaded
+    whole and compared on your computer: the Tor Project does not receive the
+    address you look up. DNS queries are sent without "EDNS Client Subnet":
+    Team Cymru and the name servers of the domain you look up only see
+    Google. No data about persons is looked for; the abuse contact is not
+    requested; a network's name is the one its holder published. Legal
+    basis: legitimate interest (GDPR art. 6.1.f). One lookup on demand,
+    robots.txt respected. Requests leave from your own IP
+    address, which the services contacted can see; for a sensitive
+    investigation, turn on a VPN first.
+
+legal:
+  tos_url: "https://www.team-cymru.com/ip-asn-mapping"
+  robots_checked_at: "2026-11-17T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - ip_routing
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://www.team-cymru.com/ip-asn-mapping"
+  - "https://dns.google/"
+  - "https://developers.google.com/speed/public-dns/docs/doh/json"
+  - "https://stat.ripe.net/docs/02.data-api/prefix-overview.html"
+  - "https://check.torproject.org/torbulkexitlist"
+  - "https://www.gstatic.com/ipranges/cloud.json"
+  - "https://www.gstatic.com/ipranges/goog.json"
+  - "https://www.cloudflare.com/ips-v4"
+  - "https://api.fastly.com/public-ip-list"
+  - "https://docs.oracle.com/en-us/iaas/tools/public_ip_ranges.json"
+  - "https://api.github.com/meta"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - network_operator
+  - announced_prefix
+  - cloud_service
+  - tor_exit
+  - analysed_address
+  - lookup_summary
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - ip
+  - network
+  - asn
+  - bgp
+  - cloud
+  - tor

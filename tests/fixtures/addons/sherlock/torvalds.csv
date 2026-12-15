@@ -1,0 +1,26 @@
+username,name,url_main,url_user,exists,http_status,response_time_s
+torvalds,7Cups,https://www.7cups.com/,https://www.7cups.com/@torvalds,Claimed,202,2.4532435000000987
+torvalds,9GAG,https://www.9gag.com/,https://www.9gag.com/u/torvalds,Claimed,200,4.773330600000918
+torvalds,Airliners,https://www.airliners.net/,https://www.airliners.net/user/torvalds/profile/photos,Claimed,202,2.5246874000004027
+torvalds,Apple Developer,https://developer.apple.com,https://developer.apple.com/forums/profile/torvalds,Claimed,200,3.2444442999985768
+torvalds,Apple Discussions,https://discussions.apple.com,https://discussions.apple.com/profile/torvalds,Claimed,200,3.5222626000031596
+torvalds,Archive.org,https://archive.org,https://archive.org/details/@torvalds,Claimed,200,3.086006300000008
+torvalds,Arduino Forum,https://forum.arduino.cc/,https://forum.arduino.cc/u/torvalds/summary,Claimed,200,2.587881399987964
+torvalds,Audiojungle,https://audiojungle.net/,https://audiojungle.net/user/torvalds,Claimed,200,4.6277667000103975
+torvalds,BitBucket,https://bitbucket.org/,https://bitbucket.org/torvalds/,Claimed,200,5.469100100002834
+torvalds,Bluesky,https://bsky.app/,https://bsky.app/profile/torvalds.bsky.social,Claimed,200,5.4453764999925625
+torvalds,Championat,https://www.championat.com/,https://www.championat.com/user/torvalds,Claimed,200,7.703104600004735
+torvalds,Chatujme.cz,https://chatujme.cz/,https://profil.chatujme.cz/torvalds,Claimed,404,9.290026500006206
+torvalds,Chess,https://www.chess.com/,https://www.chess.com/member/torvalds,Claimed,200,7.664530299996841
+torvalds,Codecademy,https://www.codecademy.com/,https://www.codecademy.com/profiles/torvalds,Claimed,200,6.23119060001045
+torvalds,Codechef,https://www.codechef.com/,https://www.codechef.com/users/torvalds,Claimed,200,8.469795500001055
+torvalds,Codeforces,https://codeforces.com/,https://codeforces.com/profile/torvalds,Claimed,200,8.475440399997751
+torvalds,Codewars,https://www.codewars.com,https://www.codewars.com/users/torvalds,Claimed,200,9.751735400001053
+torvalds,Codolio,https://codolio.com/,https://codolio.com/profile/torvalds,Claimed,200,9.652958400009084
+torvalds,Cracked Forum,https://cracked.ax/,https://cracked.ax/torvalds,Claimed,200,11.954980399998021
+torvalds,DailyMotion,https://www.dailymotion.com/,https://www.dailymotion.com/torvalds,Claimed,200,10.922367700011819
+torvalds,Discord,https://discord.com/,https://discord.com,Claimed,200,9.58589970000321
+torvalds,Discord.bio,https://discord.bio/,https://discords.com/api-v2/bio/details/torvalds,Claimed,404,9.858187899997574
+torvalds,Disqus,https://disqus.com/,https://disqus.com/torvalds,Claimed,200,12.10196879999421
+torvalds,Docker Hub,https://hub.docker.com/,https://hub.docker.com/u/torvalds/,Claimed,200,11.904116299992893
+torvalds,Dribbble,https://dribbble.com/,https://dribbble.com/torvalds,Claimed,404,12.01297299998987

@@ -149,7 +149,16 @@ export interface EntityImage {
   hash: string
   width?: number
   height?: number
+  /**
+   * v2.0 — façon dont le nœud la montre. Absent = 'inline' (la couverture d'avant).
+   * 'inline' n'est jamais stocké (retiré au nettoyage). Un pair 1.9.2 l'ignore et le
+   * perd à sa propre écriture de galerie (il remet l'image « dans la fiche »).
+   */
+  display?: Exclude<EntityImageDisplay, 'inline'>
 }
+
+/** v2.0 — mode d'affichage d'une image d'entité : photo de profil, bannière ou image dans la fiche. */
+export type EntityImageDisplay = 'avatar' | 'banner' | 'inline'
 
 /** Taille de texte d'un nœud entité/source (§4 v1.4). */
 export type NodeTextSize = 'small' | 'normal' | 'large'
@@ -174,6 +183,104 @@ export interface EntityStyle {
   /** Fond transparent (bordure seule). */
   transparentFill?: boolean
   textSize?: NodeTextSize
+}
+
+/**
+ * v2.0 — résultats regroupés. Détail rattaché à une ligne « pivot » (profil) : devient
+ * une fiche reliée au pivot quand la ligne est sortie sur le tableau.
+ */
+export interface ModuleResultChild {
+  /** Type d'entité (id de taxonomie). */
+  type: string
+  title: string
+  /** Confiance en pourcentage entier 0..100, ou null. */
+  confidence: number | null
+}
+
+/** Une ligne d'une fiche de résultats = un résultat qui AURAIT été une fiche. */
+export interface ModuleResultItem {
+  /** Id stable de la ligne, conservé d'une relance à l'autre ; les ids de la fiche sortie en dérivent. */
+  id: string
+  /** Type d'entité de la fiche créée à la sortie (= type de la liste). */
+  type: string
+  /** Titre exact de la fiche créée à la sortie (URL du profil, e-mail, domaine…). */
+  title: string
+  /** Libellé affiché (site / plateforme renvoyé par l'outil) ; '' = aucun. */
+  site: string
+  /** URL source http(s) (champ « Source » de la fiche, lien de la ligne) ; '' = aucune. */
+  url: string
+  /** Confiance en pourcentage entier 0..100, ou null. */
+  confidence: number | null
+  /** Champs « détail » (texte) que le pivot aurait reçus : libellé déjà humanisé + valeur. */
+  extras?: Array<{ label: string; value: string }>
+  /** Détails (autres entités de la même URL) créés avec la ligne à la sortie. */
+  children?: ModuleResultChild[]
+  /** Date d'événement (fuite) de la fiche créée, epoch ms. */
+  eventDate?: number
+  /** Id du nœud PARENT du lien si ce n'est pas la graine (pivot RÉEL du même groupe d'URL). */
+  from?: string
+  /**
+   * AUTRES parents réels de la ligne (le même détail trouvé sous plusieurs pivots réels) :
+   * un lien par parent encore présent à la sortie. Absent des listes plus anciennes.
+   */
+  parents?: string[]
+  /**
+   * Verdict de la contre-vérification (add-ons de recherche de pseudonyme) :
+   * 'confirmed' | 'doubtful' | 'unchecked'. ABSENT des listes plus anciennes et des
+   * outils sans contre-vérification : à afficher comme « non vérifié ».
+   */
+  status?: ModuleResultStatus
+  /*
+   * v2.0 — aperçu du profil (outils de pseudonyme). Tout est optionnel et absent des
+   * listes plus anciennes. `confidence` reste dans les données : elle ne sert plus qu'au
+   * tri, elle n'est jamais affichée.
+   */
+  /** Nom affiché par le site (≤ 80, texte nettoyé). */
+  displayName?: string
+  /** Présentation du profil (≤ 300, texte nettoyé). */
+  bio?: string
+  /** Adresse http(s) de la photo (≤ 500) — retirée dès que `avatarHash` ou `bannerHash` est posé. */
+  imageUrl?: string
+  /** Hash de fichier (FILE_HASH_RE) de la photo carrée de 128 px. */
+  avatarHash?: string
+  /** Hash de fichier d'une photo large (ratio > 1,6). */
+  bannerHash?: string
+  /** Clé de catégorie WhatsMyName (`cleanCategoryKey`). */
+  category?: string
+  /** Pseudo recherché (`cleanHandle`). */
+  handle?: string
+}
+
+/** Verdict d'une ligne (même jeu de valeurs que ModuleFinding.verification). */
+export type ModuleResultStatus = 'confirmed' | 'doubtful' | 'unchecked'
+export const MODULE_RESULT_STATUSES: readonly ModuleResultStatus[] = ['confirmed', 'doubtful', 'unchecked']
+
+/** Contenu d'une fiche de résultats (nœud entité portant `results`). */
+export interface ModuleResultList {
+  /** Version du schéma. Seule la valeur 1 est lue. */
+  v: 1
+  /** Slug du module ou de l'add-on (« addon_sherlock », « dns_records »…). */
+  slug: string
+  /** Nom affiché de l'outil au moment de la recherche (= libellé des liens créés à la sortie). */
+  tool: string
+  /** Id de l'entité de départ. */
+  seedId: string
+  /** Type d'entité commun à toutes les lignes. */
+  type: string
+  /** Titre automatique posé à la dernière écriture (sert à savoir si l'utilisateur a renommé la fiche). */
+  autoTitle: string
+  /** Lignes, dans l'ordre de l'outil (les lignes d'une relance s'ajoutent à la fin). */
+  items: ModuleResultItem[]
+  /** Résultats de plus annoncés par l'outil mais non transmis (dernière recherche) ; 0 = aucun. */
+  truncated: number
+  /** Lignes non conservées faute de place (plafonds de la liste), cumul. */
+  dropped: number
+  /** true si la dernière recherche était un rapport partiel. */
+  partial: boolean
+  /** Dernière MODIFICATION de la liste (création ou relance ayant changé quelque chose), epoch ms. */
+  updatedAt: number
+  /** v2.0 — ligne de synthèse datée de la dernière recherche (`lookup_summary` du même slug), ≤ 300. Optionnelle. */
+  summary?: string
 }
 
 /**
@@ -234,6 +341,12 @@ export interface BoardNodeData {
    * travail (`imageHash`) est relue comme première image (sync/model.ts).
    */
   images?: EntityImage[]
+  /**
+   * v2.0 — résultats regroupés : entités uniquement ; présent = « fiche de résultats »
+   * (liste des résultats d'un outil, non créés comme fiches). Objet GELÉ et partagé à la
+   * lecture (sync/model.ts) : ne jamais le muter, passer par cloneResultList.
+   */
+  results?: ModuleResultList
   /** Badge de statut (§3 v1.5). Absent/`none` = aucun badge. */
   status?: ElementStatus
   /**

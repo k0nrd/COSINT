@@ -1,0 +1,1 @@
+{"Status":0,"TC":false,"RD":true,"RA":true,"AD":false,"CD":false,"Question":[{"name":"gmail.com.","type":15}],"Answer":[{"name":"gmail.com.","type":15,"TTL":270,"data":"5 gmail-smtp-in.l.google.com."},{"name":"gmail.com.","type":15,"TTL":270,"data":"10 alt1.gmail-smtp-in.l.google.com."},{"name":"gmail.com.","type":16,"TTL":300,"data":"\"v=spf1 redirect=_spf.google.com\""}]}

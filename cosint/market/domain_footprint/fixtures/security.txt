@@ -1,0 +1,9 @@
+# Invented file for the offline tests.
+Contact: https://example.org/security/report
+Contact: mailto:security@example.org?subject=Report
+Contact: tel:+1-201-555-0123
+Contact: http://example.org/insecure
+Contact: https://example.org/security/report
+Expires: 2027-01-01T00:00:00.000Z
+Policy: https://example.org/security/policy
+Preferred-Languages: en, fr

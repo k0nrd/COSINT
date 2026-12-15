@@ -1,0 +1,9 @@
+{
+  "providers": [
+    {"provider": "Alpha Cloud", "retrieved": "2026-11-17",
+     "files": [{"name": "../alpha.csv"}, {"name": "absent.csv"}, {"name": "ALPHA.CSV"}, {"name": 7}]},
+    {"provider": "Alpha Cloud", "files": [{"name": "alpha.csv"}]},
+    {"provider": "Alpha Cloud", "retrieved": "hier", "files": [{"name": "alpha.csv"}]},
+    "pas un objet"
+  ]
+}

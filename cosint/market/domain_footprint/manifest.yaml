@@ -1,0 +1,141 @@
+# market/domain_footprint/manifest.yaml
+# Module du Market "domain" : ce que les autres modules ne rendent pas pour un
+# domaine. Sous-domaines lus dans les certificats publies (Cert Spotter),
+# locataire Microsoft 365 (document OpenID public), liste HSTS des navigateurs,
+# dernieres copies archivees de security.txt et de robots.txt (Wayback
+# Machine). GET uniquement, sans cle. Les serveurs du domaine cherche ne sont
+# jamais contactes : ils ne figurent pas dans scope.domains.
+
+api_version: "1.0.0"
+slug: domain_footprint
+kind: domain
+version: "1.0.2"
+trust_tier: local
+name: "Domain footprint (subdomains, Microsoft 365, archived files)"
+description: "Pour un domaine : sous-domaines lus dans les certificats publiés, identifiant du locataire Microsoft 365, liste HSTS des navigateurs, copies archivées de security.txt et robots.txt."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - domain
+
+scope:
+  domains:
+    - api.certspotter.com
+    - login.microsoftonline.com
+    - hstspreload.org
+    - web.archive.org
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 45
+
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Ce module interroge quatre services tiers, en lecture seule et sans clé ;
+    les serveurs du domaine cherché ne sont jamais contactés. Cert Spotter
+    (SSLMate) : sous-domaines lus dans les certificats TLS publiés ; sans
+    compte, ce service est réservé à un usage personnel ou d'évaluation et
+    limité à 10 recherches par heure et par adresse IP ; quand le quota est
+    atteint, cette source est ignorée et la synthèse le dit. Microsoft :
+    document OpenID public du locataire Microsoft 365 du domaine. Liste HSTS
+    des navigateurs (hstspreload.org). Wayback Machine (Internet Archive) :
+    dernière copie archivée de security.txt et de robots.txt, datée : ce n'est
+    pas le fichier actuel du site. Un sous-domaine lu dans un certificat a
+    existé ; il peut ne plus répondre. Les numéros de téléphone d'un
+    security.txt ne sont jamais renvoyés ; une boîte de contact n'est qu'une
+    ligne de texte. Le nom du domaine cherché est transmis à ces quatre
+    services. Les requêtes partent de votre adresse IP, visible des services
+    interrogés ; pour une enquête sensible, activez un VPN avant de lancer.
+    Base légale : intérêt légitime (RGPD art. 6.1.f).
+  en: |
+    This module queries four third-party services, read-only and without a
+    key; the servers of the searched domain are never contacted. Cert Spotter
+    (SSLMate): subdomains read from published TLS certificates; without an
+    account this service is for personal or evaluation use only and limited
+    to 10 lookups per hour per IP address; when the quota is reached, this
+    source is skipped and the summary says so. Microsoft: public OpenID
+    document of the domain's Microsoft 365 tenant. Browser HSTS preload list
+    (hstspreload.org). Wayback Machine (Internet Archive): last archived copy
+    of security.txt and robots.txt, dated: it is not the site's current file.
+    A subdomain read from a certificate existed; it may no longer answer.
+    Phone numbers found in a security.txt are never returned; a contact
+    mailbox is only a text line. The searched domain name is sent to these
+    four services. Requests leave from your own IP address, which the
+    services contacted can see; for a sensitive investigation, turn on a VPN
+    first. Legal basis: legitimate interest (GDPR art. 6.1.f).
+
+legal:
+  tos_url: "https://sslmate.com/ct_search_api/"
+  robots_checked_at: "2026-11-17T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - technical_metadata
+    - certificate_names
+    - archived_web_files
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://sslmate.com/help/reference/ct_search_api_v1"
+  - "https://api.certspotter.com/v1/issuances"
+  - "https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc"
+  - "https://login.microsoftonline.com/common/.well-known/openid-configuration"
+  - "https://hstspreload.org/"
+  - "https://archive.org/about/terms.php"
+  - "https://web.archive.org/"
+
+blocked_signals:
+  http_status: [403, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - domain
+  - m365_tenant_id
+  - hsts_preload
+  - archived_file
+  - security_contact_url
+  - security_contact_mailbox
+  - lookup_summary
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - domain
+  - subdomains
+  - certificate-transparency
+  - microsoft-365
+  - hsts
+  - wayback
+  - security-txt

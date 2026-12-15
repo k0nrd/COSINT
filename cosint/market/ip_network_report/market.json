@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Rapport réseau d’une adresse IP",
+    "en": "IP address network report",
+    "pl": "Raport sieciowy adresu IP"
+  },
+  "description": {
+    "fr": "Indique quel réseau annonce une adresse IP (opérateur, préfixe), si elle appartient à une plage officielle de Google, Cloudflare, Fastly, Oracle ou GitHub, et si c’est un relais de sortie Tor. Tout se range sur la fiche de départ, sans créer de nouvelle entité.",
+    "en": "Tells which network announces an IP address (operator, prefix), whether it belongs to an official range of Google, Cloudflare, Fastly, Oracle or GitHub, and whether it is a Tor exit relay. Everything goes onto the starting card; no new entity is created.",
+    "pl": "Wskazuje, która sieć rozgłasza adres IP (operator, prefiks), czy należy on do oficjalnego zakresu Google, Cloudflare, Fastly, Oracle lub GitHub oraz czy jest węzłem wyjściowym sieci Tor. Wszystko trafia na kartę początkową, bez tworzenia nowych obiektów."
+  },
+  "notice": {
+    "fr": "Complète « RDAP » (titulaire) et « ipwho.is » (pays, FAI, numéro d’AS) : préfixe annoncé et nom du réseau d’origine, service d’hébergement, sortie Tor. L’adresse est envoyée à Google Public DNS (zone publique de Team Cymru) et, en secours seulement, à RIPEstat. Le service vient de plages officielles livrées avec le module : il vaut à la date du relevé affichée. La liste Tor est comparée sur votre poste. Aucune donnée de personne n’est recherchée. Conditions des sources non toutes relues (voir LEGAL.md). Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+    "en": "Complements “RDAP” (holder) and “ipwho.is” (country, ISP, AS number): announced prefix and name of the origin network, hosting service, Tor exit. The address is sent to Google Public DNS (Team Cymru’s public zone) and, as a fallback only, to RIPEstat. The service comes from official ranges shipped with the module: it holds as of the snapshot date shown. The Tor list is compared on your computer. No data about persons is looked for. Not all source terms were re-read (see LEGAL.md). Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+    "pl": "Uzupełnia „RDAP” (właściciel) i „ipwho.is” (kraj, dostawca, numer AS): rozgłaszany prefiks i nazwa sieci źródłowej, usługa hostingowa, wyjście Tor. Adres jest wysyłany do Google Public DNS (publiczna strefa Team Cymru) i, tylko awaryjnie, do RIPEstat. Usługa pochodzi z oficjalnych zakresów dostarczonych z modułem: obowiązuje na pokazaną datę odczytu. Lista Tor jest porównywana na Twoim komputerze. Moduł nie szuka danych osobowych. Nie wszystkie warunki źródeł zostały ponownie przeczytane (zob. LEGAL.md). Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+  },
+  "entityTypes": ["ip", "domain_name"]
+}

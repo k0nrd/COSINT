@@ -1,0 +1,306 @@
+{
+  "rdapConformance": [
+    "rdap_level_0",
+    "cidr0",
+    "lacnic_level_0"
+  ],
+  "notices": [
+    {
+      "title": "Terms and Conditions",
+      "description": [
+        "This is the LACNIC RDAP service. Objects are in RDAP format."
+      ],
+      "links": [
+        {
+          "value": "https://www.lacnic.net/registration-data-access-protocol",
+          "rel": "terms-of-service",
+          "href": "https://www.lacnic.net/registration-data-access-protocol",
+          "type": "text/html"
+        }
+      ]
+    }
+  ],
+  "remarks": [
+    {
+      "description": [
+        "Network: 200.3.12.0/22"
+      ]
+    },
+    {
+      "title": "Leasing",
+      "description": [
+        "leased=false"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "value": "https://rdap.lacnic.net/rdap/ip/200.3.12.0/22",
+      "rel": "self",
+      "type": "application/rdap+json",
+      "href": "https://rdap.lacnic.net/rdap/ip/200.3.12.0/22"
+    },
+    {
+      "value": "https://rdap.lacnic.net/rdap/ip/200.3.12.0/22",
+      "rel": "up",
+      "type": "application/rdap+json",
+      "href": "https://rdap.lacnic.net/rdap/ip/200.0.0.0/8"
+    }
+  ],
+  "events": [
+    {
+      "eventAction": "registration",
+      "eventDate": "2008-09-02T14:19:50Z"
+    },
+    {
+      "eventAction": "last changed",
+      "eventDate": "2008-09-02T14:19:50Z"
+    }
+  ],
+  "objectClassName": "ip network",
+  "handle": "200.3.12.0/22",
+  "parentHandle": "200.0.0.0/8",
+  "startAddress": "200.3.12.0",
+  "endAddress": "200.3.15.255",
+  "ipVersion": "v4",
+  "name": "200.3.12.0 - 200.3.15.255",
+  "type": "ASSIGNED",
+  "status": [
+    "active"
+  ],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "handle": "UY-LACN-LACNIC",
+      "roles": [
+        "registrant"
+      ],
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "LACNIC - Latin American and Caribbean IP address"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "org"
+          ],
+          [
+            "adr",
+            {
+              "label": "Esquina 6 de Abril\nRambla República de México\nMontevideo\n11400\nUY"
+            },
+            "text",
+            [
+              "",
+              "Esquina 6 de Abril",
+              "Rambla República de México",
+              "Montevideo",
+              "",
+              "11400",
+              "UY"
+            ]
+          ],
+          [
+            "tel",
+            {
+              "type": "voice"
+            },
+            "text",
+            "+00 000 000 0000"
+          ]
+        ]
+      ],
+      "events": [
+        {
+          "eventAction": "registration",
+          "eventDate": "2005-10-05T12:00:00Z"
+        },
+        {
+          "eventAction": "last changed",
+          "eventDate": "2026-11-05T18:35:44Z"
+        }
+      ],
+      "links": [
+        {
+          "value": "https://rdap.lacnic.net/rdap/entity/UY-LACN-LACNIC",
+          "rel": "self",
+          "type": "application/rdap+json",
+          "href": "https://rdap.lacnic.net/rdap/entity/UY-LACN-LACNIC"
+        }
+      ]
+    },
+    {
+      "objectClassName": "entity",
+      "handle": "SYN11-TEST",
+      "roles": [
+        "administrative",
+        "technical",
+        "abuse"
+      ],
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "Personne Synthetique 12"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "individual"
+          ],
+          [
+            "adr",
+            {
+              "label": "1 rue de l'Exemple\nExempleville"
+            },
+            "text",
+            [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          [
+            "tel",
+            {
+              "type": "voice"
+            },
+            "text",
+            "+00 000 000 0000"
+          ],
+          [
+            "email",
+            {},
+            "text",
+            "person12@example.org"
+          ],
+          [
+            "lang",
+            {},
+            "language-tag",
+            "es"
+          ]
+        ]
+      ],
+      "events": [
+        {
+          "eventAction": "registration",
+          "eventDate": "2008-01-25T12:00:00Z"
+        },
+        {
+          "eventAction": "last changed",
+          "eventDate": "2026-09-26T16:54:05Z"
+        }
+      ],
+      "links": [
+        {
+          "value": "https://rdap.lacnic.net/rdap/entity/SYN11-TEST",
+          "rel": "self",
+          "type": "application/rdap+json",
+          "href": "https://rdap.lacnic.net/rdap/entity/SYN11-TEST"
+        }
+      ]
+    }
+  ],
+  "lacnic_originAutnum": [
+    "AS28001"
+  ],
+  "lacnic_legalRepresentative": "Representant Synthetique",
+  "lacnic_reverseDelegations": [
+    {
+      "startAddress": "200.3.12.0",
+      "endAddress": "200.3.15.255",
+      "nameservers": [
+        {
+          "objectClassName": "nameserver",
+          "ldhName": "NS.LACNIC.NET.",
+          "events": [
+            {
+              "eventAction": "delegation check",
+              "eventDate": "2026-11-04T07:03:22Z",
+              "status": [
+                "20261104 AA"
+              ]
+            },
+            {
+              "eventAction": "last correct delegation check",
+              "eventDate": "2026-11-04T07:03:22Z"
+            }
+          ]
+        },
+        {
+          "objectClassName": "nameserver",
+          "ldhName": "NS2.LACNIC.NET.",
+          "events": [
+            {
+              "eventAction": "delegation check",
+              "eventDate": "2026-11-04T07:03:22Z",
+              "status": [
+                "20261104 AA"
+              ]
+            },
+            {
+              "eventAction": "last correct delegation check",
+              "eventDate": "2026-11-04T07:03:22Z"
+            }
+          ]
+        },
+        {
+          "objectClassName": "nameserver",
+          "ldhName": "NS4.LACNIC.NET.",
+          "events": [
+            {
+              "eventAction": "delegation check",
+              "eventDate": "2026-11-04T07:03:22Z",
+              "status": [
+                "20261104 AA"
+              ]
+            },
+            {
+              "eventAction": "last correct delegation check",
+              "eventDate": "2026-11-04T07:03:22Z"
+            }
+          ]
+        }
+      ],
+      "secureDNS": {
+        "zoneSigned": false,
+        "delegationSigned": false,
+        "dsData": []
+      }
+    }
+  ],
+  "cidr0_cidrs": [
+    {
+      "v4prefix": "200.3.12.0",
+      "length": 22
+    }
+  ],
+  "port43": "whois.lacnic.net"
+}

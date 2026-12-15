@@ -1,0 +1,117 @@
+# market/phone_complaints_us/manifest.yaml
+# Module optionnel du Market COSINT : nombre de signalements de consommateurs
+# americains d'appels affichant un numero +1 (donnees ouvertes de la FCC,
+# jeu « CGB - Consumer Complaints Data »). API publique, sans cle, en lecture
+# seule, une requete par cible. Seuls les numeros ecrits avec l'indicatif +1
+# sont envoyes.
+
+api_version: "1.0.0"
+slug: phone_complaints_us
+kind: phone
+version: "1.0.1"
+trust_tier: local
+name: "Consumer complaints (FCC, +1 numbers)"
+description: "Compte les signalements de consommateurs américains d’appels affichant un numéro +1 (données ouvertes de la FCC, non vérifiées)."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - phone
+
+scope:
+  domains:
+    - opendata.fcc.gov
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Ce module lit uniquement le jeu de données ouvertes « CGB - Consumer
+    Complaints Data » de la FCC (opendata.fcc.gov), publié dans le domaine
+    public du gouvernement américain, sans clé et en lecture seule, à raison
+    d'une requête par recherche. La FCC ne vérifie pas les faits allégués
+    dans ces plaintes. Un signalement dit que des appelants ont affiché ce
+    numéro, pas que son titulaire a appelé : les numéros affichés sont
+    souvent usurpés. Une absence de résultat ne veut pas dire que le numéro
+    est sain. Seuls les numéros écrits avec l'indicatif +1 sont acceptés ;
+    le numéro cherché est transmis à un service de données du gouvernement
+    américain. Les requêtes partent de votre adresse IP, visible des
+    services interrogés ; pour une enquête sensible, activez un VPN avant de
+    lancer. Base légale : intérêt légitime (RGPD art. 6.1.f). COSINT n'est
+    ni fourni ni soutenu par la FCC.
+  en: |
+    This module reads only the FCC open dataset "CGB - Consumer Complaints
+    Data" (opendata.fcc.gov), released in the U.S. Government public domain,
+    without a key and read-only, with one request per lookup. The FCC does
+    not verify the facts alleged in these complaints. A complaint says that
+    callers displayed this number, not that its holder made the calls:
+    displayed numbers are often spoofed. No result does not mean the number
+    is clean. Only numbers written with the +1 country code are accepted;
+    the number you look up is sent to a U.S. government data service.
+    Requests leave from your own IP address, which the services contacted
+    can see; for a sensitive investigation, turn on a VPN first. Legal
+    basis: legitimate interest (GDPR art. 6.1.f). COSINT is neither provided
+    nor supported by the FCC.
+
+legal:
+  tos_url: "https://www.usa.gov/government-works"
+  robots_checked_at: "2026-11-17T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - consumer_complaint_statistics
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://opendata.fcc.gov/resource/3xyp-aqkj.json"
+  - "https://opendata.fcc.gov/d/3xyp-aqkj"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - complaint_count
+  - complaint_period
+  - complaint_types
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - reason
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - phone
+  - fcc
+  - complaints
+  - robocall
+  - usa

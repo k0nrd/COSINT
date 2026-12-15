@@ -1,0 +1,303 @@
+# modules/username_sites/manifest.yaml
+# Module par defaut "username" : recherche d'un pseudo sur une liste de sites
+# publics. La liste des sites et les regles de detection sont des DONNEES
+# (dossier data/, licence et attribution : data/NOTICE.md) ; le code ne
+# contient aucun nom de site. Le bloc scope.domains et la ligne
+# robots_checked_at sont GENERES par scripts/username-sites/build_scope.py :
+# ne pas les modifier a la main.
+
+api_version: "1.0.0"
+slug: username_sites
+kind: username
+version: "1.1.0"
+trust_tier: bundled
+name: "Recherche de pseudo multi-sites"
+description: "Demande à une liste validée de sites publics (151 au 2026-11-22, 300 au plus par recherche, moins d’une minute) si un compte portant ce pseudo existe. Chaque résultat est une piste : un compte de ce nom existe sur le site, pas forcément celui de la même personne. À lancer vous-même, une recherche à la fois."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - username
+
+scope:
+  domains:
+    # >>> generated from data/wmn-data.json (WhatsMyName, CC BY-SA 4.0) — do not edit by hand
+    - www.tiktok.com
+    - t.me
+    - steamcommunity.com
+    - soundcloud.com
+    - hub.docker.com
+    - www.kaggle.com
+    - huggingface.co
+    - hacker-news.firebaseio.com
+    - www.deviantart.com
+    - www.tumblr.com
+    - dribbble.com
+    - www.artstation.com
+    - bandcamp.com
+    - letterboxd.com
+    - myanimelist.net
+    - substack.com
+    - codeforces.com
+    - itch.io
+    - ok.ru
+    - www.paypal.com
+    - about.me
+    - bio.site
+    - api.boosty.to
+    - community.bunpro.jp
+    - www.buzzfeed.com
+    - beta.cent.co
+    - www.clubhouse.com
+    - dou.ua
+    - expressional.social
+    - www.flow.page
+    - fosstodon.org
+    - freelance.ua
+    - www.geocaching.com
+    - graphics.social
+    - habr.com
+    - hcommons.social
+    - hometech.social
+    - www.hulkshare.com
+    - icq.icqchat.co
+    - api.komi.io
+    - libretooth.gr
+    - line.me
+    - mapstodon.space
+    - masto.ai
+    - masto.nyc
+    - 101010.pl
+    - c.im
+    - chaos.social
+    - defcon.social
+    - myspace.com
+    - neocities.org
+    - api.nightbot.tv
+    - nitecrew.rip
+    - www.openstreetmap.org
+    - pixelfed.social
+    - resumes.actorsaccess.com
+    - slides.com
+    - social.bund.de
+    - solo.to
+    - speakerdeck.com
+    - tilde.zone
+    - tooting.ch
+    - tweetapus.tiag.workers.dev
+    - twpro.jp
+    - www.wikidot.com
+    - wykop.pl
+    - gw-napi.zepeto.io
+    - support.advancedcustomfields.com
+    - asciinema.org
+    - atcoder.jp
+    - www.codementor.io
+    - www.codewars.com
+    - authapi.geeksforgeeks.org
+    - extensions.gnome.org
+    - qna.habr.com
+    - www.hackster.io
+    - api.monkeytype.com
+    - rubygems.org
+    - forum.cfx.re
+    - cytoid.io
+    - diablo2.io
+    - gamejolt.com
+    - habtium.es
+    - bazar.lowcygier.pl
+    - robertsspaceindustries.com
+    - ch.tetr.io
+    - warmerise.com
+    - www.wowhead.com
+    - forum.arduino.cc
+    - projecthub.arduino.cc
+    - ask.bimpos.com
+    - bugcrowd.com
+    - community.chocolatey.org
+    - json.commudle.com
+    - discuss.elastic.co
+    - app.intigriti.com
+    - www.linux.org.ru
+    - pastebin.com
+    - discuss.privacyguides.net
+    - ruvoip.net
+    - api.yeswehack.com
+    - jbzd.com.pl
+    - kwejk.pl
+    - tenor.com
+    - vine.co
+    - audiojungle.net
+    - www.bandlab.com
+    - freesound.org
+    - api.mixlr.com
+    - api.stats.fm
+    - traktrain.com
+    - www.blogi.pl
+    - teletype.in
+    - www.artbreeder.com
+    - api.picsart.com
+    - wepresent.wetransfer.com
+    - cheezburger.com
+    - www.cnet.com
+    - www.theguardian.com
+    - career.habr.com
+    - dot.cards
+    - www.freelancer.com
+    - martech.org
+    - uefconnect.uef.fi
+    - donatello.to
+    - www.donationalerts.com
+    - hamaha.net
+    - api.streamelements.com
+    - www.tipeeestream.com
+    - mywishboard.com
+    - oglaszamy24h.pl
+    - api.vivino.com
+    - booknode.com
+    - hackaday.io
+    - www.librarything.com
+    - www.pinkbike.com
+    - risk.ru
+    - searchengines.guru
+    - tanuki.pl
+    - toyhou.se
+    - www.ultimate-guitar.com
+    - www.viewbug.com
+    - www.warriorforum.com
+    - youpic.com
+    - au.ru
+    - calendly.com
+    - chomikuj.pl
+    - meta.discourse.org
+    - my.flightradar24.com
+    - www.tabletoptournaments.net
+    - www.vibilagare.se
+    # <<< end of generated block
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 60
+
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Ce module demande à une liste de sites publics si un compte portant le
+    pseudo cherché existe : une lecture de page par site, plus une
+    contre-vérification avec un nom tiré au hasard quand le site répond oui.
+    Un résultat veut dire « un compte de ce nom existe sur ce site », jamais
+    « il appartient à la même personne » : un pseudo court ou courant donne
+    des homonymes. L’absence de résultat ne prouve rien non plus (sites qui
+    refusent les robots, demandent une connexion ou n’ont pas répondu à
+    temps). Les sites pour adultes, de rencontres, de santé et politiques ne
+    sont jamais interrogés. COSINT s’annonce sous sa propre identité, respecte
+    robots.txt, ne suit pas les redirections, n’envoie ni cookie ni
+    formulaire. Les conditions d’utilisation de certains sites peuvent
+    interdire les accès automatisés : vous restez responsable de l’usage.
+    Base légale : intérêt légitime (RGPD art. 6.1.f) sur des pages publiques ;
+    le module ne conserve rien. La liste des sites vient du jeu de données
+    WhatsMyName (Micah Hoffman et contributeurs), sous licence Creative
+    Commons Attribution-ShareAlike 4.0, distribué sans modification ; liste
+    complète dans SITES.md du module. Quand la page de profil en donne un, le
+    module relève aussi un aperçu (nom affiché, présentation, adresse de la
+    photo) dans la page déjà lue, sans requête de plus. L’application
+    télécharge ensuite les photos de profil trouvées à l’adresse donnée par
+    chaque page (souvent un autre serveur que le site), depuis votre adresse
+    IP, sauf en mode « 100 % local »
+    ou si le réglage « Télécharger les photos de profil trouvées »
+    (Paramètres, Réseau) est décoché. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.
+  en: |
+    This module asks a list of public sites whether an account with the
+    searched username exists: one page read per site, plus one counter-check
+    with a random name when the site answers yes. A result means "an account
+    with this name exists on that site", never "it belongs to the same
+    person": a short or common username gives unrelated accounts. No result
+    proves nothing either (sites that refuse robots, require a login or did
+    not answer in time). Adult, dating, health and political sites are never
+    queried. COSINT identifies itself honestly, respects robots.txt, does not
+    follow redirects and sends no cookie and no form. The terms of some sites
+    may forbid automated access: you remain responsible for your use. Legal
+    basis: legitimate interest (GDPR art. 6.1.f) on public pages; the module
+    stores nothing. The site list comes from the WhatsMyName dataset (Micah
+    Hoffman and contributors), licensed under Creative Commons
+    Attribution-ShareAlike 4.0 and distributed unmodified; full list in the
+    module's SITES.md. When the profile page offers one, the module also
+    reads a preview (display name, bio, photo address) from the page it
+    already fetched, with no extra request. The application then downloads
+    the profile photos found from the address given by each page (often a
+    server other than the site), from your IP address, unless “100% local”
+    mode is on or the “Download the profile
+    photos found” setting (Settings, Network) is unticked. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.
+
+legal:
+  # Pas de page de conditions unique pour plus de cent sites : voir LEGAL.md.
+  tos_url: "https://github.com/WebBreacher/WhatsMyName"
+  robots_checked_at: "2026-11-22T00:00:00Z"  # generated by build_scope.py — do not edit by hand
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+    - technical_metadata
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://github.com/WebBreacher/WhatsMyName"
+  - "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json"
+  - "https://creativecommons.org/licenses/by-sa/4.0/"
+
+# Donnees tierces embarquees (data/NOTICE.md) ; `license` reste celle du code.
+data_license: "CC-BY-SA-4.0"
+data_attribution:
+  fr: "Liste des sites : jeu de données WhatsMyName, © 2015-2026 Micah Hoffman et les contributeurs de WhatsMyName, sous licence Creative Commons Attribution - Partage dans les Mêmes Conditions 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/), distribué sans modification. Source : https://github.com/WebBreacher/WhatsMyName"
+  en: "Site list: WhatsMyName dataset, © 2015-2026 Micah Hoffman and the WhatsMyName contributors, licensed under Creative Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/), distributed unmodified. Source: https://github.com/WebBreacher/WhatsMyName"
+  pl: "Lista witryn: zbiór danych WhatsMyName, © 2015-2026 Micah Hoffman i współtwórcy WhatsMyName, na licencji Creative Commons Uznanie autorstwa-Na tych samych warunkach 4.0 Międzynarodowe (https://creativecommons.org/licenses/by-sa/4.0/), rozpowszechniany bez zmian. Źródło: https://github.com/WebBreacher/WhatsMyName"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.html"
+  blocked: "fixtures/blocked.html"
+  canary_miss: true
+
+pii_classes:
+  - profile_url
+  - site_category
+  - lookup_summary
+  # Apercu du profil (1.1.0), lu dans la page deja telechargee.
+  - profile_display_name
+  - profile_bio
+  - profile_image_url
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+robots_override: false
+
+tags:
+  - username
+  - pseudo
+  - multi-sites

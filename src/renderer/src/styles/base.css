@@ -172,8 +172,13 @@ samp {
   margin: var(--sp-4) 0 var(--sp-2);
 }
 
-/* ——— Modale ——— */
+/* ——— Modale ———
+   Marges autour d'une fenêtre : 24 px de côté et 36 px en haut / en bas aux tailles
+   courantes, réduites jusqu'à 8 px quand la fenêtre de l'application est petite (zoom
+   Ctrl +, mise à l'échelle de Windows : ~680 × 430 px CSS) pour laisser la place au contenu. */
 .cm-modal-overlay {
+  --cm-modal-gx: clamp(8px, 4vw - 20px, 24px);
+  --cm-modal-gy: clamp(8px, 4vh - 12px, 36px);
   position: fixed;
   inset: 0;
   background: rgba(4, 6, 9, 0.66);
@@ -187,8 +192,8 @@ samp {
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-pop);
-  width: min(480px, calc(100vw - 40px));
-  max-height: calc(100vh - 72px);
+  width: min(480px, calc(100vw - 2 * var(--cm-modal-gx)));
+  max-height: calc(100vh - 2 * var(--cm-modal-gy));
   display: flex;
   flex-direction: column;
 }

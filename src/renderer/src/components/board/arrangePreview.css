@@ -1,0 +1,198 @@
+/*
+ * T-0019 — aperçu du rangement avant d'appliquer (ArrangePreview.tsx).
+ *
+ * Fantômes : SVG du portail de React Flow (repère du tableau), modèle `.fl-route-svg` :
+ * aucun événement, rien ne bloque les clics sur les nœuds.
+ */
+.bd-arrange-ghosts {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Élément déplacé, à sa position cible : pointillés d'accent, fond très léger. */
+.bd-arrange-ghost {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Zone agrandie, à sa nouvelle taille : pointillés plus longs, presque sans fond. */
+.bd-arrange-ghost--zone {
+  fill: color-mix(in srgb, var(--accent) 4%, transparent);
+  stroke-dasharray: 12 6;
+  opacity: 0.85;
+}
+
+/*
+ * Barre Appliquer / Annuler : style calqué sur la barre d'aide du tracé (`.fl-route-hintbar`),
+ * mais EN BAS du canevas, dans une bande à elle. En haut (`top: 56px`), elle recouvrait la
+ * recherche (barre d'outils en haut), la barre de mise en forme du nœud ou du lien (`.et-bar`),
+ * et passait sur le panneau latéral.
+ *
+ * Bande : de `left` à `right`, chacun = le plus grand des retraits demandés par les obstacles
+ * (variables --bd-ap-*, une par obstacle : aucune règle n'en écrase une autre). La barre prend
+ * la largeur de son contenu, bornée par la bande, et s'y centre (`margin: auto`). Elle a deux
+ * blocs qui passent à la ligne d'un seul tenant : le message (icône + texte) et les commandes
+ * (aide clavier + « Appliquer » + « Annuler ») ; le texte passe à la ligne, l'aide clavier
+ * aussi au-dessus des deux boutons s'il le faut : rien ne déborde, en polonais compris (bande
+ * d'au moins --bd-ap-band-min = 320 px à 1 024 px de fenêtre).
+ * Valeurs (box-sizing: border-box partout ; vérifiées par tests/arrangePreview.test.ts) :
+ *  - mini-carte : 12 + 210 px du bord droit, 150 px de haut (56 + 210 avec le rail à droite,
+ *    minimap.css) → retraits SYMÉTRIQUES de 234 px (278 px) : la barre reste centrée ;
+ *  - rail d'outils à gauche (43 px, board.css) → 55 px ; barre en haut, en bas, rail à droite :
+ *    12 px à gauche ;
+ *  - panneau latéral (.bd-side) ou panneau ancré (.bd-dock seul) : colonne de 320 px à droite
+ *    qui couvre la mini-carte → 332 px (375 px avec le rail à droite, posé à sa gauche) ;
+ *  - panneau latéral ET Légende / Sources : elles flottent à sa gauche (right: 332 / 375 px ;
+ *    Légende 230 px de large, à 46 px du bas ; Sources 300 px, jusqu'à 24 px du bas) → 574 /
+ *    644 px (617 / 687 px avec le rail à droite) ;
+ *  - panneau des filtres (left 56 + 260 px) → 328 px à gauche, SI la bande garde au moins
+ *    --bd-ap-band-min une fois retirés aussi les retraits de droite ; sinon aucun (canevas trop
+ *    étroit pour les deux : panneau latéral + Légende / Sources sous ≈ 1 222 / 1 292 px, qui
+ *    descendent TOUJOURS dans la bande, le panneau des filtres seulement s'il est très long) ;
+ *  - bas : 24 px, au-dessus de la mention React Flow (≈ 15 px, en bas à gauche) ; barre
+ *    d'outils en bas : 8 px au-dessus d'elle (ancrage CSS, même sur deux rangées ; sinon
+ *    12 + 40 + 8 = 60 px).
+ * En haut du canevas (recherche, `.et-bar`, barre d'outils en haut, aide du tracé), rien.
+ */
+.bd-arrange-preview {
+  --bd-ap-band-min: 320px;
+  --bd-ap-minimap: 234px;
+  --bd-ap-left-rail: 55px;
+  --bd-ap-left-filter: 0px;
+  --bd-ap-right-column: 12px;
+  --bd-ap-right-float: 0px;
+  position: absolute;
+  left: max(var(--bd-ap-left-rail), var(--bd-ap-left-filter), var(--bd-ap-minimap));
+  right: max(var(--bd-ap-right-column), var(--bd-ap-right-float), var(--bd-ap-minimap));
+  bottom: var(--sp-5);
+  width: fit-content;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  z-index: 27;
+  font-size: 12.5px;
+  color: var(--text);
+  /* Les recherches de modules en cours se posent au-dessus (plus bas). */
+  anchor-name: --bd-arrange-preview;
+}
+/* Barre d'outils en haut, en bas ou rail à droite : rien à gauche. */
+.fl-canvas-wrap:has(> .bd-toolbar[data-position='top']) .bd-arrange-preview,
+.fl-canvas-wrap:has(> .bd-toolbar[data-position='bottom']) .bd-arrange-preview,
+.fl-canvas-wrap:has(> .bd-toolbar[data-position='right']) .bd-arrange-preview {
+  --bd-ap-left-rail: 12px;
+}
+/* Rail à droite : la mini-carte est décalée de 44 px. */
+.fl-canvas-wrap:has(> .bd-toolbar[data-position='right']) .bd-arrange-preview {
+  --bd-ap-minimap: 278px;
+}
+/* Barre d'outils en bas (12 px du bord, 40 px de haut sur une rangée) : 8 px au-dessus d'elle.
+   L'ancrage suit sa hauteur réelle (deux rangées quand la page est zoomée) ; la 1re valeur
+   sert si `anchor()` n'est pas compris. */
+.bd-toolbar[data-position='bottom'] {
+  anchor-name: --bd-arrange-toolbar;
+}
+.fl-canvas-wrap:has(> .bd-toolbar[data-position='bottom']) .bd-arrange-preview {
+  bottom: 60px;
+  bottom: calc(anchor(--bd-arrange-toolbar top, 52px) + 8px);
+}
+/* Panneau latéral ou panneau ancré : colonne de 320 px à droite, sur la mini-carte. */
+.fl-canvas-wrap:has(.bd-side, .bd-dock) .bd-arrange-preview {
+  --bd-ap-minimap: 0px;
+  --bd-ap-right-column: 332px;
+}
+.fl-canvas-wrap:has(.bd-side, .bd-dock):has(> .bd-toolbar[data-position='right']) .bd-arrange-preview {
+  --bd-ap-minimap: 0px;
+  --bd-ap-right-column: 375px;
+}
+/* Panneau latéral + Légende ou Sources, flottantes à sa gauche (Sources, plus large, en dernier). */
+.fl-canvas-wrap:has(.bd-side):has(.bd-legend) .bd-arrange-preview {
+  --bd-ap-right-float: 574px;
+}
+.fl-canvas-wrap:has(.bd-side):has(.bd-sources) .bd-arrange-preview {
+  --bd-ap-right-float: 644px;
+}
+.fl-canvas-wrap:has(.bd-side):has(.bd-legend):has(> .bd-toolbar[data-position='right']) .bd-arrange-preview {
+  --bd-ap-right-float: 617px;
+}
+.fl-canvas-wrap:has(.bd-side):has(.bd-sources):has(> .bd-toolbar[data-position='right']) .bd-arrange-preview {
+  --bd-ap-right-float: 687px;
+}
+/* Panneau des filtres ouvert, à gauche : 328 px si la bande garde au moins --bd-ap-band-min
+   (100 % = largeur de `.fl-canvas-wrap`, résolu dans `left`), sinon 0. `round(down, …, 328px)`
+   rend 328 px ou 0, jamais un retrait partiel : il réduirait la bande sans dégager le panneau. */
+.fl-canvas-wrap:has(.bd-filter) .bd-arrange-preview {
+  --bd-ap-left-filter: round(
+    down,
+    clamp(
+      0px,
+      calc(
+        100% - max(var(--bd-ap-right-column), var(--bd-ap-right-float), var(--bd-ap-minimap)) -
+          var(--bd-ap-band-min)
+      ),
+      328px
+    ),
+    328px
+  );
+}
+/* Recherches de modules en cours (pastilles centrées, 54 px du bas, modules.css) : posées
+   8 px au-dessus de la barre tant qu'elle est là. Ancrage possible : la barre est un enfant
+   absolu de `.fl-canvas-wrap` qui PRÉCÈDE ModuleRunsIndicator (BoardView, vérifié par test). */
+.fl-canvas-wrap:has(> .bd-arrange-preview) .bd-modruns {
+  bottom: calc(anchor(--bd-arrange-preview top, 46px) + 8px);
+}
+/*
+ * Deux blocs, qui passent à la ligne d'un seul tenant (sinon l'icône restait seule sur une
+ * rangée, ou « Annuler » partait seul sous « Appliquer », dans une bande de 556 à 900 px) :
+ *  - le message partage la rangée des commandes s'il y garde au moins 24em (300 px), sinon il
+ *    prend une rangée à lui (base bornée à sa largeur utile : un texte court ne passe pas à la
+ *    ligne pour rien) ; l'icône ne le quitte jamais ;
+ *  - les commandes : l'aide clavier, puis les deux boutons ensemble, au-dessous d'elle si la
+ *    place manque.
+ */
+.bd-arrange-preview__message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 24em;
+  min-width: 0;
+  max-width: max-content;
+}
+.bd-arrange-preview__icon {
+  color: var(--accent);
+  flex: none;
+}
+.bd-arrange-preview__text {
+  min-width: 0;
+}
+.bd-arrange-preview__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+}
+.bd-arrange-preview__keys {
+  color: var(--text-mute);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.bd-arrange-preview__actions {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}

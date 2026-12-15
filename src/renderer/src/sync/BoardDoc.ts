@@ -21,7 +21,7 @@ import {
   type PresenceUser,
   type UserStatus
 } from '@/types'
-import { getCommentsMap, getEdgesMap, getMetaMap, getNodesMap, readMeta } from './model'
+import { getCommentsMap, getEdgesMap, getLookupLog, getMetaMap, getNodesMap, readMeta } from './model'
 import {
   ICE_SERVERS,
   buildPeerOpts,
@@ -97,6 +97,12 @@ export async function openBoard(options: OpenBoardOptions): Promise<BoardHandle>
       captureTimeout: 500
     }
   )
+
+  // v2.0 (T-0018) : la racine du journal des recherches est déclarée ICI, avant la
+  // persistance et la connexion : créée plus tard dans un écouteur `afterTransaction`, elle
+  // serait convertie en cours de route et perdue par `transaction.changed` (garde des
+  // rôles). Volontairement HORS du Ctrl+Z ci-dessus.
+  getLookupLog(doc)
 
   const persistence =
     options.persist === false ? null : new IndexeddbPersistence(storageName(options.boardId), doc)

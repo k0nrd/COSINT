@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Identifiant d’entité juridique (LEI)",
+    "en": "Legal Entity Identifier (LEI)",
+    "pl": "Identyfikator podmiotu prawnego (LEI)"
+  },
+  "description": {
+    "fr": "Cherche une société dans l’index mondial GLEIF, par nom ou par LEI : LEI, adresse légale, numéro de registre national, statuts.",
+    "en": "Looks up a company in the global GLEIF index, by name or by LEI: LEI, legal address, national registry number, statuses.",
+    "pl": "Wyszukuje spółkę w globalnym indeksie GLEIF po nazwie lub kodzie LEI: LEI, adres siedziby, numer w rejestrze krajowym, statusy."
+  },
+  "notice": {
+    "fr": "Source : index public des LEI de la GLEIF (api.gleif.org), sans clé, une requête par recherche. Données sous licence CC0 ; conditions d’utilisation : https://www.gleif.org/en/meta/lei-data-terms-of-use. Le nom ou le LEI saisi est envoyé à la GLEIF. Les résultats décrivent des personnes morales (nom légal, LEI, numéro de registre, adresse légale, pays). Un entrepreneur individuel peut y figurer sous son propre nom : son adresse n’est alors pas remontée. Une recherche par nom renvoie des candidats (trois au plus), pas une identification certaine. COSINT n’est ni fourni ni soutenu par la GLEIF.",
+    "en": "Source: GLEIF public LEI index (api.gleif.org), no key, one request per lookup. Data under the CC0 licence; terms of use: https://www.gleif.org/en/meta/lei-data-terms-of-use. The name or LEI you enter is sent to GLEIF. Results describe legal entities (legal name, LEI, registry number, legal address, country). A sole proprietor may be listed under their own name: the address is then not returned. A search by name returns candidates (three at most), not a certain identification. COSINT is neither provided nor supported by GLEIF.",
+    "pl": "Źródło: publiczny indeks LEI prowadzony przez GLEIF (api.gleif.org), bez klucza, jedno zapytanie na wyszukiwanie. Dane na licencji CC0; warunki korzystania: https://www.gleif.org/en/meta/lei-data-terms-of-use. Wpisana nazwa lub kod LEI są wysyłane do GLEIF. Wyniki opisują osoby prawne (nazwa prawna, LEI, numer rejestrowy, adres siedziby, kraj). Przedsiębiorca jednoosobowy może figurować pod własnym nazwiskiem: jego adres nie jest wtedy zwracany. Wyszukiwanie po nazwie zwraca kandydatów (najwyżej trzech), a nie pewną identyfikację. COSINT nie jest dostarczany ani wspierany przez GLEIF."
+  },
+  "entityTypes": ["company", "institution", "unique_identifier"]
+}

@@ -1,0 +1,10 @@
+{
+  "Status": 0,
+  "Question": [{"name": "8.8.8.8.origin.asn.cymru.com.", "type": 16}],
+  "Answer": [
+    {"name": "8.8.8.8.origin.asn.cymru.com.", "type": 16, "TTL": 300,
+     "data": "15169 | 8.8.8.0/24 | US | arin | 2023-12-28"},
+    {"name": "8.8.8.8.origin.asn.cymru.com.", "type": 16, "TTL": 300,
+     "data": "\"3356 | 8.0.0.0/9 | US | arin | 1992-12-01\""}
+  ]
+}

@@ -1,0 +1,9 @@
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+Comment: 0046 8500 7B80 F753 5E2C  BAA5 B460 988D 637B 9E1A
+Comment: Camille Exemple (cle de demonstration) <camille.exemple
+
+xjMEYEBqvxYJKwYBBAHaRw8BAQdASNfjapN3bJWGZdXxWnh7mmuw/xrbHBSPOgOl
+MdoNwnnNRENhbWlsbGUgRXhlbXBsZSAoY2xlIGRlIGRlbW9uc3RyYXRpb24pIDxj
+YW1pbGxlLmV4ZW1wbGVAZXhhbXBsZS5vcmc+
+=vcpg
+-----END PGP PUBLIC KEY BLOCK-----

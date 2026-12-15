@@ -35,7 +35,7 @@ export function TutorialIntro(): JSX.Element {
     >
       <p className="tu-intro__lead">{t('tutorial.introText')}</p>
       <ul className="tu-intro__list">
-        <li>{t('tutorial.introBullet1')}</li>
+        <li>{t('tutorial.introSteps')}</li>
         <li>{t('tutorial.introBullet2')}</li>
         <li>{t('tutorial.introBullet3')}</li>
       </ul>

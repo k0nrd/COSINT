@@ -1,0 +1,102 @@
+# modules/devto_profile/manifest.yaml
+# Module par defaut COSINT 2.0 : profil public DEV Community (dev.to)
+# via l'API documentee Forem v1 (GET /api/users/by_username), sans cle.
+
+api_version: "1.0.0"
+slug: devto_profile
+kind: username
+version: "1.0.0"
+trust_tier: bundled
+name: "DEV Community Profile"
+description: "Profil public DEV Community (dev.to) via l'API Forem : nom, site web, comptes GitHub et X liés."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - username
+
+scope:
+  domains:
+    - dev.to
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module interroge l'API publique documentée Forem v1 de dev.to
+    (users/by_username), sans clé, pour lire un profil que son titulaire a
+    rendu public. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect
+    des CGU de DEV Community et de robots.txt, débit prudent, aucune
+    conservation.
+  en: |
+    This module queries dev.to's public, documented Forem v1 API
+    (users/by_username), without a key, to read a profile its owner made
+    public. Legal basis: legitimate interest (GDPR art. 6.1.f). It respects
+    the DEV Community Terms and robots.txt, uses a conservative rate and
+    retains nothing.
+
+legal:
+  tos_url: "https://dev.to/terms"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://developers.forem.com/api/v1#tag/users/operation/getUser"
+  - "https://dev.to/terms"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - username
+  - name
+  - website
+  - avatar_url
+  - location
+  - bio
+  - created_at
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - devto
+  - forem
+  - developer
+  - username

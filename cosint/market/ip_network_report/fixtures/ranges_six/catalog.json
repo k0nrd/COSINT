@@ -1,0 +1,8 @@
+{"providers": [
+  {"provider": "Operateur 0", "retrieved": "2026-11-17", "sources": [{"url": "https://ranges.example.org/0"}], "files": [{"name": "p0.csv"}]},
+  {"provider": "Operateur 1", "retrieved": "2026-11-17", "sources": [{"url": "https://ranges.example.org/1"}], "files": [{"name": "p1.csv"}]},
+  {"provider": "Operateur 2", "retrieved": "2026-11-17", "sources": [{"url": "https://ranges.example.org/2"}], "files": [{"name": "p2.csv"}]},
+  {"provider": "Operateur 3", "retrieved": "2026-11-17", "sources": [{"url": "https://ranges.example.org/3"}], "files": [{"name": "p3.csv"}]},
+  {"provider": "Operateur 4", "retrieved": "2026-11-17", "sources": [{"url": "https://ranges.example.org/4"}], "files": [{"name": "p4.csv"}]},
+  {"provider": "Operateur 5", "retrieved": "2026-11-17", "sources": [{"url": "https://ranges.example.org/5"}], "files": [{"name": "p5.csv"}]}
+]}

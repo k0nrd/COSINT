@@ -1,0 +1,8 @@
+{
+  "Status": 0,
+  "Question": [{"name": "AS15169.asn.cymru.com.", "type": 16}],
+  "Answer": [
+    {"name": "AS15169.asn.cymru.com.", "type": 16, "TTL": 300,
+     "data": "15169 | US | arin | 2000-03-30 | GOOGLE, US"}
+  ]
+}

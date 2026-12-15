@@ -1,0 +1,136 @@
+# market/rdap_ip/manifest.yaml
+# Module du Market "domain" : titulaire du bloc d'adresses d'une IP via RDAP
+# (RFC 9083). Un nom d'hote est d'abord resolu par dns.google ; une adresse
+# litterale est interrogee directement. Requete GET https://rdap.org/ip/<ip>,
+# redirigee (302) vers le registre Internet regional competent. Chaque saut
+# repasse par le gate scope + robots.txt du ScopedHttpClient.
+
+api_version: "1.0.0"
+slug: rdap_ip
+kind: domain
+version: "1.0.1"
+trust_tier: local
+name: "RDAP — titulaire d'une adresse IP"
+description: "Identifie le réseau, l'organisation titulaire, le pays et le contact d'abus du bloc d'adresses d'une IP ou d'un domaine via les registres Internet régionaux."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - domain
+
+scope:
+  domains:
+    - rdap.org
+    - rdap.arin.net
+    - rdap.db.ripe.net
+    - rdap.apnic.net
+    - rdap.lacnic.net
+    - rdap.registro.br
+    - rdap.afrinic.net
+    - dns.google
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.2
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 40
+
+legal_notice:
+  fr: |
+    Ce module interroge le protocole RDAP (RFC 9083), successeur standard du
+    WHOIS conçu pour les requêtes automatisées, via le service public rdap.org
+    et les serveurs RDAP des cinq registres Internet régionaux (ARIN, RIPE NCC,
+    APNIC, LACNIC, AFRINIC) ainsi que celui du registre brésilien Registro.br,
+    vers lequel LACNIC redirige. Un nom d'hôte est d'abord résolu par Google Public
+    DNS. Base légale : intérêt légitime (RGPD art. 6.1.f) sur des données
+    d'attribution d'adresses publiques. Une recherche à la demande, jamais de
+    collecte en masse ni d'usage marketing (CGU des registres), respect de
+    robots.txt, débit très prudent. Aucune donnée de personne physique n'est
+    émise : seuls le réseau, l'organisation titulaire, le pays et la boîte de
+    rôle « abuse » le sont.
+  en: |
+    This module queries RDAP (RFC 9083), the standard WHOIS successor designed
+    for automated queries, through the public rdap.org service and the RDAP
+    servers of the five regional Internet registries (ARIN, RIPE NCC, APNIC,
+    LACNIC, AFRINIC) and the server of the Brazilian registry Registro.br, to
+    which LACNIC redirects. A host name is first resolved through Google Public DNS.
+    Legal basis: legitimate interest (GDPR art. 6.1.f) on public address
+    allocation data. One lookup on demand, never bulk harvesting or marketing
+    use (registries' Terms), robots.txt respected, very conservative rate. No
+    data about natural persons is emitted: only the network, the holding
+    organisation, the country and the "abuse" role mailbox are.
+
+legal:
+  tos_url: "https://www.arin.net/resources/registry/whois/tou/"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - ip_registration
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://about.rdap.org/"
+  - "https://rdap.org/"
+  - "https://www.rfc-editor.org/rfc/rfc9083"
+  - "https://rdap.arin.net/registry/help"
+  - "https://rdap.db.ripe.net/help"
+  - "https://rdap.apnic.net/help"
+  - "https://rdap.lacnic.net/rdap/help"
+  - "https://rdap.registro.br/help"
+  - "https://rdap.afrinic.net/rdap/help"
+  - "https://dns.google/"
+  - "https://developers.google.com/speed/public-dns/docs/doh/json"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - ip_address
+  - network_name
+  - network_handle
+  - network_range
+  - company
+  - country
+  - registered_at
+  - updated_at
+  - rir
+  - abuse_contact
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - rdap
+  - whois
+  - ip
+  - network
+  - rir

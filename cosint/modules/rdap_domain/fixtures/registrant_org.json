@@ -1,0 +1,191 @@
+{
+ "objectClassName": "domain",
+ "ldhName": "EXAMPLE-ORG-RDAP.ORG",
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://rdap.publicinterestregistry.org/rdap/domain/example-org-rdap.org",
+   "type": "application/rdap+json"
+  }
+ ],
+ "status": [
+  "client transfer prohibited"
+ ],
+ "entities": [
+  {
+   "objectClassName": "entity",
+   "roles": [
+    "registrar"
+   ],
+   "publicIds": [
+    {
+     "type": "IANA Registrar ID",
+     "identifier": "9999"
+    }
+   ],
+   "vcardArray": [
+    "vcard",
+    [
+     [
+      "version",
+      {},
+      "text",
+      "4.0"
+     ],
+     [
+      "fn",
+      {},
+      "text",
+      "Example Registrar LLC"
+     ],
+     [
+      "url",
+      {},
+      "uri",
+      "https://registrar.example"
+     ]
+    ]
+   ],
+   "entities": [
+    {
+     "objectClassName": "entity",
+     "roles": [
+      "abuse"
+     ],
+     "vcardArray": [
+      "vcard",
+      [
+       [
+        "version",
+        {},
+        "text",
+        "4.0"
+       ],
+       [
+        "fn",
+        {},
+        "text",
+        ""
+       ],
+       [
+        "email",
+        {},
+        "text",
+        "Abuse@Registrar.Example"
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "objectClassName": "entity",
+   "roles": [
+    "registrant"
+   ],
+   "vcardArray": [
+    "vcard",
+    [
+     [
+      "version",
+      {},
+      "text",
+      "4.0"
+     ],
+     [
+      "fn",
+      {},
+      "text",
+      "REDACTED FOR PRIVACY"
+     ],
+     [
+      "org",
+      {},
+      "text",
+      "Example Foundation, Inc."
+     ],
+     [
+      "adr",
+      {
+       "cc": "US"
+      },
+      "text",
+      [
+       "",
+       "",
+       "",
+       "",
+       "CA",
+       "",
+       "US"
+      ]
+     ],
+     [
+      "email",
+      {},
+      "text",
+      "REDACTED FOR PRIVACY"
+     ]
+    ]
+   ]
+  },
+  {
+   "objectClassName": "entity",
+   "roles": [
+    "technical"
+   ],
+   "vcardArray": [
+    "vcard",
+    [
+     [
+      "version",
+      {},
+      "text",
+      "4.0"
+     ],
+     [
+      "fn",
+      {},
+      "text",
+      "Tech Person"
+     ],
+     [
+      "email",
+      {},
+      "text",
+      "tech@example.invalid"
+     ]
+    ]
+   ]
+  }
+ ],
+ "events": [
+  {
+   "eventAction": "registration",
+   "eventDate": "2001-01-13T00:12:14Z"
+  },
+  {
+   "eventAction": "expiration",
+   "eventDate": "2030-01-13T00:12:14Z"
+  }
+ ],
+ "nameservers": [
+  {
+   "objectClassName": "nameserver",
+   "ldhName": "NS0.EXAMPLE.NET."
+  },
+  {
+   "objectClassName": "nameserver",
+   "ldhName": "ns0.example.net"
+  }
+ ],
+ "redacted": [
+  {
+   "name": {
+    "type": "Registrant Name"
+   },
+   "prePath": "$.entities[?(@.roles[0]=='registrant')].vcardArray[1][?(@[0]=='fn')][3]",
+   "method": "replacementValue"
+  }
+ ]
+}

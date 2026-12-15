@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react'
 import { KeyRound, RadioTower, ServerOff } from 'lucide-react'
 import { LOCALES, LOCALE_LABELS, setLocale, t, type Locale } from '@/i18n'
 import { useSettings } from '@/store/settings'
+import { useOnboarding } from '@/store/onboarding'
 import { USER_COLORS } from '@/lib/colors'
 import type { UserProfile } from '@/types'
 import { ProfileEditor } from '@/components/common/ProfileEditor'
@@ -46,6 +47,10 @@ export function ProfileSetup(): JSX.Element {
       setPseudoError(true)
       return
     }
+    // v2.0 (T-0017, D17 a) : nouvelle installation. Cette fenêtre ouvrira l'assistant des
+    // outils de recherche, une seule fois, dès l'accueil affiché (App, consumeFirstRun). Posé
+    // AVANT le profil : les deux changements arrivent dans le même rendu.
+    useOnboarding.getState().markFirstRun()
     setProfile({ ...draft, pseudo })
   }
 
@@ -73,7 +78,7 @@ export function ProfileSetup(): JSX.Element {
 
         <p className="hm-setup-kicker">{t('profile.welcomeKicker')}</p>
         <h1 className="hm-setup-title">{t('profile.title')}</h1>
-        <p className="hm-setup-subtitle">{t('profile.subtitle')}</p>
+        <p className="hm-setup-subtitle">{t('profile.subtitle2')}</p>
 
         <form className="hm-setup-form" onSubmit={handleSubmit}>
           <ProfileEditor
@@ -95,7 +100,7 @@ export function ProfileSetup(): JSX.Element {
         </form>
 
         <p className="hm-setup-foot">
-          {t('profile.privacyNote')}
+          {t('profile.privacyNote2')}
           <AuthorTag className="hm-setup-author" />
         </p>
       </div>

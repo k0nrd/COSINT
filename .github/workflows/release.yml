@@ -3,6 +3,11 @@
 # attendus par la mise à jour automatique (voir GUIDE.fr.md). Rien n'est visible des
 # utilisateurs tant que le brouillon n'est pas publié à la main.
 #
+# Vérifié avant le brouillon : le moteur Python (tests sur les versions du verrou, index du
+# Market à jour, lint de tous les modules, scripts de mainteneur), puis chaque paquet
+# construit (contenu et empreintes, puis un test de démarrage avec un profil temporaire).
+# Un échec empêche l'envoi des fichiers ou la création du brouillon.
+#
 # Signature Windows (optionnelle) : définir les secrets CSC_LINK (base64 du .pfx) et
 # CSC_KEY_PASSWORD dans le dépôt. Sans eux, les exécutables sont produits non signés.
 name: Release
@@ -19,6 +24,68 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Moteur de modules `cosint/` : tests (avec les dépendances du verrou), index du Market à
+  # jour, lint de TOUS les modules livrés et du Market, tests et contrôles des scripts de
+  # mainteneur (hors ligne), sous Linux ET Windows (l'installeur Windows est l'artefact
+  # principal). La release n'est créée que s'il passe partout.
+  python:
+    name: Moteur Python (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux }
+          - { os: windows-latest, name: windows }
+    defaults:
+      run:
+        working-directory: cosint
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip
+      # Même installation que l'application (verrou à empreintes, roues seulement), AVANT
+      # pytest : les tests tournent sur les versions que les utilisateurs installent.
+      - run: 'python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.lock.txt'
+      # N'ajoute que pytest et le projet lui-même : ses dépendances sont déjà là, aux versions
+      # du verrou.
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest
+      # Catalogue du Market : `market/index.json` (tailles et SHA-256 des fichiers
+      # installables) doit correspondre à l'arbre. Sinon : `npm run market:index`.
+      - name: Index du Market à jour
+        run: python -m cli.cosint market index --check
+      # TOUS les modules livrés ET ceux du Market doivent passer le lint (code de sortie ≠ 0 sinon).
+      - name: Lint de tous les modules livrés et du Market
+        run: |
+          status=0
+          count=0
+          for dir in modules/*/ market/*/; do
+            [ -f "${dir}manifest.yaml" ] || continue
+            count=$((count + 1))
+            echo "::group::lint ${dir%/}"
+            python -m cli.cosint module lint "${dir%/}" --format json || { status=1; echo "::error::lint en échec : ${dir%/}"; }
+            echo "::endgroup::"
+          done
+          echo "$count module(s) vérifié(s)"
+          [ "$count" -gt 0 ] || { echo "::error::Aucun module trouvé dans cosint/modules"; exit 1; }
+          exit $status
+      # Scripts de mainteneur (I3), hors ligne : leurs tests, puis la concordance entre les
+      # données livrées et leurs verrous. Jamais validate_live.py ni « refresh.py --download ».
+      - name: Scripts de mainteneur (tests et contrôles hors ligne)
+        run: |
+          python -m pytest ../scripts/username-sites/test_scripts.py ../scripts/ip-ranges/test_refresh.py -q -p no:cacheprovider
+          python ../scripts/username-sites/build_scope.py --check
+          python ../scripts/ip-ranges/refresh.py --check
+          python ../scripts/phone-data/refresh.py --check
+      - run: python -m cli.cosint --version
+
   build:
     name: Construire (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -26,14 +93,22 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux, script: 'build:linux' }
-          - { os: windows-latest, name: windows, script: 'build:win' }
+          - { os: ubuntu-latest, name: linux, script: 'build:linux', unpacked: linux-unpacked }
+          - { os: windows-latest, name: windows, script: 'build:win', unpacked: win-unpacked }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      # Python + dépendances du moteur : pour le test bout en bout des modules ci-dessous.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # Même installation que l'application (verrou à empreintes, roues seulement) : le
+      # test bout en bout tourne sur les versions que les utilisateurs installent. La
+      # cohérence verrou ↔ requirements.txt est vérifiée par `npm test` (tests/cosintCli.test.ts).
+      - run: 'python -m pip install --require-hashes --no-deps --only-binary=:all: -r cosint/requirements.lock.txt'
       - name: Le tag doit correspondre à la version de package.json
         shell: bash
         run: |
@@ -45,6 +120,19 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Bout en bout TS → CLI Python RÉELLE (tests/modulesE2E.test.ts, ignoré par `npm test`
+      # faute de COSINT_E2E_PYTHON). Partie hors ligne, bloquante : le processus principal
+      # lance la CLI, relit la liste des modules livrés, vérifie le refus d'un slug réservé
+      # et exécute une vraie recherche sans réseau (phone_parse). Le résumé JSON sert de
+      # garde-fou : un test renommé ou ignoré ne doit pas passer pour un succès (3 attendus).
+      - name: Bout en bout modules (CLI Python réelle, hors ligne)
+        shell: bash
+        run: |
+          COSINT_E2E_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export COSINT_E2E_PYTHON
+          [ -f "$COSINT_E2E_PYTHON" ] || { echo "::error::Interpréteur Python introuvable"; exit 1; }
+          npx vitest run tests/modulesE2E.test.ts -t "liste les modules|hors ligne" --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/modules-e2e.json"
+          node -e "const r=require(process.argv[1]);if(!(r.numPassedTests>=3)||r.numFailedTests>0){console.error('::error::Tests bout en bout hors ligne : 3 attendus, '+r.numPassedTests+' réussi(s)');process.exit(1)}" "$RUNNER_TEMP/modules-e2e.json"
       - name: Build + empaquetage
         shell: bash
         env:
@@ -54,6 +142,31 @@ jobs:
           # Secrets absents → variables vides : les retirer pour un build non signé.
           if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
           npm run ${{ matrix.script }} -- --publish never
+      # Les deux étapes suivantes précèdent l'envoi : si l'une échoue, rien n'est envoyé et le
+      # job « publish » ne crée pas de brouillon.
+      # Contrôle du paquet (I2) : ce qui vient d'être construit contient le moteur, son verrou,
+      # l'index du Market et chaque fichier qu'il annonce (SHA-256), les verrous des add-ons et
+      # les licences ; ni tests, ni fixtures, ni caches, ni config.yaml, ni .venv.
+      - name: Contrôle du paquet
+        shell: bash
+        run: node scripts/check-packaged.mjs "release/${{ matrix.unpacked }}/resources"
+      # Test de démarrage de l'application EMPAQUETÉE (I2). Le script lui donne un profil
+      # temporaire (COSINT_USER_DATA, accepté dans le paquet seulement avec COSINT_SMOKE=1),
+      # attend « SMOKE_OK » et vérifie que ce profil a bien servi.
+      - name: Test de démarrage du paquet
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            # Bac à sable de Chromium sur les runners Ubuntu (espaces de noms restreints par
+            # AppArmor) : on arme l'assistant SUID, comme le fait le paquet .deb à l'installation.
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+            sudo chown root:root release/linux-unpacked/chrome-sandbox
+            sudo chmod 4755 release/linux-unpacked/chrome-sandbox
+            command -v xvfb-run >/dev/null || { sudo apt-get update && sudo apt-get install -y xvfb; }
+            xvfb-run -a node scripts/smoke-packaged.mjs release/linux-unpacked
+          else
+            node scripts/smoke-packaged.mjs release/win-unpacked
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.name }}
@@ -68,7 +181,7 @@ jobs:
 
   publish:
     name: Créer la release (brouillon)
-    needs: build
+    needs: [python, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write

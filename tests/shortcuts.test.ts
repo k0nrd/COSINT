@@ -109,6 +109,11 @@ describe('import / export (§3 v1.6)', () => {
     expect(data.redo).toBe('Mod+Y')
     // Une clé par action.
     expect(Object.keys(data).length).toBe(SHORTCUT_ACTIONS.length)
+    // Market : une seule action (identifiant de l'ancien panneau Modules, conservé pour les
+    // réglages déjà enregistrés), sans combinaison tant que l'utilisateur n'en choisit pas.
+    expect(Object.hasOwn(data, 'toggleModules')).toBe(true)
+    expect(data.toggleModules).toBeNull()
+    expect(Object.hasOwn(data, 'openMarket')).toBe(false)
   })
 
   it('assainit un import : ids connus seulement, valeurs plausibles', () => {

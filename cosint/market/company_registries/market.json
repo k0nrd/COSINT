@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Registres d’entreprises (Norvège, Finlande, Tchéquie, Pologne)",
+    "en": "Company registers (Norway, Finland, Czechia, Poland)",
+    "pl": "Rejestry przedsiębiorstw (Norwegia, Finlandia, Czechy, Polska)"
+  },
+  "description": {
+    "fr": "Retrouve une entreprise par numéro national ou par nom dans quatre registres publics : nom officiel, numéro, adresse, statut, activité, site.",
+    "en": "Finds a company by national number or by name in four public registers: official name, number, address, status, activity, website.",
+    "pl": "Wyszukuje firmę po numerze krajowym lub nazwie w czterech rejestrach publicznych: oficjalna nazwa, numer, adres, status, działalność, strona."
+  },
+  "notice": {
+    "fr": "Ajoute quatre pays aux modules « Annuaire des entreprises (France) » et « LEI » : registres publics de Norvège (NLOD 2.0), Finlande (PRH/YTJ, CC BY 4.0), Tchéquie (ARES) et Pologne (KRS, liste TVA), sans clé. Un numéro n’est envoyé qu’au registre de son pays ; un nom part vers la Norvège et la Finlande et ne donne que des candidats (homonymes possibles). Jamais lus : dirigeants, dates de naissance, PESEL, comptes bancaires. Entrepreneur individuel : nom commercial seul (souvent le nom de la personne), jamais l’adresse. Liste TVA polonaise : 100 recherches par jour. Conditions tchèques et polonaises (KRS) non relues (voir LEGAL.md). Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+    "en": "Adds four countries to the “French company register” and “LEI” modules: public registers of Norway (NLOD 2.0), Finland (PRH/YTJ, CC BY 4.0), Czechia (ARES) and Poland (KRS, VAT list), no key. A number is sent only to the register of its own country; a name goes to Norway and Finland and only returns candidates (possible homonyms). Never read: officers, birth dates, PESEL, bank accounts. Sole trader: business name only (often the person’s own name), never the address. Polish VAT list: 100 searches per day. Czech and Polish (KRS) terms not re-read (see LEGAL.md). Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+    "pl": "Dodaje cztery kraje do modułów „Francuski rejestr przedsiębiorstw” i „LEI”: rejestry publiczne Norwegii (NLOD 2.0), Finlandii (PRH/YTJ, CC BY 4.0), Czech (ARES) i Polski (KRS, wykaz VAT), bez klucza. Numer trafia tylko do rejestru swojego kraju; nazwa trafia do Norwegii i Finlandii i zwraca wyłącznie kandydatów (możliwe podmioty o tej samej nazwie). Nigdy nie są odczytywane: osoby zarządzające, daty urodzenia, PESEL, rachunki bankowe. Jednoosobowa działalność: tylko nazwa firmy (często nazwisko osoby), nigdy adres. Wykaz VAT: 100 wyszukiwań dziennie. Warunki usług czeskiej i polskiej (KRS) nie zostały przeczytane (zob. LEGAL.md). Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+  },
+  "entityTypes": ["company", "institution", "unique_identifier"]
+}

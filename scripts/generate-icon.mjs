@@ -20,7 +20,7 @@
  * Usage : node scripts/generate-icon.mjs (idempotent, ne touche jamais un .ico existant).
  */
 import { deflateSync } from 'node:zlib'
-import { mkdirSync, writeFileSync, readFileSync, statSync, existsSync } from 'node:fs'
+import { mkdirSync, openSync, closeSync, fstatSync, readSync, writeSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -215,19 +215,39 @@ mkdirSync(outDir, { recursive: true })
 
 // NON DESTRUCTIF : on ne réécrit JAMAIS une icône existante (celle du produit,
 // dérivée de build/icon.png). Le rendu générique n'est qu'un repli d'amorçage.
-if (existsSync(outPath)) {
-  const { size } = statSync(outPath)
-  console.log(`Icône existante conservée : ${outPath} (${size} octets) — non regénérée.`)
-  process.exit(0)
+// Création EXCLUSIVE ('wx+') : le test d'existence et la création sont une seule
+// opération atomique du système de fichiers — pas de fenêtre de course (TOCTOU)
+// entre « le fichier existe-t-il ? » et l'écriture.
+let fd
+try {
+  fd = openSync(outPath, 'wx+')
+} catch (error) {
+  if (error && error.code === 'EEXIST') {
+    const existing = openSync(outPath, 'r')
+    try {
+      const { size } = fstatSync(existing)
+      console.log(`Icône existante conservée : ${outPath} (${size} octets) — non regénérée.`)
+    } finally {
+      closeSync(existing)
+    }
+    process.exit(0)
+  }
+  throw error
 }
 
-writeFileSync(outPath, wrapIco(encodePng(renderPixels())))
+try {
+  const ico = wrapIco(encodePng(renderPixels()))
+  writeSync(fd, ico, 0, ico.length, 0)
 
-// Vérification : signature ICO (00 00 01 00) et taille plausible.
-const written = readFileSync(outPath)
-if (written[0] !== 0 || written[1] !== 0 || written[2] !== 1 || written[3] !== 0) {
-  console.error('Échec : signature ICO invalide dans', outPath)
-  process.exit(1)
+  // Vérification sur le MÊME descripteur : signature ICO (00 00 01 00) et taille.
+  const head = Buffer.alloc(4)
+  readSync(fd, head, 0, 4, 0)
+  if (head[0] !== 0 || head[1] !== 0 || head[2] !== 1 || head[3] !== 0) {
+    console.error('Échec : signature ICO invalide dans', outPath)
+    process.exit(1)
+  }
+  const { size } = fstatSync(fd)
+  console.log(`Icône générée : ${outPath} (${size} octets)`)
+} finally {
+  closeSync(fd)
 }
-const { size } = statSync(outPath)
-console.log(`Icône générée : ${outPath} (${size} octets)`)

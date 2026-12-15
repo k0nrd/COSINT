@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "keys.openpgp.org — clé OpenPGP",
+    "en": "keys.openpgp.org — OpenPGP key",
+    "pl": "keys.openpgp.org — klucz OpenPGP"
+  },
+  "description": {
+    "fr": "Cherche une clé OpenPGP publiée et vérifiée pour une adresse e-mail (empreinte, identité, date).",
+    "en": "Looks up a published, address-verified OpenPGP key for an e-mail address (fingerprint, identity, date).",
+    "pl": "Wyszukuje opublikowany i zweryfikowany klucz OpenPGP dla adresu e-mail (odcisk, tożsamość, data)."
+  },
+  "notice": {
+    "fr": "Source : keys.openpgp.org, API publique VKS documentée, sans clé d’accès, une requête par adresse (une toutes les cinq secondes au plus). L’adresse e-mail recherchée est transmise au service. Une adresse n’y est trouvable qu’après confirmation par son titulaire ; la recherche ne lui envoie aucun message. Données personnelles possibles : empreinte de la clé, nom déclaré dans la clé, date de création, lien vers la clé publique. Conditions du service : keys.openpgp.org/about/privacy et keys.openpgp.org/about/api (pages non relues lors de l’écriture du module, voir LEGAL.md).",
+    "en": "Source: keys.openpgp.org, public documented VKS API, no access key, one request per address (at most one every five seconds). The searched e-mail address is sent to the service. An address can only be found there after its owner confirmed it; the lookup sends them no message. Personal data that may come back: key fingerprint, name declared in the key, creation date, link to the public key. Service terms: keys.openpgp.org/about/privacy and keys.openpgp.org/about/api (pages not re-read when the module was written, see LEGAL.md).",
+    "pl": "Źródło: keys.openpgp.org, publiczne udokumentowane API VKS, bez klucza dostępu, jedno żądanie na adres (najwyżej jedno co pięć sekund). Wyszukiwany adres e-mail jest przesyłany do usługi. Adres można tam znaleźć dopiero po potwierdzeniu przez właściciela; wyszukiwanie nie wysyła mu żadnej wiadomości. Możliwe dane osobowe: odcisk klucza, nazwa podana w kluczu, data utworzenia, link do klucza publicznego. Warunki usługi: keys.openpgp.org/about/privacy i keys.openpgp.org/about/api (strony nie zostały ponownie przeczytane podczas pisania modułu, zob. LEGAL.md)."
+  },
+  "entityTypes": []
+}

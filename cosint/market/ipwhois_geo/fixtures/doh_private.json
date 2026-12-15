@@ -1,0 +1,1 @@
+{"Status":0,"TC":false,"RD":true,"RA":true,"AD":false,"CD":false,"Question":[{"name":"cosint-probe.example.","type":1}],"Answer":[{"name":"cosint-probe.example.","type":1,"TTL":300,"data":"10.0.0.5"},{"name":"cosint-probe.example.","type":1,"TTL":300,"data":"192.0.2.1"}]}

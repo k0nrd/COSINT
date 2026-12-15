@@ -15,15 +15,24 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyser (JavaScript / TypeScript)
+    name: Analyser (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
       security-events: write
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # python : moteur de modules OSINT `cosint/` (depuis la 2.0). Aucune compilation
+        # nécessaire pour ces deux langages (build-mode none).
+        language: [javascript-typescript, python]
     steps:
       - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
+          build-mode: none
           queries: security-extended
       - uses: github/codeql-action/analyze@v4
+        with:
+          category: '/language:${{ matrix.language }}'

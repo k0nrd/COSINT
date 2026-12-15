@@ -1,0 +1,105 @@
+# market/btc_address/manifest.yaml
+# Module optionnel du Market COSINT : résumé de l'activité publique d'une
+# adresse Bitcoin (explorateur de blocs mempool.space). API publique, sans
+# clé, en lecture seule, une requête par cible.
+
+api_version: "1.0.0"
+slug: btc_address
+kind: meta
+version: "1.0.0"
+trust_tier: local
+name: "Bitcoin address"
+description: "Résume l'activité publique d'une adresse Bitcoin : total reçu, dépensé, solde, nombre de transactions."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+
+scope:
+  domains:
+    - mempool.space
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+legal_notice:
+  fr: |
+    Ce module lit uniquement l'explorateur de blocs public mempool.space,
+    sans clé et en lecture seule, à raison d'une requête par recherche et à
+    un débit prudent. Les conditions d'utilisation du service et robots.txt
+    sont respectés. Les données de la chaîne de blocs Bitcoin sont publiques
+    par construction, mais une adresse peut être rattachée à une personne :
+    son solde et son activité sont alors des données personnelles au sens du
+    RGPD. Base légale : intérêt légitime (RGPD art. 6.1.f). L'adresse
+    cherchée est envoyée à mempool.space. COSINT n'est ni fourni ni soutenu
+    par le projet Mempool.
+  en: |
+    This module reads only the public block explorer mempool.space, without
+    a key and read-only, with one request per lookup and at a conservative
+    rate. The service's Terms of Service and robots.txt are respected.
+    Bitcoin blockchain data is public by design, but an address can be tied
+    to a person: its balance and activity are then personal data under the
+    GDPR. Legal basis: legitimate interest (GDPR art. 6.1.f). The address
+    you look up is sent to mempool.space. COSINT is neither provided nor
+    supported by the Mempool project.
+
+legal:
+  tos_url: "https://mempool.space/terms-of-service"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - blockchain_address_statistics
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://mempool.space/docs/api/rest"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.txt"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - balance_btc
+  - received_btc
+  - spent_btc
+  - tx_count
+  - unconfirmed_tx_count
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - reason
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - bitcoin
+  - wallet
+  - blockchain
+  - crypto

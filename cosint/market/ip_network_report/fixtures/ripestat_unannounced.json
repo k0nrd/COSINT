@@ -1,0 +1,5 @@
+{
+  "status": "ok",
+  "status_code": 200,
+  "data": {"is_less_specific": false, "announced": false, "asns": [], "related_prefixes": [], "resource": "8.8.8.8", "type": "prefix"}
+}

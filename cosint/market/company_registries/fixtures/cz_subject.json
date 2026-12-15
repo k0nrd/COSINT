@@ -1,0 +1,39 @@
+{
+  "ico": "00000019",
+  "obchodniJmeno": "PŘÍKLAD a.s.",
+  "sidlo": {
+    "kodStatu": "CZ",
+    "nazevStatu": "Česká republika",
+    "nazevObce": "Praha",
+    "nazevUlice": "Příkladná",
+    "cisloDomovni": 1,
+    "psc": 11000,
+    "textovaAdresa": "Příkladná 1, Staré Město, 11000 Praha 1"
+  },
+  "pravniForma": "121",
+  "financniUrad": "001",
+  "datumVzniku": "1990-11-20",
+  "datumAktualizace": "2026-10-20",
+  "dic": "CZ00000019",
+  "icoId": "00000019",
+  "adresaDorucovaci": {
+    "radekAdresy1": "Příkladná 1",
+    "radekAdresy2": "Staré Město",
+    "radekAdresy3": "11000 Praha 1"
+  },
+  "czNace2008": [
+    "62010",
+    "70200"
+  ],
+  "seznamRegistraci": {
+    "stavZdrojeRos": "AKTIVNI",
+    "stavZdrojeVr": "AKTIVNI",
+    "stavZdrojeRes": "AKTIVNI",
+    "stavZdrojeRzp": "NEEXISTUJICI"
+  },
+  "primarniZdroj": "ros",
+  "czNace": [
+    "62010",
+    "70200"
+  ]
+}

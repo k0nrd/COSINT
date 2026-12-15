@@ -1,0 +1,7 @@
+{
+  "error": "invalid_tenant",
+  "name": "cosint_probe",
+  "status": "unknown",
+  "bulk": false,
+  "preloadedDomain": ""
+}

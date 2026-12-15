@@ -28,7 +28,7 @@ export function BoardFooter({
     <footer className="bd-footer">
       <span className="bd-footer__item bd-footer__item--lead">
         <ShieldCheck size={12} aria-hidden="true" />
-        {t('footer.local')}
+        {t('footer.local2')}
       </span>
       <span className="bd-footer__item bd-footer__item--num">
         {t('footer.elements', { count: nodeCount })} · {t('footer.links', { count: edgeCount })}

@@ -1,0 +1,14 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "v6.example.org.",
+      "type": 1
+    }
+  ]
+}

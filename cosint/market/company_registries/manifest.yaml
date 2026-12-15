@@ -1,0 +1,145 @@
+# market/company_registries/manifest.yaml
+# Module optionnel du Market : une entreprise par numero ou par nom dans les
+# registres publics de Norvege, Finlande, Tchequie et Pologne. Sans cle,
+# lecture seule (GET), un seul registre interroge pour un numero, deux pour
+# un nom. Complete fr_company_registry (France) et gleif_lei (LEI).
+
+api_version: "1.0.0"
+slug: company_registries
+kind: meta
+version: "1.0.2"
+trust_tier: local
+name: "Registres d’entreprises (Norvège, Finlande, Tchéquie, Pologne)"
+description: "Retrouve une entreprise par numéro national ou par nom dans quatre registres publics : nom officiel, numéro, adresse, statut, activité, site."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+
+scope:
+  domains:
+    - data.brreg.no
+    - avoindata.prh.fi
+    - ares.gov.cz
+    - api-krs.ms.gov.pl
+    - wl-api.mf.gov.pl
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 30
+
+# Plusieurs operateurs tiers apprennent ce que l'utilisateur cherche.
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Ce module interroge, sans clé et en lecture seule, les registres publics
+    d’entreprises de Norvège (Brønnøysundregistrene, licence NLOD 2.0), de
+    Finlande (PRH / YTJ, CC BY 4.0), de Tchéquie (ARES) et de Pologne (KRS et
+    liste blanche TVA). Il ajoute ces quatre pays aux modules « Annuaire des
+    entreprises (France) » et « LEI ». Un numéro n’est envoyé qu’au registre
+    de son pays ; un nom part vers la Norvège et la Finlande et ne donne que
+    des candidats (homonymes possibles, à vérifier). Ne sont
+    jamais lus : dirigeants et représentants, dates de naissance, numéros
+    PESEL, comptes bancaires, téléphones, adresses de messagerie. Pour un
+    entrepreneur individuel, seul le nom commercial enregistré est renvoyé
+    (c’est souvent le nom de la personne), jamais son adresse. Une valeur
+    qui a la forme d’un autre identifiant (compte, plaque, date, nom d’hôte)
+    n’est envoyée à aucun registre. Base légale RGPD art. 6.1.f (intérêt légitime), usage
+    limité à l’enquête en cours. La liste TVA polonaise limite les recherches
+    à 100 par jour. Les conditions des services tchèque et polonais (KRS)
+    n’ont pas pu être relues (voir LEGAL.md). Respect de robots.txt et d’un
+    débit prudent. Les requêtes partent de votre adresse IP, visible des
+    services interrogés ; pour une enquête sensible, activez un VPN avant de
+    lancer.
+  en: |
+    This module queries, without a key and read-only, the public company
+    registers of Norway (Brønnøysund Register Centre, NLOD 2.0 licence),
+    Finland (PRH / YTJ, CC BY 4.0), Czechia (ARES) and Poland (KRS and the
+    VAT white list). It adds these four countries to the "French company
+    register" and "LEI" modules. A number is sent only to the register of its
+    own country; a name goes to Norway and Finland and only returns
+    candidates (possible homonyms, to be checked). Never read:
+    officers and representatives, birth dates, PESEL numbers, bank accounts,
+    phone numbers, mailbox addresses. For a sole trader, only the registered
+    business name is returned (often the person's own name), never the
+    address. A value shaped like another identifier (account, plate, date,
+    host name) is sent to no register. GDPR legal basis
+    art. 6.1.f (legitimate interest), use limited to the investigation at
+    hand. The Polish VAT list allows 100 searches per day. The terms of the
+    Czech and Polish (KRS) services could not be re-read (see LEGAL.md).
+    robots.txt and a conservative rate are respected. Requests leave from
+    your own IP address, which the services contacted can see; for a
+    sensitive investigation, turn on a VPN first.
+
+legal:
+  tos_url: "https://data.brreg.no/enhetsregisteret/api/dokumentasjon/en/index.html"
+  robots_checked_at: "2026-11-17T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - company_registry
+    - business_address
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://data.brreg.no/enhetsregisteret/api/enheter"
+  - "https://avoindata.prh.fi/opendata-ytj-api/v3/companies"
+  - "https://avoindata.prh.fi/en"
+  - "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty"
+  - "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny"
+  - "https://wl-api.mf.gov.pl/api/search/nip"
+  - "https://www.gov.pl/web/kas/api-wykazu-podatnikow-vat"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - company
+  - registration_number
+  - location
+  - status
+  - activity
+  - website
+  - company_match
+  - lookup_summary
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - company
+  - registry
+  - norway
+  - finland
+  - czechia
+  - poland

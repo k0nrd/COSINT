@@ -1,0 +1,111 @@
+# modules/mastodon_profile/manifest.yaml
+# Connecteur de reference "social/username" pour le fediverse Mastodon.
+# API publique /api/v1/accounts/lookup + WebFinger, sans authentification.
+# Scope restreint a une instance declaree (mastodon.social par defaut).
+
+api_version: "1.0.0"
+slug: mastodon_profile
+kind: social
+version: "0.1.0"
+trust_tier: bundled
+name: "Mastodon Public Profile Lookup"
+description: "Profil public Mastodon (mastodon.social) via l'API publique /api/v1/accounts/lookup : URL, handle, nom affiche, abonnes."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - username
+  - social
+
+scope:
+  domains:
+    - mastodon.social
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module interroge publiquement l'instance Mastodon déclarée, par son
+    point d'accès documenté /api/v1/accounts/lookup et par le protocole
+    WebFinger standard. Base légale : intérêt légitime (RGPD art. 6.1.f)
+    sur des données publiées publiquement par leur titulaire. Respect strict
+    des CGU de l'instance, de robots.txt et d'un débit volontairement
+    prudent. Aucune donnée sensible n'est stockée. Une instance qui souhaite
+    être retirée du périmètre du module peut le demander par un ticket
+    public sur https://github.com/k0nrd/COSINT.
+  en: |
+    This module publicly queries the declared Mastodon instance through
+    its documented /api/v1/accounts/lookup endpoint and the WebFinger
+    protocol. Legal basis: legitimate interest (GDPR art. 6.1.f) on data
+    voluntarily published by their owners. Strict respect of instance
+    ToS, robots.txt and a deliberately conservative request rate. No
+    sensitive data is stored. An instance that wants to be removed from
+    the module's scope can ask for it through a public issue at
+    https://github.com/k0nrd/COSINT.
+
+legal:
+  tos_url: "https://mastodon.social/terms"
+  robots_checked_at: "2026-11-05T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+    - activity_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://docs.joinmastodon.org/methods/accounts/"
+  - "https://docs.joinmastodon.org/spec/webfinger/"
+  - "https://mastodon.social/terms"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "cf-chl-bypass"
+    - "Just a moment"
+    - "challenge-platform"
+    - "captcha"
+  headers_contains:
+    server: "cloudflare"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/cf_challenge.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - handle
+  - display_name
+  - profile_url
+  - avatar_url
+  - last_active_public
+  - followers_count
+
+config_schema:
+  - instance
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - mastodon
+  - fediverse
+  - social

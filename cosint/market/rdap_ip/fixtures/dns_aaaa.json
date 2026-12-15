@@ -1,0 +1,22 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "v6.example.org.",
+      "type": 28
+    }
+  ],
+  "Answer": [
+    {
+      "name": "v6.example.org.",
+      "type": 28,
+      "TTL": 300,
+      "data": "2001:67c:2e8:22::c100:68b"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "totalResults": 2,
+  "companies": [
+    {
+      "businessId": {
+        "value": "0000002-7",
+        "registrationDate": "2001-02-03",
+        "source": "3"
+      },
+      "names": [
+        {
+          "name": "VANHA ESIMERKKI OY",
+          "type": "1",
+          "registrationDate": "2001-02-03",
+          "endDate": "2010-05-06",
+          "version": 2,
+          "source": "1"
+        },
+        {
+          "name": "ESIMERKKI OY HOLDING",
+          "type": "1",
+          "registrationDate": "2010-05-07",
+          "version": 1,
+          "source": "1"
+        },
+        {
+          "name": "Esimerkki Sivutoiminimi",
+          "type": "2",
+          "registrationDate": "2011-01-01",
+          "version": 1,
+          "source": "1"
+        }
+      ],
+      "mainBusinessLine": {
+        "type": "62010",
+        "typeCodeSet": "TOIMI4",
+        "registrationDate": "2010-05-07",
+        "source": "2",
+        "descriptions": [
+          {
+            "languageCode": "1",
+            "description": "Ohjelmistojen suunnittelu ja valmistus"
+          },
+          {
+            "languageCode": "2",
+            "description": "Dataprogrammering"
+          },
+          {
+            "languageCode": "3",
+            "description": "Computer programming activities"
+          }
+        ]
+      },
+      "website": {
+        "url": "www.esimerkki.example",
+        "registrationDate": "2012-01-01",
+        "source": "0"
+      },
+      "companyForms": [
+        {
+          "type": "16",
+          "version": 1,
+          "source": "1",
+          "registrationDate": "2001-02-03",
+          "descriptions": [
+            {
+              "languageCode": "1",
+              "description": "Osakeyhtiö"
+            },
+            {
+              "languageCode": "2",
+              "description": "Aktiebolag"
+            },
+            {
+              "languageCode": "3",
+              "description": "Limited company"
+            }
+          ]
+        }
+      ],
+      "companySituations": [],
+      "registeredEntries": [],
+      "addresses": [
+        {
+          "type": 2,
+          "street": "PL 1",
+          "postCode": "00002",
+          "co": "c/o Matti Meikalainen",
+          "postOffices": [
+            {
+              "city": "HELSINGFORS",
+              "languageCode": "2",
+              "municipalityCode": "091"
+            },
+            {
+              "city": "HELSINKI",
+              "languageCode": "1",
+              "municipalityCode": "091"
+            }
+          ],
+          "buildingNumber": "",
+          "entrance": "",
+          "apartmentNumber": "",
+          "source": "0"
+        },
+        {
+          "type": 1,
+          "street": "Esimerkkikatu",
+          "postCode": "00100",
+          "co": "c/o Matti Meikalainen",
+          "postOffices": [
+            {
+              "city": "HELSINGFORS",
+              "languageCode": "2",
+              "municipalityCode": "091"
+            },
+            {
+              "city": "HELSINKI",
+              "languageCode": "1",
+              "municipalityCode": "091"
+            }
+          ],
+          "buildingNumber": "6",
+          "entrance": "A",
+          "apartmentNumber": "",
+          "source": "0"
+        }
+      ],
+      "tradeRegisterStatus": "1",
+      "status": "2",
+      "registrationDate": "2001-02-03",
+      "lastModified": "2026-10-22T03:50:01"
+    },
+    {
+      "businessId": {
+        "value": "0000001-9",
+        "registrationDate": "2001-02-03",
+        "source": "3"
+      },
+      "names": [
+        {
+          "name": "VANHA ESIMERKKI OY",
+          "type": "1",
+          "registrationDate": "2001-02-03",
+          "endDate": "2010-05-06",
+          "version": 2,
+          "source": "1"
+        },
+        {
+          "name": "ESIMERKKI OY",
+          "type": "1",
+          "registrationDate": "2010-05-07",
+          "version": 1,
+          "source": "1"
+        },
+        {
+          "name": "Esimerkki Sivutoiminimi",
+          "type": "2",
+          "registrationDate": "2011-01-01",
+          "version": 1,
+          "source": "1"
+        }
+      ],
+      "mainBusinessLine": {
+        "type": "62010",
+        "typeCodeSet": "TOIMI4",
+        "registrationDate": "2010-05-07",
+        "source": "2",
+        "descriptions": [
+          {
+            "languageCode": "1",
+            "description": "Ohjelmistojen suunnittelu ja valmistus"
+          },
+          {
+            "languageCode": "2",
+            "description": "Dataprogrammering"
+          },
+          {
+            "languageCode": "3",
+            "description": "Computer programming activities"
+          }
+        ]
+      },
+      "website": {
+        "url": "www.esimerkki.example",
+        "registrationDate": "2012-01-01",
+        "source": "0"
+      },
+      "companyForms": [
+        {
+          "type": "16",
+          "version": 1,
+          "source": "1",
+          "registrationDate": "2001-02-03",
+          "descriptions": [
+            {
+              "languageCode": "1",
+              "description": "Osakeyhtiö"
+            },
+            {
+              "languageCode": "2",
+              "description": "Aktiebolag"
+            },
+            {
+              "languageCode": "3",
+              "description": "Limited company"
+            }
+          ]
+        }
+      ],
+      "companySituations": [],
+      "registeredEntries": [],
+      "addresses": [
+        {
+          "type": 2,
+          "street": "PL 1",
+          "postCode": "00002",
+          "co": "c/o Matti Meikalainen",
+          "postOffices": [
+            {
+              "city": "HELSINGFORS",
+              "languageCode": "2",
+              "municipalityCode": "091"
+            },
+            {
+              "city": "HELSINKI",
+              "languageCode": "1",
+              "municipalityCode": "091"
+            }
+          ],
+          "buildingNumber": "",
+          "entrance": "",
+          "apartmentNumber": "",
+          "source": "0"
+        },
+        {
+          "type": 1,
+          "street": "Esimerkkikatu",
+          "postCode": "00100",
+          "co": "c/o Matti Meikalainen",
+          "postOffices": [
+            {
+              "city": "HELSINGFORS",
+              "languageCode": "2",
+              "municipalityCode": "091"
+            },
+            {
+              "city": "HELSINKI",
+              "languageCode": "1",
+              "municipalityCode": "091"
+            }
+          ],
+          "buildingNumber": "6",
+          "entrance": "A",
+          "apartmentNumber": "",
+          "source": "0"
+        }
+      ],
+      "tradeRegisterStatus": "1",
+      "status": "2",
+      "registrationDate": "2001-02-03",
+      "lastModified": "2026-10-22T03:50:01"
+    }
+  ]
+}

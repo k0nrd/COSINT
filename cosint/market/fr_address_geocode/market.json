@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Adresse (Base Adresse Nationale)",
+    "en": "French address lookup (BAN)",
+    "pl": "Adres we Francji (BAN)"
+  },
+  "description": {
+    "fr": "Vérifie et normalise une adresse postale française et donne ses coordonnées.",
+    "en": "Validates and normalises a French postal address and returns its coordinates.",
+    "pl": "Sprawdza i normalizuje francuski adres pocztowy oraz podaje jego współrzędne."
+  },
+  "notice": {
+    "fr": "Source : service public de géocodage de la Géoplateforme (IGN, data.geopf.fr), qui interroge la Base Adresse Nationale, données publiques sous Licence Ouverte 2.0. Sans clé, une requête par recherche. L’adresse ou le nom de commune saisi est envoyé à ce service. Le résultat est une adresse normalisée, son code postal, sa commune, son code INSEE et ses coordonnées : aucun nom d’occupant, mais une adresse peut être le domicile d’une personne. Conditions d’utilisation : https://cartes.gouv.fr/cgu/",
+    "en": "Source: the public geocoding service of the French Géoplateforme (IGN, data.geopf.fr), which queries the national address base (BAN), public data under Open Licence 2.0. No key, one request per lookup. The address or town name you type is sent to that service. The result is a normalised address with its postcode, town, INSEE code and coordinates: no occupant name, but an address can be a person’s home. Terms of use: https://cartes.gouv.fr/cgu/",
+    "pl": "Źródło: publiczna usługa geokodowania francuskiej Géoplateforme (IGN, data.geopf.fr), korzystająca z krajowej bazy adresowej (BAN), dane publiczne na licencji Licence Ouverte 2.0. Bez klucza, jedno zapytanie na wyszukiwanie. Wpisany adres lub nazwa miejscowości są wysyłane do tej usługi. Wynik to znormalizowany adres z kodem pocztowym, miejscowością, kodem INSEE i współrzędnymi: bez nazwiska mieszkańca, ale adres może być miejscem zamieszkania osoby. Warunki korzystania: https://cartes.gouv.fr/cgu/"
+  },
+  "entityTypes": ["address", "city", "location"]
+}

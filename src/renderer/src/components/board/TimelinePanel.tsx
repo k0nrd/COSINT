@@ -728,7 +728,7 @@ export function TimelinePanel({
           <button
             className={`tl-tab${tab === 'added' ? ' tl-tab--on' : ''}`}
             onClick={() => setTab('added')}
-            title={t('timeline.tabAddedHint')}
+            title={t('timeline.tabAddedHint2')}
             role="tab"
             aria-selected={tab === 'added'}
           >

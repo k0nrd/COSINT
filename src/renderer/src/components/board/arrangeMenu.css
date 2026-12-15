@@ -1,0 +1,240 @@
+/* ——— v2.0 : rangement automatique « Ranger ▾ » (components/board/ArrangeMenu.tsx) ——— */
+
+/* Bouton partagé : bouton principal + flèche ▾. En rail (gauche/droite), la flèche est
+   SOUS l'icône (30 × 24 px) ; en barre horizontale, à DROITE (24 × 30 px). 24 px au
+   moins dans chaque sens (WCAG 2.5.8). */
+.bd-arrange {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  /* Même écart que les autres boutons du rail (2 px, 1 px quand la fenêtre est basse). */
+  gap: inherit;
+}
+.bd-toolbar[data-position='top'] .bd-arrange,
+.bd-toolbar[data-position='bottom'] .bd-arrange {
+  flex-direction: row;
+  gap: 1px;
+}
+
+.bd-arrange__main {
+  gap: 6px;
+}
+.bd-toolbar[data-position='top'] .bd-arrange__main,
+.bd-toolbar[data-position='bottom'] .bd-arrange__main {
+  width: auto;
+  min-width: 30px;
+  padding: 0 6px;
+}
+
+/* Flèche ▾ : rail (toutes hauteurs de fenêtre). */
+.bd-toolbar .bd-arrange__more {
+  width: 30px;
+  height: 24px;
+}
+/* Flèche ▾ : barre horizontale. */
+.bd-toolbar[data-position='top'] .bd-arrange__more,
+.bd-toolbar[data-position='bottom'] .bd-arrange__more {
+  width: 24px;
+  height: 30px;
+}
+.bd-arrange__more[aria-expanded='true'] {
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+/* Libellé « Ranger » : seulement en barre horizontale ET quand la place existe (la barre
+   mesure ≈ 609 px ; libellé + flèche ajoutent 72 à 100 px selon la langue : sous ces
+   seuils elle passerait sur deux lignes). Le nom accessible, lui, ne change pas. */
+.bd-arrange__label {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (min-width: 760px) {
+  .fl-canvas-wrap:not(:has(.bd-side, .bd-dock)) .bd-toolbar[data-position='top'] .bd-arrange__label,
+  .fl-canvas-wrap:not(:has(.bd-side, .bd-dock)) .bd-toolbar[data-position='bottom'] .bd-arrange__label { display: inline; }
+}
+@media (min-width: 1100px) {
+  .bd-toolbar[data-position='top'] .bd-arrange__label,
+  .bd-toolbar[data-position='bottom'] .bd-arrange__label { display: inline; }
+}
+/* Raccord d'intégration : la barre horizontale (board.css) est posée en `left: 50%` avec
+   une largeur automatique, donc bornée à la MOITIÉ du canevas ; avec « Ranger ▾ » elle
+   passait sur deux rangées jusqu'à 1 358 px de large. Sa largeur de contenu, toujours
+   bornée par la `max-width` de board.css (canevas − marges, panneau latéral déduit), rend
+   justes les seuils 760 / 1 100 px ci-dessus : une seule rangée dès que la place existe. */
+.bd-toolbar[data-position='top'],
+.bd-toolbar[data-position='bottom'] {
+  width: max-content;
+}
+
+/* ——— Menu ▾ : portail sur document.body, position fixe, toujours dans la fenêtre ———
+   Au-dessus du menu d'ajout du canvas (.fl-add-menu, 60), sous les modales. */
+.bd-arrange-pop {
+  position: fixed;
+  z-index: 70;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-1);
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop);
+}
+
+.bd-arrange-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sélecteur composé (0,2,0) : `.fl-add-menu__item` (canvas.css, align-items: center) a la
+   même spécificité que `.bd-arrange-menu__item` et passe APRÈS dans la feuille construite ;
+   sans cela le repère ✦ se centrait sur libellé + indication, 15 px sous « Intelligent ». */
+.fl-add-menu__item.bd-arrange-menu__item {
+  align-items: flex-start;
+  gap: 8px;
+}
+.bd-arrange-menu__item:focus-visible,
+.bd-arrange-sub .fl-add-menu__item:focus-visible {
+  outline: none;
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--border-focus);
+}
+.bd-arrange-menu__mark {
+  flex: none;
+  width: 14px;
+  text-align: center;
+  color: var(--accent);
+  line-height: 18px;
+}
+.bd-arrange-menu__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+.bd-arrange-menu__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.bd-arrange-menu__label {
+  flex: 1;
+  min-width: 0;
+  line-height: 18px;
+}
+.bd-arrange-menu__kbd {
+  flex: none;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+/* Indication grise sous chaque libellé (reliée par aria-describedby). */
+.bd-arrange-menu__hint {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-mute);
+  white-space: normal;
+}
+/* Entrée survolée ou focalisée (fond --panel-3) : --text-dim y donne 5,08:1 en clair et
+   6,29:1 en sombre. Depuis T-0013, --text-mute y tient aussi le 4,5:1 du WCAG AA (4,64:1 en
+   clair, 4,44:1 avant) : cette règle reste, comme marge pour ce texte de 11 px. */
+.bd-arrange-menu__item:is(:hover, :focus-visible) :is(.bd-arrange-menu__hint, .bd-arrange-menu__kbd) {
+  color: var(--text-dim);
+}
+
+/* Groupe « Une colonne par (modes par date) », sous « Par date de l'événement » : libellé sur
+   sa ligne, puis pastilles qui passent à la ligne (aucune ligne ne dépasse 300 px, polonais
+   compris). */
+.bd-arrange-menu__bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Aligné sur le texte des entrées : 9 (marge) + 14 (repère) + 8 (écart). */
+  padding: 0 9px 6px 31px;
+}
+.bd-arrange-menu__bucket-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.bd-arrange-menu__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bd-arrange-menu__chip {
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.bd-arrange-menu__chip:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.bd-arrange-menu__chip[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.bd-arrange-menu__chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--border-focus);
+}
+
+/* T-0019 — case « Aperçu avant d'appliquer » (menuitemcheckbox, dernière entrée du menu) : une
+   petite case dessinée dans la colonne du repère (14 px), centrée sur la 1re ligne du libellé
+   (18 px), avec ✓ quand elle est cochée. L'état coché passe par un sélecteur COMPOSÉ, jamais
+   par une règle `.bd-arrange-menu__item` seule (voir le repère ✦ plus haut). */
+.bd-arrange-menu__mark--box {
+  box-sizing: border-box;
+  height: 14px;
+  margin-top: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+}
+.bd-arrange-menu__item[aria-checked='true'] .bd-arrange-menu__mark {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Fenêtre très basse : les indications disparaissent (le menu reste lisible sans défiler).
+   Au-dessus de ce seuil, avec 7 modes, 2 traits et la case d'aperçu, le menu peut défiler à
+   l'intérieur (surtout en polonais) : c'est permis (max-height et overflow-y du portail). */
+@media (max-height: 599px) {
+  .bd-arrange-menu__hint {
+    display: none;
+  }
+}
+
+/* ——— Clic droit : « Ranger la sélection ▸ » déplié dans le menu contextuel ——— */
+.bd-arrange-sub {
+  max-width: 300px;
+  padding-left: 6px;
+  border-left: 2px solid var(--border);
+  margin: 2px 0 2px 10px;
+}
+
+/* ——— Confirmation (ArrangeConfirmDialog.tsx) ——— */
+.bd-arrange-confirm__text {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-dim);
+}

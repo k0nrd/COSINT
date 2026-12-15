@@ -1,0 +1,142 @@
+{
+  "_comment": "Module HORS LIGNE : aucune reponse HTTP n'est consommee. Ce fichier est le jeu de reference des sorties attendues (phonenumbers 9.0.43, langue fr, fichier ARCEP MAJNUM du 2026-11-06), rejoue par tests/test_phone_parse.py. Numeros : exemples de la bibliotheque ou plages sans abonne.",
+  "cases": [
+    {
+      "input": "+33 6 12 34 56 78",
+      "expected": {
+        "phone": "+33612345678",
+        "international_format": "+33 6 12 34 56 78",
+        "national_format": "06 12 34 56 78",
+        "valid": "true",
+        "country": "France",
+        "country_code": "FR",
+        "range_operator": "bloc 0612 attribué à Société française du radiotéléphone le 2011-12-08 : attributaire d'origine de la tranche (la portabilité n'est pas visible)",
+        "range_allocated_on": "2011-12-08",
+        "range_territory": "Métropole",
+        "usage_category": "numéro mobile (catégorie ARCEP des numéros en 06, lue le 2026-11-17)",
+        "data_date": "fichier ARCEP MAJNUM du 2026-11-06",
+        "portability": "la portabilité des numéros existe dans ce pays : l'opérateur indiqué est l'attributaire d'origine de la tranche, pas forcément l'opérateur actuel",
+        "line_type": "mobile",
+        "number_scope": "non géographique",
+        "timezone": "Europe/Paris"
+      }
+    },
+    {
+      "input": "+33 1 23 45 67 89",
+      "expected": {
+        "phone": "+33123456789",
+        "international_format": "+33 1 23 45 67 89",
+        "national_format": "01 23 45 67 89",
+        "valid": "true",
+        "country": "France",
+        "country_code": "FR",
+        "range_status": "non attribué : aucun bloc du fichier ARCEP du 2026-11-06 ne contient ce numéro",
+        "usage_category": "numéro polyvalent (sans contrainte géographique depuis le 1er janvier 2023) (catégorie ARCEP des numéros en 01, lue le 2026-11-17)",
+        "data_date": "fichier ARCEP MAJNUM du 2026-11-06",
+        "line_type": "fixed_line",
+        "number_scope": "géographique (indicatif de zone sur 1 chiffre)",
+        "timezone": "Europe/Paris"
+      }
+    },
+    {
+      "input": "+1 650-253-0000",
+      "expected": {
+        "phone": "+16502530000",
+        "international_format": "+1 650-253-0000",
+        "national_format": "(650) 253-0000",
+        "valid": "true",
+        "country": "Etats-Unis",
+        "country_code": "US",
+        "shared_calling_code": "l'indicatif +1 est partagé par 25 territoires ; le pays est déduit des premiers chiffres du numéro, pas de l'indicatif",
+        "location": "Mountain View, CA",
+        "line_type": "fixed_line_or_mobile",
+        "number_scope": "géographique (indicatif de zone sur 3 chiffres)",
+        "timezone": "America/Los_Angeles"
+      }
+    },
+    {
+      "input": "+44 20 7946 0958",
+      "expected": {
+        "phone": "+442079460958",
+        "international_format": "+44 20 7946 0958",
+        "national_format": "020 7946 0958",
+        "valid": "true",
+        "country": "Royaume-Uni",
+        "country_code": "GB",
+        "shared_calling_code": "l'indicatif +44 est partagé par 4 territoires ; le pays est déduit des premiers chiffres du numéro, pas de l'indicatif",
+        "location": "London",
+        "line_type": "fixed_line",
+        "number_scope": "géographique (indicatif de zone sur 2 chiffres)",
+        "timezone": "Europe/London"
+      }
+    },
+    {
+      "input": "+33 1 62 00 12 34",
+      "expected": {
+        "phone": "+33162001234",
+        "international_format": "+33 1 62 00 12 34",
+        "national_format": "01 62 00 12 34",
+        "valid": "true",
+        "country": "France",
+        "country_code": "FR",
+        "range_operator": "bloc 016200 attribué à Manifone le 2021-01-21 : attributaire d'origine de la tranche (la portabilité n'est pas visible)",
+        "range_allocated_on": "2021-01-21",
+        "range_territory": "Métropole",
+        "usage_category": "« numéro polyvalent vérifié » : tranche utilisable comme numéro appelant par les systèmes automatisés d'appels et de messages (catégorie ARCEP des numéros en 0162, lue le 2026-11-17)",
+        "data_date": "fichier ARCEP MAJNUM du 2026-11-06",
+        "portability": "la portabilité des numéros existe dans ce pays : l'opérateur indiqué est l'attributaire d'origine de la tranche, pas forcément l'opérateur actuel",
+        "line_type": "fixed_line",
+        "number_scope": "géographique (indicatif de zone sur 1 chiffre)",
+        "timezone": "Europe/Paris"
+      }
+    },
+    {
+      "input": "+33 1 99 00 12 34",
+      "expected": {
+        "phone": "+33199001234",
+        "international_format": "+33 1 99 00 12 34",
+        "national_format": "01 99 00 12 34",
+        "valid": "true",
+        "country": "France",
+        "country_code": "FR",
+        "range_status": "non attribué : aucun bloc du fichier ARCEP du 2026-11-06 ne contient ce numéro",
+        "usage_category": "numéro polyvalent (sans contrainte géographique depuis le 1er janvier 2023) (catégorie ARCEP des numéros en 01, lue le 2026-11-17)",
+        "data_date": "fichier ARCEP MAJNUM du 2026-11-06",
+        "line_type": "fixed_line",
+        "number_scope": "géographique (indicatif de zone sur 1 chiffre)",
+        "timezone": "Europe/Paris"
+      }
+    },
+    {
+      "input": "+44 7400 123456",
+      "expected": {
+        "phone": "+447400123456",
+        "international_format": "+44 7400 123456",
+        "national_format": "07400 123456",
+        "valid": "true",
+        "country": "Royaume-Uni",
+        "country_code": "GB",
+        "shared_calling_code": "l'indicatif +44 est partagé par 4 territoires ; le pays est déduit des premiers chiffres du numéro, pas de l'indicatif",
+        "carrier": "Three",
+        "portability": "la portabilité des numéros existe dans ce pays : l'opérateur indiqué est l'attributaire d'origine de la tranche, pas forcément l'opérateur actuel",
+        "line_type": "mobile",
+        "number_scope": "non géographique",
+        "timezone": "Europe/Guernsey, Europe/Isle_of_Man, Europe/Jersey, Europe/London"
+      }
+    },
+    {
+      "input": "+1 800 555 0199",
+      "expected": {
+        "phone": "+18005550199",
+        "international_format": "+1 800-555-0199",
+        "national_format": "(800) 555-0199",
+        "valid": "true",
+        "country_code": "US",
+        "shared_calling_code": "l'indicatif +1 est partagé par 25 territoires ; le pays est déduit des premiers chiffres du numéro, pas de l'indicatif",
+        "line_type": "toll_free",
+        "number_scope": "non géographique",
+        "timezone": "America/Adak, America/Anchorage, America/Anguilla, America/Antigua, America/Barbados, America/Boise, America/Cayman, America/Chicago, America/Denver, America/Dominica, America/Edmonton, America/Fort_Nelson, America/Grand_Turk, America/Grenada, America/Halifax, America/Jamaica, America/Juneau, America/Los_Angeles, America/Lower_Princes, America/Montserrat, America/Nassau, America/New_York, America/North_Dakota/Center, America/Phoenix, America/Port_of_Spain, America/Puerto_Rico, America/Regina, America/Santo_Domingo, America/St_Johns, America/St_Kitts, America/St_Lucia, America/St_Thomas, America/St_Vincent, America/Toronto, America/Tortola, America/Vancouver, America/Winnipeg, Atlantic/Bermuda, Pacific/Guam, Pacific/Honolulu, Pacific/Pago_Pago, Pacific/Saipan"
+      }
+    }
+  ]
+}

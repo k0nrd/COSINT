@@ -5,6 +5,7 @@
  */
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import {
+  Boxes,
   FileUp,
   GraduationCap,
   KeyRound,
@@ -12,8 +13,10 @@ import {
   Plus,
   Settings,
   ShieldCheck,
+  Store,
   Trash2,
-  Users
+  Users,
+  X
 } from 'lucide-react'
 import { formatDateTime, t } from '@/i18n'
 import { sortedBoards, useBoards } from '@/store/boards'
@@ -23,7 +26,23 @@ import type { OrgBranding } from '@/lib/orgProfile'
 import { Modal } from '@/components/common/Modal'
 import { AuthorTag } from '@/components/common/AuthorTag'
 import { normalizeShareCode } from '@/lib/shareCode'
+import { HOME_TOOLS_SELECTOR } from '@/components/onboarding/onboardingUi'
 import { JoinDialog, formatShareCodeDraft } from './JoinDialog'
+
+export { HOME_TOOLS_SELECTOR }
+
+/**
+ * Donne le focus au bouton « Outils de recherche » de l'accueil, sans défilement (OUV-3, B8).
+ * `onlyIfLost` : seulement si le focus est retombé sur <body> ou nulle part (fermeture d'une
+ * fenêtre dont l'élément d'ouverture a disparu) ; sinon, toujours (« Masquer » de la carte).
+ * Sans bouton (visiteur, tableau ouvert) : rien.
+ */
+export function focusHomeTools(onlyIfLost = false): void {
+  if (typeof document === 'undefined') return
+  const active = document.activeElement
+  if (onlyIfLost && active !== null && active !== document.body) return
+  document.querySelector<HTMLElement>(HOME_TOOLS_SELECTOR)?.focus({ preventScroll: true })
+}
 import cosintLogo from '@/assets/logo.png'
 import './home.css'
 import '@/components/tutorial/tutorial.css'
@@ -37,6 +56,33 @@ interface HomeScreenProps {
   onOpen: (boardId: string) => void
   onDelete: (boardId: string) => void
   onOpenSettings: () => void
+  /**
+   * Ouvre le Market (add-ons et modules). Absent = pas de bouton : le parent ne le fournit
+   * pas à un visiteur, qui ne voit jamais le Market.
+   */
+  onOpenMarket?: () => void
+  /**
+   * v2.0 (T-0017) : ouvre l'assistant des outils de recherche. Absent = pas de bouton
+   * (visiteur, même droit que le Market).
+   */
+  onOpenTools?: () => void
+  /** v2.0 (T-0017) : outils de recherche jamais choisis — pastille sur le bouton. */
+  toolsPending?: boolean
+  /**
+   * v2.0 (T-0017) : carte « Nouveau en 2.0 » (mise à jour depuis la 1.9). Absent = pas de
+   * carte : App décide (version pas encore vue, aucun premier lancement en attente, pas visiteur).
+   */
+  newCard?: HomeNewCard
+}
+
+/** Actions de la carte « Nouveau en 2.0 ». */
+export interface HomeNewCard {
+  /** « Choisir mes outils de recherche » : ouvre l'assistant. */
+  onChooseTools: () => void
+  /** « Nouveautés 2.0 » : ouvre la fenêtre des nouveautés. */
+  onWhatsNew: () => void
+  /** « Masquer » : la carte ne revient plus pour cette version. */
+  onDismiss: () => void
 }
 
 export function HomeScreen({
@@ -46,7 +92,11 @@ export function HomeScreen({
   onImport,
   onOpen,
   onDelete,
-  onOpenSettings
+  onOpenSettings,
+  onOpenMarket,
+  onOpenTools,
+  toolsPending = false,
+  newCard
 }: HomeScreenProps): JSX.Element {
   const boards = useBoards((state) => state.boards)
   const openTutorialIntro = useTutorial((state) => state.openIntro)
@@ -129,7 +179,7 @@ export function HomeScreen({
           {/* Rappel de confidentialité (même phrase qu'à la première ouverture). */}
           <p className="hm-side__note">
             <ShieldCheck size={14} aria-hidden="true" />
-            <span>{t('profile.privacyNote')}</span>
+            <span>{t('profile.privacyNote2')}</span>
           </p>
           {/* §1 v1.8.8 : porte d'entrée du parcours guidé — discrète, jamais imposée.
               Retirée pendant le parcours : le coach est déjà à l'écran. */}
@@ -142,6 +192,31 @@ export function HomeScreen({
               <GraduationCap size={15} />
               <span className="hm-action__label">{t('tutorial.button')}</span>
               {!tutorialSeen && <span className="tu-launch__new" aria-hidden="true" />}
+            </button>
+          )}
+          {/* v2.0 (T-0017) : rouvre l'assistant des outils de recherche (packs de modules, Python,
+              outils externes). Icône Boxes, jamais Store (réservée au Market). Tant que les outils
+              n'ont jamais été choisis : une pastille, et l'infobulle le dit (pas seulement la couleur).
+              `data-ob="home-tools"` (HOME_TOOLS_SELECTOR) : le focus y revient quand l'élément qui
+              avait ouvert l'assistant ou les Nouveautés a disparu (OUV-3/B8). */}
+          {onOpenTools && (
+            <button
+              className="hm-action hm-action--tools"
+              onClick={onOpenTools}
+              title={toolsPending ? t('onboarding.home.toolsPending') : t('onboarding.home.toolsHint')}
+              data-ob="home-tools"
+            >
+              <Boxes size={15} />
+              <span className="hm-action__label">{t('onboarding.home.tools')}</span>
+              {toolsPending && <span className="hm-action__dot" aria-hidden="true" />}
+            </button>
+          )}
+          {/* v2.0 (I22) : le Market s'ouvre aussi depuis l'accueil. Même ligne que « Paramètres »,
+              même icône que dans la barre d'outils du tableau. */}
+          {onOpenMarket && (
+            <button className="hm-action" onClick={onOpenMarket} title={t('home.marketTitle')}>
+              <Store size={15} />
+              <span className="hm-action__label">{t('home.market')}</span>
             </button>
           )}
           <button
@@ -160,6 +235,40 @@ export function HomeScreen({
 
       <main className="hm-main">
         <div className="hm-container">
+          {/* v2.0 (T-0017) : carte « Nouveau en 2.0 », pour qui vient de la 1.9. Rien ne s'ouvre
+              seul : elle propose l'assistant et les Nouveautés, et se masque. */}
+          {newCard && (
+            <section className="hm-news" aria-labelledby="hm-news-title">
+              <div className="hm-news__text">
+                <h2 id="hm-news-title" className="hm-news__title">
+                  {t('onboarding.card.title')}
+                </h2>
+                <p className="hm-news__body">{t('onboarding.card.text')}</p>
+              </div>
+              <div className="hm-news__actions">
+                <button className="cm-btn cm-btn--primary cm-btn--sm" onClick={newCard.onChooseTools}>
+                  <Boxes size={14} aria-hidden="true" />
+                  {t('onboarding.chooseTools')}
+                </button>
+                <button className="cm-btn cm-btn--sm" onClick={newCard.onWhatsNew}>
+                  {t('onboarding.whatsNew.title')}
+                </button>
+              </div>
+              <button
+                className="cm-btn cm-btn--ghost cm-btn--icon hm-news__dismiss"
+                onClick={() => {
+                  newCard.onDismiss()
+                  // OUV-3/B8 : la carte part avec ce bouton ; sans cela, le focus retomberait sur
+                  // <body>. Il va au bouton « Outils de recherche » (absent : rien).
+                  focusHomeTools()
+                }}
+                title={t('onboarding.card.dismiss')}
+                aria-label={t('onboarding.card.dismiss')}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </section>
+          )}
           <div className="hm-head">
             <h2 className="hm-section-title">
               {t('home.recent')}

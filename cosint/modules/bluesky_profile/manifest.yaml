@@ -1,0 +1,114 @@
+# modules/bluesky_profile/manifest.yaml
+# Module par defaut COSINT 2.0 (bundled) — profil public Bluesky.
+# API publique officielle AT Protocol (AppView) app.bsky.actor.getProfile,
+# sans authentification. robots.txt : "User-agent: * / Allow: /".
+# v1 : la resolution plc.directory (alsoKnownAs / PDS) n'est pas implementee,
+# plc.directory est donc absent de scope.domains.
+
+api_version: "1.0.0"
+slug: bluesky_profile
+kind: social
+version: "1.0.0"
+trust_tier: bundled
+name: "Bluesky Public Profile"
+description: "Profil public Bluesky via l'API AT Protocol officielle : nom affiché, avatar, bio, DID et domaine personnalisé."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - social
+  - username
+
+scope:
+  domains:
+    - public.api.bsky.app
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module interroge l'API publique officielle du réseau Bluesky (AppView
+    AT Protocol, app.bsky.actor.getProfile), documentée et ouverte sans
+    authentification, dont le robots.txt autorise explicitement l'accès.
+    Seul le profil public que le titulaire a publié est lu. Base légale :
+    intérêt légitime (RGPD art. 6.1.f). Respect des CGU Bluesky et des
+    signaux de limitation (HTTP 429).
+  en: |
+    This module queries the Bluesky network's official public API (AT
+    Protocol AppView, app.bsky.actor.getProfile), documented and open
+    without authentication, whose robots.txt explicitly allows access.
+    Only the public profile published by its owner is read. Legal basis:
+    legitimate interest (GDPR art. 6.1.f). It respects the Bluesky Terms
+    and rate-limit signals (HTTP 429).
+
+legal:
+  tos_url: "https://bsky.social/about/support/tos"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+    - activity_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://docs.bsky.app/docs/advanced-guides/api-directory"
+  - "https://docs.bsky.app/docs/api/app-bsky-actor-get-profile"
+  - "https://public.api.bsky.app/robots.txt"
+  - "https://web.plc.directory/"
+  - "https://bsky.social/about/support/tos"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - handle
+  - domain
+  - display_name
+  - avatar_url
+  - bio
+  - url
+  - website
+  - did
+  - followers_count
+  - created_at
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - bluesky
+  - atproto
+  - social

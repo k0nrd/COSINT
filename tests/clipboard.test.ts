@@ -164,3 +164,72 @@ describe('lib/clipboard — image seule copiée en bitmap (§2 v1.9)', () => {
     ).toBeNull()
   })
 })
+
+describe('lib/clipboard — fiche de résultats avec aperçu des profils (v2.0)', () => {
+  it('parseClip + remapClip gardent nom, présentation, photos, catégorie, pseudo et synthèse ; graine et parent remappés', () => {
+    const seed = makeNode({ id: 'seed', title: 'god', entityType: 'username', fields: [] })
+    const pivot = makeNode({ id: 'pivot', title: 'https://pivot.example/god', entityType: 'account_profile', fields: [] })
+    const card = makeNode({
+      id: 'card',
+      title: 'god — 1 comptes',
+      entityType: 'generic_other',
+      fields: [],
+      results: {
+        v: 1,
+        slug: 'username_sites',
+        tool: 'Recherche de pseudo multi-sites',
+        seedId: 'seed',
+        type: 'account_profile',
+        autoTitle: 'god — 1 comptes',
+        items: [
+          {
+            id: 'row-1',
+            type: 'account_profile',
+            title: 'https://site001.example/god',
+            site: 'Site 001',
+            url: 'https://site001.example/god',
+            confidence: 70,
+            status: 'confirmed',
+            from: 'pivot',
+            displayName: 'Alex Martin',
+            bio: 'Photographe.',
+            imageUrl: 'https://img.site001.example/a.png',
+            avatarHash: 'AvatarHashAAAAAAAAAAAA',
+            bannerHash: 'BannerHashBBBBBBBBBBBB',
+            category: 'social',
+            handle: 'god'
+          }
+        ],
+        truncated: 0,
+        dropped: 0,
+        partial: false,
+        updatedAt: 7,
+        summary: '2026-11-22 14:02 UTC — 151 sites vérifiés sur 151 · 1 trouvés'
+      }
+    })
+    const parsed = parseClip(serializeClip(buildClip([seed, pivot, card], [], [], 'nonce')))!
+    const remapped = remapClip(parsed, { dx: 0, dy: 0 }, 'moi', 9)
+    const out = remapped.nodes.find((node) => node.results)!
+    const newSeed = remapped.nodes.find((node) => node.title === 'god')!
+    const newPivot = remapped.nodes.find((node) => node.entityType === 'account_profile')!
+    expect(out.results!.seedId).toBe(newSeed.id)
+    expect(out.results!.summary).toBe('2026-11-22 14:02 UTC — 151 sites vérifiés sur 151 · 1 trouvés')
+    expect(out.results!.items[0]).toEqual({
+      id: 'row-1',
+      type: 'account_profile',
+      title: 'https://site001.example/god',
+      site: 'Site 001',
+      url: 'https://site001.example/god',
+      confidence: 70,
+      status: 'confirmed',
+      from: newPivot.id,
+      displayName: 'Alex Martin',
+      bio: 'Photographe.',
+      imageUrl: 'https://img.site001.example/a.png',
+      avatarHash: 'AvatarHashAAAAAAAAAAAA',
+      bannerHash: 'BannerHashBBBBBBBBBBBB',
+      category: 'social',
+      handle: 'god'
+    })
+  })
+})

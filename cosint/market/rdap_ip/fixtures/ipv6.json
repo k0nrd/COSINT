@@ -1,0 +1,102 @@
+{
+  "rdapConformance": [
+    "cidr0",
+    "rdap_level_0"
+  ],
+  "objectClassName": "ip network",
+  "handle": "2001:67c:2e8::/48",
+  "startAddress": "2001:67c:2e8::",
+  "endAddress": "2001:67c:2e8:ffff:ffff:ffff:ffff:ffff",
+  "ipVersion": "v6",
+  "name": "RIPE-NCC-NET",
+  "type": "ASSIGNED PI",
+  "country": "nl",
+  "cidr0_cidrs": [
+    {
+      "v6prefix": "2001:67c:2e8::",
+      "length": 48
+    }
+  ],
+  "status": [
+    "active"
+  ],
+  "port43": "whois.ripe.net",
+  "events": [
+    {
+      "eventAction": "registration",
+      "eventDate": "2011-03-24T13:45:30Z"
+    },
+    {
+      "eventAction": "last changed",
+      "eventDate": "2024-02-01T09:00:00Z"
+    }
+  ],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "handle": "ORG-SYN1-TEST",
+      "roles": [
+        "registrant"
+      ],
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "Exemple Reseaux SAS"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "org"
+          ]
+        ]
+      ]
+    },
+    {
+      "objectClassName": "entity",
+      "handle": "SYN9-TEST",
+      "roles": [
+        "abuse"
+      ],
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "Personne Synthetique 9"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "individual"
+          ],
+          [
+            "email",
+            {},
+            "text",
+            "person9@example.org"
+          ]
+        ]
+      ]
+    }
+  ]
+}

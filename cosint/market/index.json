@@ -1,0 +1,1188 @@
+{
+  "included": [
+    {
+      "author": "COSINT",
+      "description": "Retrouve le compte propriétaire d'une URL d'avatar GitHub ou Mastodon grâce à l'identifiant qu'elle contient (pas de recherche d'image inversée).",
+      "domains": [
+        "api.github.com",
+        "mastodon.social"
+      ],
+      "domainsTotal": 2,
+      "kind": "image",
+      "license": "MIT",
+      "name": "Avatar URL Owner Lookup",
+      "notice": {
+        "en": "This module performs no reverse-image search: it reads the account ID embedded in a GitHub or Mastodon avatar URL, then queries that platform's public, documented API (GitHub REST, Mastodon /api/v1/accounts) without a key. Only voluntarily published profile information is read. Legal basis: legitimate interest (GDPR art. 6.1.f). It respects the platforms' Terms and robots.txt.",
+        "fr": "Ce module ne fait aucune recherche d'image inversée : il lit l'identifiant de compte inscrit dans l'adresse d'un avatar GitHub ou Mastodon, puis interroge l'API publique documentée de la plateforme concernée (GitHub REST, Mastodon /api/v1/accounts) sans clé. Seules des informations de profil publiées volontairement sont lues. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect des CGU des plateformes et de robots.txt."
+      },
+      "slug": "avatar_owner_lookup",
+      "targets": [
+        "image"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Profil public Bluesky via l'API AT Protocol officielle : nom affiché, avatar, bio, DID et domaine personnalisé.",
+      "domains": [
+        "public.api.bsky.app"
+      ],
+      "domainsTotal": 1,
+      "kind": "social",
+      "license": "MIT",
+      "name": "Bluesky Public Profile",
+      "notice": {
+        "en": "This module queries the Bluesky network's official public API (AT Protocol AppView, app.bsky.actor.getProfile), documented and open without authentication, whose robots.txt explicitly allows access. Only the public profile published by its owner is read. Legal basis: legitimate interest (GDPR art. 6.1.f). It respects the Bluesky Terms and rate-limit signals (HTTP 429).",
+        "fr": "Ce module interroge l'API publique officielle du réseau Bluesky (AppView AT Protocol, app.bsky.actor.getProfile), documentée et ouverte sans authentification, dont le robots.txt autorise explicitement l'accès. Seul le profil public que le titulaire a publié est lu. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect des CGU Bluesky et des signaux de limitation (HTTP 429)."
+      },
+      "slug": "bluesky_profile",
+      "targets": [
+        "social",
+        "username"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Profil public DEV Community (dev.to) via l'API Forem : nom, site web, comptes GitHub et X liés.",
+      "domains": [
+        "dev.to"
+      ],
+      "domainsTotal": 1,
+      "kind": "username",
+      "license": "MIT",
+      "name": "DEV Community Profile",
+      "notice": {
+        "en": "This module queries dev.to's public, documented Forem v1 API (users/by_username), without a key, to read a profile its owner made public. Legal basis: legitimate interest (GDPR art. 6.1.f). It respects the DEV Community Terms and robots.txt, uses a conservative rate and retains nothing.",
+        "fr": "Ce module interroge l'API publique documentée Forem v1 de dev.to (users/by_username), sans clé, pour lire un profil que son titulaire a rendu public. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect des CGU de DEV Community et de robots.txt, débit prudent, aucune conservation."
+      },
+      "slug": "devto_profile",
+      "targets": [
+        "username"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "dataAttribution": {
+        "en": "Disposable domain list: disposable-email-domains project, dedicated to the public domain (CC0 1.0). Source: https://github.com/disposable-email-domains/disposable-email-domains",
+        "fr": "Liste des domaines jetables : projet disposable-email-domains, versée au domaine public (CC0 1.0). Source : https://github.com/disposable-email-domains/disposable-email-domains",
+        "pl": "Lista domen jednorazowych: projekt disposable-email-domains, przekazana do domeny publicznej (CC0 1.0). Źródło: https://github.com/disposable-email-domains/disposable-email-domains"
+      },
+      "dataLicense": "CC0-1.0",
+      "description": "Indique hors ligne si le domaine d'un e-mail appartient à un service d'adresses jetables connu (liste publique CC0).",
+      "domains": [
+        "github.com"
+      ],
+      "domainsTotal": 1,
+      "kind": "email",
+      "license": "MIT",
+      "name": "Disposable Email Domain Check",
+      "notice": {
+        "en": "This module runs entirely offline: it compares the address's domain with a public list of disposable email domains (public domain, CC0), bundled and refreshed at each release. No network request, no third party contacted, no data sent. Legal basis: legitimate interest (GDPR art. 6.1.f); public data.",
+        "fr": "Ce module fonctionne entièrement hors ligne : il compare le domaine de l'adresse à une liste publique de domaines d'e-mails jetables (domaine public, CC0), embarquée et mise à jour à chaque version. Aucune requête réseau, aucun tiers contacté, aucune donnée transmise. Base légale : intérêt légitime (RGPD art. 6.1.f) ; données publiques."
+      },
+      "offline": true,
+      "slug": "disposable_email",
+      "targets": [
+        "email",
+        "domain"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Enregistrements DNS publics d'un domaine (A, AAAA, MX, NS, TXT, DMARC, puis CAA, SOA, DNSSEC, HTTPS, MTA-STS, TLS-RPT, BIMI et nom inverse des adresses) : IP, serveurs de messagerie, fournisseur e-mail, services vérifiés, autorités de certification autorisées, signature DNSSEC. Sur un e-mail, seul son domaine est lu (MX, TXT, DMARC).",
+      "domains": [
+        "dns.google"
+      ],
+      "domainsTotal": 1,
+      "kind": "domain",
+      "license": "MIT",
+      "name": "DNS Records (Google Public DNS JSON)",
+      "notice": {
+        "en": "This module reads public DNS records through Google Public DNS's documented JSON API (dns.google), without a key. DNS data is public by design; no mailbox is contacted and no personal data is searched. Requests: for a domain, 6 basic ones (A, AAAA, MX, NS, TXT, DMARC) then, if the domain exists, 7 more (CAA, SOA, DS, HTTPS, MTA-STS, TLS-RPT, BIMI) and the reverse name of at most 2 addresses, 13 to 15 in all; for an e-mail, 3 on its domain only (MX, TXT, DMARC), never the extra ones; for a bare IP address, none. Data read: IP addresses, mail and name servers, SPF, DMARC, TXT verification tokens, certificate authorities (CAA), SOA primary server and serial number, DNSSEC state, HTTPS record, MTA-STS, TLS-RPT and BIMI policies, reverse names. Never returned: the SOA contact, CAA iodef entries, the local part of TLS-RPT report addresses; any other mailbox found in these extra records is masked. On the other hand, DMARC report addresses (rua, ruf) are returned as the domain publishes them (usually role addresses). The reverse name of an address can occasionally point to a private individual (their Internet access). Google sees every question; the domain's name servers, and those of the reverse zone, see it coming from Google, not from your IP address (parameter edns_client_subnet=0.0.0.0/0). Google Public DNS terms not re-read, neither for 1.0.0 nor for the record types added in 1.1.0 (no reading date recorded, see LEGAL.md). Legal basis: legitimate interest (GDPR art. 6.1.f). It uses the documented API without bypassing its limits, obeys robots.txt and uses a conservative rate (1 request per second).",
+        "fr": "Ce module lit des enregistrements DNS publics via l'API JSON documentée de Google Public DNS (dns.google), sans clé. Les données DNS sont publiques par conception ; aucune boîte aux lettres n'est contactée et aucune donnée personnelle n'est recherchée. Requêtes : pour un domaine, 6 de base (A, AAAA, MX, NS, TXT, DMARC) puis, si le domaine existe, 7 en plus (CAA, SOA, DS, HTTPS, MTA-STS, TLS-RPT, BIMI) et le nom inverse de 2 adresses au plus, soit 13 à 15 ; pour un e-mail, 3 sur son domaine seul (MX, TXT, DMARC), jamais les requêtes en plus ; pour une adresse IP seule, aucune. Données lues : adresses IP, serveurs de messagerie et de noms, SPF, DMARC, jetons TXT de vérification, autorités de certification (CAA), serveur maître et numéro de série du SOA, état DNSSEC, enregistrement HTTPS, politiques MTA-STS, TLS-RPT et BIMI, noms inverses. Jamais renvoyés : le contact du SOA, les CAA iodef, la partie locale des adresses de rapport TLS-RPT ; toute autre boîte aux lettres trouvée dans ces enregistrements en plus est masquée. En revanche, les adresses de rapport DMARC (rua, ruf) sont renvoyées telles que le domaine les publie (en général des adresses de rôle). Le nom inverse d'une adresse peut exceptionnellement désigner un particulier (son accès Internet). Google voit chaque question ; les serveurs de noms du domaine, et ceux de la zone inverse, la voient venir de Google et non de votre adresse IP (paramètre edns_client_subnet=0.0.0.0/0). Conditions de Google Public DNS non relues, ni pour la 1.0.0 ni pour les types ajoutés en 1.1.0 (aucune date de lecture notée, voir LEGAL.md). Base légale : intérêt légitime (RGPD art. 6.1.f). Usage de l'API documentée sans contourner ses limites, robots.txt respecté, débit prudent (1 requête par seconde)."
+      },
+      "slug": "dns_records",
+      "targets": [
+        "domain",
+        "email"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Empreinte publique d’une adresse e-mail : ce que son titulaire a publié lui-même (avatar Libravatar, profil GitHub affichant l’adresse) et le type d’adresse (webmail, domaine propre, alias, fonction).",
+      "domains": [
+        "seccdn.libravatar.org",
+        "api.github.com",
+        "dns.google"
+      ],
+      "domainsTotal": 3,
+      "kind": "email",
+      "license": "MIT",
+      "name": "Empreinte publique d’une adresse e-mail",
+      "notice": {
+        "en": "This module shows what the owner of an e-mail address published themselves, read-only and without a key. \"Found\" means: published by the owner (a Libravatar avatar, a GitHub profile that displays this address). \"Nothing found\" means: nothing published on these services; it does not mean the address is unused, invalid or without accounts. The module cannot tell whether the mailbox exists: it uses no sign-up, login or password-reset form, and never queries the mail server of the address. The person searched is not contacted. What leaves your computer: the SHA-256 hash of the address to Libravatar, the clear address to GitHub, the domain name only to Google Public DNS. GitHub counts its quotas per IP address: behind a shared VPN they are often spent, the source is then skipped and the summary says so. The \"possible username\" is derived from the local part, not observed; an alias or a role address does not designate a person. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first. Legal basis: legitimate interest (GDPR art. 6.1.f).",
+        "fr": "Ce module montre ce que le titulaire d’une adresse e-mail a publié lui-même, en lecture seule et sans clé. « Trouvé » veut dire : publié par le titulaire (un avatar Libravatar, un profil GitHub qui affiche cette adresse). « Rien trouvé » veut dire : rien de publié sur ces services ; cela ne dit pas que l’adresse est inutilisée, invalide ou sans compte. Le module ne sait pas dire si la boîte existe : il n’utilise aucun formulaire d’inscription, de connexion ou de mot de passe oublié, et n’interroge jamais le serveur de messagerie de l’adresse. La personne cherchée n’est pas contactée. Ce qui quitte votre poste : l’empreinte SHA-256 de l’adresse vers Libravatar, l’adresse en clair vers GitHub, le nom de domaine seul vers Google Public DNS. GitHub compte ses quotas par adresse IP : derrière un VPN partagé ils sont souvent épuisés, la source est alors ignorée et la synthèse le dit. Le « pseudo possible » est une déduction de la partie locale, pas un constat ; un alias ou une adresse de fonction ne désigne pas une personne. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer. Base légale : intérêt légitime (RGPD art. 6.1.f)."
+      },
+      "opsecNotice": true,
+      "slug": "email_footprint",
+      "targets": [
+        "email"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Profil public GitHub via l'API REST officielle : nom, site web, e-mail public, compte X, avatar, entreprise et comptes sociaux liés.",
+      "domains": [
+        "api.github.com"
+      ],
+      "domainsTotal": 1,
+      "kind": "username",
+      "license": "MIT",
+      "name": "GitHub Public User Profile",
+      "notice": {
+        "en": "This module queries GitHub's public, documented REST API (GET /users/{login}) without authentication, within the public limit of 60 requests per hour. Only information the user chose to make public on their profile is read. Legal basis: legitimate interest (GDPR art. 6.1.f). It uses the documented API without bypassing its limits, obeys robots.txt and uses a conservative rate; the module stores no data.\nWhen the profile exists, a second request (GET /users/{login}/social_accounts) reads the social accounts the user chose to display on their profile: profile addresses on other networks (X, Mastodon, Bluesky, Instagram, LinkedIn, etc.) and the handles read from those addresses. None of those links is visited. These links are self-declared: GitHub does not check that they belong to the same person. The limit of 60 requests per hour, counted per IP address, is shared with the modules avatar_owner_lookup and email_footprint: running them from the same connection, on any card, uses that quota up faster. GitHub Terms of Service not re-read for this second request (see LEGAL.md).",
+        "fr": "Ce module interroge l'API REST publique et documentée de GitHub (GET /users/{login}) sans authentification, dans la limite publique de 60 requêtes par heure. Seules les informations que l'utilisateur a choisi de rendre publiques sur son profil sont lues. Base légale : intérêt légitime (RGPD art. 6.1.f). Usage de l'API documentée sans contourner ses limites, robots.txt respecté, débit prudent ; aucune donnée n'est conservée par le module.\nSi le profil existe, une deuxième requête (GET /users/{login}/social_accounts) lit les comptes sociaux que l'utilisateur a choisi d'afficher sur son profil : adresses de profils sur d'autres réseaux (X, Mastodon, Bluesky, Instagram, LinkedIn, etc.) et identifiants lus dans ces adresses. Aucun de ces liens n'est visité. Ces liens sont déclaratifs : GitHub ne vérifie pas qu'ils appartiennent à la même personne. La limite de 60 requêtes par heure, comptée par adresse IP, est partagée avec les modules avatar_owner_lookup et email_footprint : les lancer depuis la même connexion, sur n'importe quelle fiche, consomme ce quota plus vite. Conditions d'utilisation de GitHub non relues pour cette deuxième requête (voir LEGAL.md)."
+      },
+      "slug": "github_profile",
+      "targets": [
+        "username"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Profil Gravatar public associé à un e-mail (empreinte SHA-256) : nom, avatar, comptes vérifiés, employeur, localisation.",
+      "domains": [
+        "api.gravatar.com",
+        "gravatar.com"
+      ],
+      "domainsTotal": 2,
+      "kind": "email",
+      "license": "MIT",
+      "name": "Gravatar Public Profile",
+      "notice": {
+        "en": "This module computes the SHA-256 hash of the email locally and queries Gravatar's public, documented Profiles REST API v3, usable without a key within 100 requests per hour; the address itself is never sent. Only a profile the owner made public is returned. Legal basis: legitimate interest (GDPR art. 6.1.f). It respects the Gravatar Terms; documented robots.txt exception (the rule targets indexing, not documented API use).",
+        "fr": "Ce module calcule localement l'empreinte SHA-256 de l'adresse e-mail et interroge l'API publique et documentée Gravatar (Profiles REST API v3), utilisable sans clé dans la limite de 100 requêtes par heure ; l'adresse elle-même n'est jamais transmise. Seul un profil que le titulaire a rendu public est renvoyé. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect des CGU Gravatar ; exception robots.txt documentée (la règle vise l'indexation, pas l'usage API documenté)."
+      },
+      "slug": "gravatar_profile",
+      "targets": [
+        "email"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Fuites de données publiquement connues touchant un domaine ou une organisation (catalogue Have I Been Pwned) : date, volume, types de données exposées. Ne fournit jamais d'identifiants.",
+      "domains": [
+        "haveibeenpwned.com"
+      ],
+      "domainsTotal": 1,
+      "kind": "breach",
+      "license": "MIT",
+      "name": "Have I Been Pwned Breach Catalogue",
+      "notice": {
+        "en": "This module reads Have I Been Pwned's public breach catalogue (API v3 keyless /breaches and /breach endpoints), data licensed CC BY 4.0 and credited to haveibeenpwned.com. It only returns organisation-level metadata (date, size, data categories): never addresses, passwords or credentials, and no per-email search. Legal basis: legitimate interest (GDPR art. 6.1.f). It respects the HIBP Terms of Use and robots.txt.",
+        "fr": "Ce module lit le catalogue public des fuites de Have I Been Pwned (API v3, points d'accès sans clé /breaches et /breach), données publiées sous licence CC BY 4.0 et créditées à haveibeenpwned.com. Il ne renvoie que des métadonnées sur des organisations (date, volume, catégories de données) : jamais d'adresse, de mot de passe ni d'identifiant, et aucune recherche par e-mail. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect des CGU HIBP et de robots.txt."
+      },
+      "slug": "hibp_breach_catalog",
+      "targets": [
+        "breach",
+        "domain"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Profil Keybase et preuves d'identité vérifiées cryptographiquement (comptes X, GitHub, Reddit, domaines et sites possédés).",
+      "domains": [
+        "keybase.io"
+      ],
+      "domainsTotal": 1,
+      "kind": "username",
+      "license": "MIT",
+      "name": "Keybase Public Profile and Proofs",
+      "notice": {
+        "en": "This module reads Keybase's public, documented API (user/lookup) without an account or key. The identity proofs returned were published and signed voluntarily by the account holder. Legal basis: legitimate interest (GDPR art. 6.1.f) on public data. It respects the Keybase Terms and robots.txt, uses a conservative rate and retains nothing.",
+        "fr": "Ce module lit l'API publique documentée de Keybase (user/lookup) sans compte ni clé. Les preuves d'identité renvoyées ont été publiées et signées volontairement par le titulaire du compte. Base légale : intérêt légitime (RGPD art. 6.1.f) sur des données publiques. Respect des CGU Keybase et de robots.txt, débit prudent, aucune conservation par le module."
+      },
+      "slug": "keybase_profile",
+      "targets": [
+        "username"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Profil public Mastodon (mastodon.social) via l'API publique /api/v1/accounts/lookup : URL, handle, nom affiche, abonnes.",
+      "domains": [
+        "mastodon.social"
+      ],
+      "domainsTotal": 1,
+      "kind": "social",
+      "license": "MIT",
+      "name": "Mastodon Public Profile Lookup",
+      "notice": {
+        "en": "This module publicly queries the declared Mastodon instance through its documented /api/v1/accounts/lookup endpoint and the WebFinger protocol. Legal basis: legitimate interest (GDPR art. 6.1.f) on data voluntarily published by their owners. Strict respect of instance ToS, robots.txt and a deliberately conservative request rate. No sensitive data is stored. An instance that wants to be removed from the module's scope can ask for it through a public issue at https://github.com/k0nrd/COSINT.",
+        "fr": "Ce module interroge publiquement l'instance Mastodon déclarée, par son point d'accès documenté /api/v1/accounts/lookup et par le protocole WebFinger standard. Base légale : intérêt légitime (RGPD art. 6.1.f) sur des données publiées publiquement par leur titulaire. Respect strict des CGU de l'instance, de robots.txt et d'un débit volontairement prudent. Aucune donnée sensible n'est stockée. Une instance qui souhaite être retirée du périmètre du module peut le demander par un ticket public sur https://github.com/k0nrd/COSINT."
+      },
+      "slug": "mastodon_profile",
+      "targets": [
+        "username",
+        "social"
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "author": "COSINT",
+      "dataAttribution": {
+        "en": "Source: ARCEP, files dated 2026-11-06 (MAJNUM.csv) and 2026-11-13 (identifiants_CE.csv), Licence Ouverte (Open Licence). Data reduced by COSINT: prefix, holder code and name, territory, allocation date.",
+        "fr": "Source : ARCEP, fichier du 2026-11-06 (MAJNUM.csv) et fichier du 2026-11-13 (identifiants_CE.csv), Licence Ouverte. Données réduites par COSINT : préfixe, code et nom de l'attributaire, territoire, date d'attribution.",
+        "pl": "Źródło: ARCEP, pliki z dnia 2026-11-06 (MAJNUM.csv) i 2026-11-13 (identifiants_CE.csv), Licence Ouverte (Otwarta Licencja). Dane ograniczone przez COSINT: prefiks, kod i nazwa posiadacza, terytorium, data przydziału."
+      },
+      "dataLicense": "Licence Ouverte 1.0 (Etalab)",
+      "description": "Rapport sur un numéro de téléphone (hors ligne) : formats, validité, pays, type de ligne, fuseau horaire et, pour la France, attributaire d'origine de la tranche (données ARCEP embarquées) et catégorie d'usage (résumé rédigé par COSINT).",
+      "domains": [
+        "github.com"
+      ],
+      "domainsTotal": 1,
+      "kind": "phone",
+      "license": "MIT",
+      "name": "Phone number report (offline)",
+      "notice": {
+        "en": "Offline: no request leaves your computer, nobody sees your IP address. From the number alone the module derives its format, country, area, line type and time zone using the open-source libphonenumber library (Apache-2.0). For a number of the French numbering plan it adds what ARCEP publishes (bundled files, Licence Ouverte / Open Licence): the original holder of the range and the allocation date. The usage category of the range is not an ARCEP file: it is a summary written by COSINT from ARCEP's website. These facts describe a range of numbers, never a person; number porting is not visible, so the current operator may differ. No third-party service, no reverse directory. Legal basis: legitimate interest (GDPR art. 6.1.f); public numbering-plan metadata.",
+        "fr": "Hors ligne : aucune requête ne quitte votre poste, votre adresse IP n'est vue par personne. Le module déduit du seul numéro son format, son pays, sa zone, son type de ligne et son fuseau horaire grâce à la bibliothèque libre libphonenumber (Apache-2.0). Pour un numéro du plan français, il ajoute ce que publie l'ARCEP (fichiers embarqués, Licence Ouverte) : l'attributaire d'origine de la tranche et la date d'attribution. La catégorie d'usage de la tranche n'est pas un fichier de l'ARCEP : c'est un résumé rédigé par COSINT d'après le site de l'ARCEP. Ces informations décrivent une tranche de numéros, jamais une personne ; la portabilité n'est pas visible, l'opérateur actuel peut donc être différent. Aucun service tiers, aucun annuaire inversé. Base légale : intérêt légitime (RGPD art. 6.1.f) ; métadonnées publiques du plan de numérotation."
+      },
+      "offline": true,
+      "slug": "phone_parse",
+      "targets": [
+        "phone"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "author": "COSINT",
+      "dataAttribution": {
+        "en": "Source: Public Suffix List (https://publicsuffix.org/), licence MPL 2.0 (https://www.mozilla.org/MPL/2.0/). An extract of the list is copied into the module's code (module.py): that extract stays under MPL 2.0, the rest of the code is under MIT.",
+        "fr": "Source : Public Suffix List (https://publicsuffix.org/), licence MPL 2.0 (https://www.mozilla.org/MPL/2.0/). Un extrait de la liste est recopié dans le code du module (module.py) : cet extrait reste sous MPL 2.0, le reste du code est sous MIT.",
+        "pl": "Źródło: Public Suffix List (https://publicsuffix.org/), licencja MPL 2.0 (https://www.mozilla.org/MPL/2.0/). Fragment listy jest skopiowany do kodu modułu (module.py): ten fragment pozostaje na licencji MPL 2.0, reszta kodu jest na licencji MIT."
+      },
+      "dataLicense": "MPL-2.0",
+      "description": "Données d'enregistrement d'un domaine via RDAP (successeur standard du WHOIS) : bureau d'enregistrement, dates de création et d'expiration, statut, serveurs de noms.",
+      "domains": [
+        "rdap.org",
+        "rdap.verisign.com",
+        "rdap.publicinterestregistry.org",
+        "rdap.nic.fr",
+        "pubapi.registry.google",
+        "rdap.nominet.uk",
+        "rdap.identitydigital.services"
+      ],
+      "domainsTotal": 7,
+      "kind": "domain",
+      "license": "MIT",
+      "name": "RDAP Domain Registration",
+      "notice": {
+        "en": "This module queries RDAP (RFC 9083), the standard WHOIS successor designed for automated queries, through the public rdap.org service and the registries' official RDAP servers. Registrant data redacted under GDPR stays redacted. Legal basis: legitimate interest (GDPR art. 6.1.f) on public registration data. It respects the registries' terms and robots.txt and uses a very conservative rate.",
+        "fr": "Ce module interroge le protocole RDAP (RFC 9083), successeur standard du WHOIS conçu pour les requêtes automatisées, via le service public rdap.org et les serveurs RDAP officiels des registres. Les données de titulaires masquées au titre du RGPD restent masquées. Base légale : intérêt légitime (RGPD art. 6.1.f) sur des données d'enregistrement publiques. Respect des CGU des registres et de robots.txt, débit très prudent."
+      },
+      "slug": "rdap_domain",
+      "targets": [
+        "domain"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "dataAttribution": {
+        "en": "Site list: WhatsMyName dataset, © 2015-2026 Micah Hoffman and the WhatsMyName contributors, licensed under Creative Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/), distributed unmodified. Source: https://github.com/WebBreacher/WhatsMyName",
+        "fr": "Liste des sites : jeu de données WhatsMyName, © 2015-2026 Micah Hoffman et les contributeurs de WhatsMyName, sous licence Creative Commons Attribution - Partage dans les Mêmes Conditions 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/), distribué sans modification. Source : https://github.com/WebBreacher/WhatsMyName",
+        "pl": "Lista witryn: zbiór danych WhatsMyName, © 2015-2026 Micah Hoffman i współtwórcy WhatsMyName, na licencji Creative Commons Uznanie autorstwa-Na tych samych warunkach 4.0 Międzynarodowe (https://creativecommons.org/licenses/by-sa/4.0/), rozpowszechniany bez zmian. Źródło: https://github.com/WebBreacher/WhatsMyName"
+      },
+      "dataLicense": "CC-BY-SA-4.0",
+      "description": "Demande à une liste validée de sites publics (151 au 2026-11-22, 300 au plus par recherche, moins d’une minute) si un compte portant ce pseudo existe. Chaque résultat est une piste : un compte de ce nom existe sur le site, pas forcément celui de la même personne. À lancer vous-même, une recherche à la fois.",
+      "domains": [
+        "www.tiktok.com",
+        "t.me",
+        "steamcommunity.com",
+        "soundcloud.com",
+        "hub.docker.com",
+        "www.kaggle.com",
+        "huggingface.co",
+        "hacker-news.firebaseio.com",
+        "www.deviantart.com",
+        "www.tumblr.com",
+        "dribbble.com",
+        "www.artstation.com",
+        "bandcamp.com",
+        "letterboxd.com",
+        "myanimelist.net",
+        "substack.com",
+        "codeforces.com",
+        "itch.io",
+        "ok.ru",
+        "www.paypal.com",
+        "about.me",
+        "bio.site",
+        "api.boosty.to",
+        "community.bunpro.jp",
+        "www.buzzfeed.com",
+        "beta.cent.co",
+        "www.clubhouse.com",
+        "dou.ua",
+        "expressional.social",
+        "www.flow.page",
+        "fosstodon.org",
+        "freelance.ua",
+        "www.geocaching.com",
+        "graphics.social",
+        "habr.com",
+        "hcommons.social",
+        "hometech.social",
+        "www.hulkshare.com",
+        "icq.icqchat.co",
+        "api.komi.io",
+        "libretooth.gr",
+        "line.me",
+        "mapstodon.space",
+        "masto.ai",
+        "masto.nyc",
+        "101010.pl",
+        "c.im",
+        "chaos.social",
+        "defcon.social",
+        "myspace.com"
+      ],
+      "domainsTotal": 151,
+      "kind": "username",
+      "license": "MIT",
+      "name": "Recherche de pseudo multi-sites",
+      "notice": {
+        "en": "This module asks a list of public sites whether an account with the searched username exists: one page read per site, plus one counter-check with a random name when the site answers yes. A result means \"an account with this name exists on that site\", never \"it belongs to the same person\": a short or common username gives unrelated accounts. No result proves nothing either (sites that refuse robots, require a login or did not answer in time). Adult, dating, health and political sites are never queried. COSINT identifies itself honestly, respects robots.txt, does not follow redirects and sends no cookie and no form. The terms of some sites may forbid automated access: you remain responsible for your use. Legal basis: legitimate interest (GDPR art. 6.1.f) on public pages; the module stores nothing. The site list comes from the WhatsMyName dataset (Micah Hoffman and contributors), licensed under Creative Commons Attribution-ShareAlike 4.0 and distributed unmodified; full list in the module's SITES.md. When the profile page offers one, the module also reads a preview (display name, bio, photo address) from the page it already fetched, with no extra request. The application then downloads the profile photos found from the address given by each page (often a server other than the site), from your IP address, unless “100% local” mode is on or the “Download the profile photos found” setting (Settings, Network) is unticked. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+        "fr": "Ce module demande à une liste de sites publics si un compte portant le pseudo cherché existe : une lecture de page par site, plus une contre-vérification avec un nom tiré au hasard quand le site répond oui. Un résultat veut dire « un compte de ce nom existe sur ce site », jamais « il appartient à la même personne » : un pseudo court ou courant donne des homonymes. L’absence de résultat ne prouve rien non plus (sites qui refusent les robots, demandent une connexion ou n’ont pas répondu à temps). Les sites pour adultes, de rencontres, de santé et politiques ne sont jamais interrogés. COSINT s’annonce sous sa propre identité, respecte robots.txt, ne suit pas les redirections, n’envoie ni cookie ni formulaire. Les conditions d’utilisation de certains sites peuvent interdire les accès automatisés : vous restez responsable de l’usage. Base légale : intérêt légitime (RGPD art. 6.1.f) sur des pages publiques ; le module ne conserve rien. La liste des sites vient du jeu de données WhatsMyName (Micah Hoffman et contributeurs), sous licence Creative Commons Attribution-ShareAlike 4.0, distribué sans modification ; liste complète dans SITES.md du module. Quand la page de profil en donne un, le module relève aussi un aperçu (nom affiché, présentation, adresse de la photo) dans la page déjà lue, sans requête de plus. L’application télécharge ensuite les photos de profil trouvées à l’adresse donnée par chaque page (souvent un autre serveur que le site), depuis votre adresse IP, sauf en mode « 100 % local » ou si le réglage « Télécharger les photos de profil trouvées » (Paramètres, Réseau) est décoché. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer."
+      },
+      "opsecNotice": true,
+      "slug": "username_sites",
+      "targets": [
+        "username"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "author": "COSINT",
+      "description": "Historique d'archivage d'une page ou d'un domaine dans la Wayback Machine (Internet Archive) : première et dernière capture, instantané le plus proche, activité par année.",
+      "domains": [
+        "archive.org",
+        "web.archive.org"
+      ],
+      "domainsTotal": 2,
+      "kind": "meta",
+      "license": "MIT",
+      "name": "Wayback Machine Capture History",
+      "notice": {
+        "en": "This module reads only the public archival metadata of the Wayback Machine (Availability API and CDX server documented by the Internet Archive), without a key and read-only: no capture request is ever sent. Legal basis: legitimate interest (GDPR art. 6.1.f) on public web pages. It respects the Internet Archive Terms of Use, robots.txt and a very conservative rate.",
+        "fr": "Ce module lit uniquement les métadonnées d'archivage publiques de la Wayback Machine (API de disponibilité et serveur CDX documentés par Internet Archive), sans clé et en lecture seule : aucune demande d'archivage n'est envoyée. Base légale : intérêt légitime (RGPD art. 6.1.f) sur des pages web publiques. Respect des CGU d'Internet Archive, de robots.txt et d'un débit très prudent."
+      },
+      "slug": "wayback_snapshots",
+      "targets": [
+        "meta",
+        "domain"
+      ],
+      "version": "1.0.0"
+    }
+  ],
+  "modules": [
+    {
+      "author": "COSINT",
+      "bytes": 23168,
+      "description": {
+        "en": "Summarises the public activity of a Bitcoin address: balance, total received, total spent, transaction count. Everything goes onto the wallet card; no new entity is created.",
+        "fr": "Résume l’activité publique d’une adresse Bitcoin : solde, total reçu, total dépensé, nombre de transactions. Tout se range sur la fiche du portefeuille, sans créer de nouvelle entité.",
+        "pl": "Podsumowuje publiczną aktywność adresu Bitcoin: saldo, suma otrzymana, suma wydana, liczba transakcji. Wszystko trafia na kartę portfela, bez tworzenia nowych obiektów."
+      },
+      "digest": "eb7f9fdd11d8d615ec173ef84e94584d3b9e901b62c97e69ba1664f4de4f21f9",
+      "domains": [
+        "mempool.space"
+      ],
+      "entityTypes": [
+        "wallet"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "27a33ae1ea96824ebc1582761006a15cd10346f60150c2d0c4284798f5c91dba",
+          "size": 4638
+        },
+        {
+          "path": "README.md",
+          "sha256": "5e7990e7c1270e454a292b9e986cedfc2d22f4be7130498d07d4cd3eda363576",
+          "size": 3725
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "bece846306c596071c0732704c99c101ad74d8bc8d695bb3afca5ca97434b90c",
+          "size": 2867
+        },
+        {
+          "path": "module.py",
+          "sha256": "f0393e1bcebb10ec82e2cda5543849baf86a6fcfe9921625c39e258e028aaae2",
+          "size": 11938
+        }
+      ],
+      "kind": "meta",
+      "license": "MIT",
+      "name": {
+        "en": "Bitcoin address",
+        "fr": "Adresse Bitcoin",
+        "pl": "Adres Bitcoin"
+      },
+      "notice": {
+        "en": "Source: public block explorer mempool.space, no key, one request per lookup. Terms of service: https://mempool.space/terms-of-service (not re-read when the module was written, see LEGAL.md). The address you look up is sent to mempool.space, which therefore sees which address you are interested in. Blockchain data is public, but an address can be tied to a person: its balance and activity are then personal data. Only Bitcoin mainnet addresses are accepted; an address that was never used gives no result. COSINT is neither provided nor supported by the Mempool project.",
+        "fr": "Source : explorateur de blocs public mempool.space, sans clé, une requête par recherche. Conditions d’utilisation : https://mempool.space/terms-of-service (non relues lors de l’écriture du module, voir LEGAL.md). L’adresse cherchée est envoyée à mempool.space, qui voit donc à quelle adresse vous vous intéressez. Les données de la chaîne de blocs sont publiques, mais une adresse peut être rattachée à une personne : son solde et son activité sont alors des données personnelles. Seules les adresses du réseau principal Bitcoin sont acceptées ; une adresse jamais utilisée ne donne aucun résultat. COSINT n’est ni fourni ni soutenu par le projet Mempool.",
+        "pl": "Źródło: publiczny eksplorator bloków mempool.space, bez klucza, jedno zapytanie na wyszukiwanie. Warunki korzystania: https://mempool.space/terms-of-service (nie zostały ponownie przeczytane podczas pisania modułu, zob. LEGAL.md). Szukany adres jest wysyłany do mempool.space, który widzi więc, jakim adresem się interesujesz. Dane łańcucha bloków są publiczne, ale adres można powiązać z osobą: jego saldo i aktywność są wtedy danymi osobowymi. Akceptowane są tylko adresy głównej sieci Bitcoin; adres nigdy nieużywany nie daje żadnego wyniku. COSINT nie jest dostarczany ani wspierany przez projekt Mempool."
+      },
+      "slug": "btc_address",
+      "targets": [
+        "meta"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 78677,
+      "description": {
+        "en": "Finds a company by national number or by name in four public registers: official name, number, address, status, activity, website.",
+        "fr": "Retrouve une entreprise par numéro national ou par nom dans quatre registres publics : nom officiel, numéro, adresse, statut, activité, site.",
+        "pl": "Wyszukuje firmę po numerze krajowym lub nazwie w czterech rejestrach publicznych: oficjalna nazwa, numer, adres, status, działalność, strona."
+      },
+      "digest": "b350ecfe7b03687fe78dbf5d871206a1641e7aab28d6b28aec40e679033d4624",
+      "domains": [
+        "data.brreg.no",
+        "avoindata.prh.fi",
+        "ares.gov.cz",
+        "api-krs.ms.gov.pl",
+        "wl-api.mf.gov.pl"
+      ],
+      "entityTypes": [
+        "company",
+        "institution",
+        "unique_identifier"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "ddcb292effcdf9da849115bae63b11aa0047c4e78f60d68905f2076a7c0af6d0",
+          "size": 14147
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "e8f464d43b2648c317b7161b98acf9ceabf7eefe67336e04d9d669fcf69be33f",
+          "size": 1063
+        },
+        {
+          "path": "README.md",
+          "sha256": "2a8f8fec681422d65ca662ddd4642724fb236e8df4fee1ab187ad296b3acc625",
+          "size": 12128
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "2d8716a34438574b613297f3db43ef2367303fb57aae20c8096967a83ffbbe74",
+          "size": 5189
+        },
+        {
+          "path": "module.py",
+          "sha256": "767da0fd2e04f6ca6a3e65c0f25bd8e9d61c3390717dca5f677528002a082c73",
+          "size": 46150
+        }
+      ],
+      "kind": "meta",
+      "license": "MIT",
+      "name": {
+        "en": "Company registers (Norway, Finland, Czechia, Poland)",
+        "fr": "Registres d’entreprises (Norvège, Finlande, Tchéquie, Pologne)",
+        "pl": "Rejestry przedsiębiorstw (Norwegia, Finlandia, Czechy, Polska)"
+      },
+      "notice": {
+        "en": "Adds four countries to the “French company register” and “LEI” modules: public registers of Norway (NLOD 2.0), Finland (PRH/YTJ, CC BY 4.0), Czechia (ARES) and Poland (KRS, VAT list), no key. A number is sent only to the register of its own country; a name goes to Norway and Finland and only returns candidates (possible homonyms). Never read: officers, birth dates, PESEL, bank accounts. Sole trader: business name only (often the person’s own name), never the address. Polish VAT list: 100 searches per day. Czech and Polish (KRS) terms not re-read (see LEGAL.md). Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+        "fr": "Ajoute quatre pays aux modules « Annuaire des entreprises (France) » et « LEI » : registres publics de Norvège (NLOD 2.0), Finlande (PRH/YTJ, CC BY 4.0), Tchéquie (ARES) et Pologne (KRS, liste TVA), sans clé. Un numéro n’est envoyé qu’au registre de son pays ; un nom part vers la Norvège et la Finlande et ne donne que des candidats (homonymes possibles). Jamais lus : dirigeants, dates de naissance, PESEL, comptes bancaires. Entrepreneur individuel : nom commercial seul (souvent le nom de la personne), jamais l’adresse. Liste TVA polonaise : 100 recherches par jour. Conditions tchèques et polonaises (KRS) non relues (voir LEGAL.md). Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+        "pl": "Dodaje cztery kraje do modułów „Francuski rejestr przedsiębiorstw” i „LEI”: rejestry publiczne Norwegii (NLOD 2.0), Finlandii (PRH/YTJ, CC BY 4.0), Czech (ARES) i Polski (KRS, wykaz VAT), bez klucza. Numer trafia tylko do rejestru swojego kraju; nazwa trafia do Norwegii i Finlandii i zwraca wyłącznie kandydatów (możliwe podmioty o tej samej nazwie). Nigdy nie są odczytywane: osoby zarządzające, daty urodzenia, PESEL, rachunki bankowe. Jednoosobowa działalność: tylko nazwa firmy (często nazwisko osoby), nigdy adres. Wykaz VAT: 100 wyszukiwań dziennie. Warunki usług czeskiej i polskiej (KRS) nie zostały przeczytane (zob. LEGAL.md). Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+      },
+      "opsecNotice": true,
+      "slug": "company_registries",
+      "targets": [
+        "meta"
+      ],
+      "version": "1.0.2"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 50291,
+      "description": {
+        "en": "Adds what the DNS, RDAP and Wayback modules do not give: subdomains read from published certificates, Microsoft 365 tenant identifier, browser HSTS preload list, last archived copies of security.txt and robots.txt.",
+        "fr": "Ajoute ce que les modules DNS, RDAP et Wayback ne donnent pas : sous-domaines lus dans les certificats publiés, identifiant du locataire Microsoft 365, liste HSTS des navigateurs, dernières copies archivées de security.txt et robots.txt.",
+        "pl": "Dodaje to, czego nie dają moduły DNS, RDAP i Wayback: subdomeny odczytane z opublikowanych certyfikatów, identyfikator dzierżawy Microsoft 365, listę HSTS przeglądarek, ostatnie zarchiwizowane kopie security.txt i robots.txt."
+      },
+      "digest": "97eed6ce8201ace4389273fe8016c3a59aec0e4790d0d11bd248a72b4e0fcc19",
+      "domains": [
+        "api.certspotter.com",
+        "login.microsoftonline.com",
+        "hstspreload.org",
+        "web.archive.org"
+      ],
+      "entityTypes": [],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "169262a78f2d945af07284275ec96fcb97fc9f87f8f5236cd136be741989634c",
+          "size": 9813
+        },
+        {
+          "path": "README.md",
+          "sha256": "d6d6bebbc62e58ed0994b412712b61bb2fad23c0a18b0d569c2cc6aae2809762",
+          "size": 8441
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "21150055264931b78c7f3a21b7c1d155c0e244ce0a6570e611e90db1611d9029",
+          "size": 4975
+        },
+        {
+          "path": "module.py",
+          "sha256": "6887c0329fff74b73a92ac36eb17575a91747056b430102c8995167eab5bb81f",
+          "size": 27062
+        }
+      ],
+      "kind": "domain",
+      "license": "MIT",
+      "name": {
+        "en": "Domain footprint — subdomains, Microsoft 365, archived files",
+        "fr": "Empreinte d’un domaine — sous-domaines, Microsoft 365, fichiers archivés",
+        "pl": "Ślad domeny — subdomeny, Microsoft 365, zarchiwizowane pliki"
+      },
+      "notice": {
+        "en": "Four third-party services, no key; the servers of the searched domain are never contacted. Cert Spotter (subdomains from certificates): without an account, personal or evaluation use, 10 lookups per hour per IP address; quota reached = source skipped, stated in the summary. Microsoft (public OpenID document), hstspreload.org, Wayback Machine: dated copies, not the current file. A subdomain read from a certificate existed; it may no longer answer. Never a phone number; a security.txt contact mailbox stays a text line. Internet Archive and hstspreload.org terms not re-read (see LEGAL.md). Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+        "fr": "Quatre services tiers, sans clé ; les serveurs du domaine cherché ne sont jamais contactés. Cert Spotter (sous-domaines des certificats) : sans compte, usage personnel ou d’évaluation, 10 recherches par heure et par adresse IP ; quota atteint = source ignorée, dit dans la synthèse. Microsoft (document OpenID public), hstspreload.org, Wayback Machine : copies datées, pas le fichier actuel. Un sous-domaine lu dans un certificat a existé ; il peut ne plus répondre. Jamais de numéro de téléphone ; une boîte de contact de security.txt reste une ligne de texte. Conditions d’Internet Archive et de hstspreload.org non relues (voir LEGAL.md). Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+        "pl": "Cztery usługi zewnętrzne, bez klucza; serwery szukanej domeny nigdy nie są odpytywane. Cert Spotter (subdomeny z certyfikatów): bez konta tylko do użytku osobistego lub testowego, 10 wyszukiwań na godzinę na adres IP; po wyczerpaniu limitu źródło jest pomijane, a podsumowanie to podaje. Microsoft (publiczny dokument OpenID), hstspreload.org, Wayback Machine: kopie z datą, nie aktualny plik. Subdomena odczytana z certyfikatu istniała; może już nie odpowiadać. Nigdy numer telefonu; skrzynka kontaktowa z security.txt pozostaje wierszem tekstu. Warunki Internet Archive i hstspreload.org nie zostały przeczytane (zob. LEGAL.md). Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+      },
+      "opsecNotice": true,
+      "slug": "domain_footprint",
+      "targets": [
+        "domain"
+      ],
+      "version": "1.0.2"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 20850,
+      "description": {
+        "en": "Validates and normalises a French postal address and returns its coordinates.",
+        "fr": "Vérifie et normalise une adresse postale française et donne ses coordonnées.",
+        "pl": "Sprawdza i normalizuje francuski adres pocztowy oraz podaje jego współrzędne."
+      },
+      "digest": "48b78be6eaa366e8d5287dfc155c9fccaf0d818492a02f25006b25b53ee4209c",
+      "domains": [
+        "data.geopf.fr"
+      ],
+      "entityTypes": [
+        "address",
+        "city",
+        "location"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "c49d241027d97893d6237035fd7a3a12b699b53f764123f575e35584af5618bc",
+          "size": 5370
+        },
+        {
+          "path": "README.md",
+          "sha256": "8c38abe8f059cf8f891846908f482ff211be7e7818a309dd8a5b60adc128c7e9",
+          "size": 3329
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "28039da4b2d975d127b0cc9fdbbda40bf233bbd263e013f7773821ff66c4eb2b",
+          "size": 2833
+        },
+        {
+          "path": "module.py",
+          "sha256": "09051e8f98501edc907e555ee9d3781135ecb93475a8516369a40bafac4ee060",
+          "size": 9318
+        }
+      ],
+      "kind": "meta",
+      "license": "MIT",
+      "name": {
+        "en": "French address lookup (BAN)",
+        "fr": "Adresse (Base Adresse Nationale)",
+        "pl": "Adres we Francji (BAN)"
+      },
+      "notice": {
+        "en": "Source: the public geocoding service of the French Géoplateforme (IGN, data.geopf.fr), which queries the national address base (BAN), public data under Open Licence 2.0. No key, one request per lookup. The address or town name you type is sent to that service. The result is a normalised address with its postcode, town, INSEE code and coordinates: no occupant name, but an address can be a person’s home. Terms of use: https://cartes.gouv.fr/cgu/",
+        "fr": "Source : service public de géocodage de la Géoplateforme (IGN, data.geopf.fr), qui interroge la Base Adresse Nationale, données publiques sous Licence Ouverte 2.0. Sans clé, une requête par recherche. L’adresse ou le nom de commune saisi est envoyé à ce service. Le résultat est une adresse normalisée, son code postal, sa commune, son code INSEE et ses coordonnées : aucun nom d’occupant, mais une adresse peut être le domicile d’une personne. Conditions d’utilisation : https://cartes.gouv.fr/cgu/",
+        "pl": "Źródło: publiczna usługa geokodowania francuskiej Géoplateforme (IGN, data.geopf.fr), korzystająca z krajowej bazy adresowej (BAN), dane publiczne na licencji Licence Ouverte 2.0. Bez klucza, jedno zapytanie na wyszukiwanie. Wpisany adres lub nazwa miejscowości są wysyłane do tej usługi. Wynik to znormalizowany adres z kodem pocztowym, miejscowością, kodem INSEE i współrzędnymi: bez nazwiska mieszkańca, ale adres może być miejscem zamieszkania osoby. Warunki korzystania: https://cartes.gouv.fr/cgu/"
+      },
+      "slug": "fr_address_geocode",
+      "targets": [
+        "meta"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 46786,
+      "description": {
+        "en": "Finds a French company by name or SIREN/SIRET: head office, activity, officers.",
+        "fr": "Retrouve une entreprise française par nom ou SIREN/SIRET : siège, activité, dirigeants.",
+        "pl": "Wyszukuje francuską firmę po nazwie lub numerze SIREN/SIRET: siedziba, działalność, kierownictwo."
+      },
+      "digest": "211f96b34ab6cb48ed377f855348d41b108c2ce9394eab235a58930f370c817e",
+      "domains": [
+        "recherche-entreprises.api.gouv.fr"
+      ],
+      "entityTypes": [
+        "company",
+        "institution",
+        "unique_identifier"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "f343737290a29615ba7ffe04d27a553756ab6d349c853e81e8e22a784b38d212",
+          "size": 8964
+        },
+        {
+          "path": "README.md",
+          "sha256": "e554aea3e3ea4f2114bfe5225c60af2b4575c2bfdbe2837ccdbfc693dcc358e1",
+          "size": 8100
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "07cf935d23318bb6b690ba7d4222ec444261127dd2db89eeafe2c5ff68b2625b",
+          "size": 3409
+        },
+        {
+          "path": "module.py",
+          "sha256": "9b030c1cbdeda118f496f943b6bb91ac226d37a5c86eb5a0cd3cbcf66c07e33c",
+          "size": 26313
+        }
+      ],
+      "kind": "meta",
+      "license": "MIT",
+      "name": {
+        "en": "French company register",
+        "fr": "Annuaire des entreprises (France)",
+        "pl": "Francuski rejestr przedsiębiorstw"
+      },
+      "notice": {
+        "en": "Source: the French State’s public “Recherche d’entreprises” API (recherche-entreprises.api.gouv.fr), INSEE Sirene and National Business Register data under Licence Ouverte 2.0, no key, one request per lookup. May return personal data: officers’ names and roles, and the name of a sole trader used as the company name. Birth dates are never read, records with restricted diffusion are skipped and a sole trader’s address is never returned. A search by name only returns candidates (name, SIREN, town): run it again on the SIREN for the record. Source terms not re-read when the module was written (see LEGAL.md).",
+        "fr": "Source : API publique « Recherche d’entreprises » de l’État français (recherche-entreprises.api.gouv.fr), données INSEE Sirene et Registre national des entreprises sous Licence Ouverte 2.0, sans clé, une requête par recherche. Peut renvoyer des données personnelles : nom et fonction des dirigeants, et le nom d’un entrepreneur individuel comme nom d’entreprise. Les dates de naissance ne sont jamais lues, les fiches à diffusion restreinte sont ignorées et l’adresse d’un entrepreneur individuel n’est jamais renvoyée. Une recherche par nom ne donne que des candidats (nom, SIREN, commune) : relancez sur le SIREN pour la fiche. Conditions de la source non relues lors de l’écriture du module (voir LEGAL.md).",
+        "pl": "Źródło: publiczne API „Recherche d’entreprises” państwa francuskiego (recherche-entreprises.api.gouv.fr), dane INSEE Sirene i krajowego rejestru przedsiębiorstw na licencji Licence Ouverte 2.0, bez klucza, jedno zapytanie na wyszukiwanie. Może zwracać dane osobowe: imiona, nazwiska i funkcje osób zarządzających oraz nazwisko przedsiębiorcy indywidualnego jako nazwę firmy. Daty urodzenia nigdy nie są odczytywane, wpisy o ograniczonym rozpowszechnianiu są pomijane, a adres przedsiębiorcy indywidualnego nigdy nie jest zwracany. Wyszukiwanie po nazwie zwraca tylko kandydatów (nazwa, SIREN, miejscowość): uruchom ponownie na numerze SIREN, aby uzyskać wpis. Warunki źródła nie zostały ponownie przeczytane podczas pisania modułu (zob. LEGAL.md)."
+      },
+      "slug": "fr_company_registry",
+      "targets": [
+        "meta"
+      ],
+      "version": "1.0.2"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 46042,
+      "description": {
+        "en": "Looks up a company in the global GLEIF index, by name or by LEI: LEI, legal address, national registry number, statuses.",
+        "fr": "Cherche une société dans l’index mondial GLEIF, par nom ou par LEI : LEI, adresse légale, numéro de registre national, statuts.",
+        "pl": "Wyszukuje spółkę w globalnym indeksie GLEIF po nazwie lub kodzie LEI: LEI, adres siedziby, numer w rejestrze krajowym, statusy."
+      },
+      "digest": "a7d07247b50cb6b7e29ce3cf563dfec7d74a0f579b31097d2319c78267539988",
+      "domains": [
+        "api.gleif.org"
+      ],
+      "entityTypes": [
+        "company",
+        "institution",
+        "unique_identifier"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "a86650369dddddd343f533d6a0ce00139b60ac402962207ba70a349505486ffb",
+          "size": 8435
+        },
+        {
+          "path": "README.md",
+          "sha256": "d8196f7f6c13d413900e309aeee3f9993e595ba2a171abe4c4881d899047359f",
+          "size": 9964
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "d4e2aca3c7f6b130f7c3bacb338dea2ee4214ed87e1f154d2078f6f7abbaab69",
+          "size": 2827
+        },
+        {
+          "path": "module.py",
+          "sha256": "fd9613c009a2e03f2f986ccb533ded2ce569c7811f942b7ebde9125255f5991a",
+          "size": 24816
+        }
+      ],
+      "kind": "meta",
+      "license": "MIT",
+      "name": {
+        "en": "Legal Entity Identifier (LEI)",
+        "fr": "Identifiant d’entité juridique (LEI)",
+        "pl": "Identyfikator podmiotu prawnego (LEI)"
+      },
+      "notice": {
+        "en": "Source: GLEIF public LEI index (api.gleif.org), no key, one request per lookup. Data under the CC0 licence; terms of use: https://www.gleif.org/en/meta/lei-data-terms-of-use. The name or LEI you enter is sent to GLEIF. Results describe legal entities (legal name, LEI, registry number, legal address, country). A sole proprietor may be listed under their own name: the address is then not returned. A search by name returns candidates (three at most), not a certain identification. COSINT is neither provided nor supported by GLEIF.",
+        "fr": "Source : index public des LEI de la GLEIF (api.gleif.org), sans clé, une requête par recherche. Données sous licence CC0 ; conditions d’utilisation : https://www.gleif.org/en/meta/lei-data-terms-of-use. Le nom ou le LEI saisi est envoyé à la GLEIF. Les résultats décrivent des personnes morales (nom légal, LEI, numéro de registre, adresse légale, pays). Un entrepreneur individuel peut y figurer sous son propre nom : son adresse n’est alors pas remontée. Une recherche par nom renvoie des candidats (trois au plus), pas une identification certaine. COSINT n’est ni fourni ni soutenu par la GLEIF.",
+        "pl": "Źródło: publiczny indeks LEI prowadzony przez GLEIF (api.gleif.org), bez klucza, jedno zapytanie na wyszukiwanie. Dane na licencji CC0; warunki korzystania: https://www.gleif.org/en/meta/lei-data-terms-of-use. Wpisana nazwa lub kod LEI są wysyłane do GLEIF. Wyniki opisują osoby prawne (nazwa prawna, LEI, numer rejestrowy, adres siedziby, kraj). Przedsiębiorca jednoosobowy może figurować pod własnym nazwiskiem: jego adres nie jest wtedy zwracany. Wyszukiwanie po nazwie zwraca kandydatów (najwyżej trzech), a nie pewną identyfikację. COSINT nie jest dostarczany ani wspierany przez GLEIF."
+      },
+      "slug": "gleif_lei",
+      "targets": [
+        "meta"
+      ],
+      "version": "1.0.3"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 195438,
+      "description": {
+        "en": "Tells which network announces an IP address (operator, prefix), whether it belongs to an official range of Google, Cloudflare, Fastly, Oracle or GitHub, and whether it is a Tor exit relay. Everything goes onto the starting card; no new entity is created.",
+        "fr": "Indique quel réseau annonce une adresse IP (opérateur, préfixe), si elle appartient à une plage officielle de Google, Cloudflare, Fastly, Oracle ou GitHub, et si c’est un relais de sortie Tor. Tout se range sur la fiche de départ, sans créer de nouvelle entité.",
+        "pl": "Wskazuje, która sieć rozgłasza adres IP (operator, prefiks), czy należy on do oficjalnego zakresu Google, Cloudflare, Fastly, Oracle lub GitHub oraz czy jest węzłem wyjściowym sieci Tor. Wszystko trafia na kartę początkową, bez tworzenia nowych obiektów."
+      },
+      "digest": "039170e6a6055670a1ff9e92a9fcb6071db50cfc2b9f051a55fe86166a5de6d3",
+      "domains": [
+        "dns.google",
+        "stat.ripe.net",
+        "check.torproject.org"
+      ],
+      "entityTypes": [
+        "ip",
+        "domain_name"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "61b16a896a450d2afdcb1a5800f56b6eae6639babfa83d435d3b36d59c4cec1d",
+          "size": 10763
+        },
+        {
+          "path": "README.md",
+          "sha256": "718d3577a418e54815d8eb3ed54aec0d68778fd9e78730f158d129bf2ace3c77",
+          "size": 9849
+        },
+        {
+          "path": "data/ranges/catalog.json",
+          "sha256": "0e6266c68099866735ed232285311ab9bad08a37f9fbd7d30366c6cf4b7931ad",
+          "size": 3459
+        },
+        {
+          "path": "data/ranges/cloudflare.csv",
+          "sha256": "bad8adc96daf5be5f907ccf51da5caf0c22e9dfcd67fa52e5c691a0749b1cb06",
+          "size": 433
+        },
+        {
+          "path": "data/ranges/fastly.csv",
+          "sha256": "c5a325aa1f20f1bcf4bb05ea5e30edd325a4fba9af034f8181a902cf3eb7532c",
+          "size": 583
+        },
+        {
+          "path": "data/ranges/github.csv",
+          "sha256": "736eec02994e6c5845ec386fa303944e532318ce0750d82909d5701740579534",
+          "size": 15449
+        },
+        {
+          "path": "data/ranges/google.csv",
+          "sha256": "444cab59d0665aab501aa7358ae11527fc4dc4a62c73d2dee2e0317eb9a0bd65",
+          "size": 62333
+        },
+        {
+          "path": "data/ranges/oracle.csv",
+          "sha256": "d745740f90eef47fd41b69eb08f2b044d31e2393f0c942174c4418d4ca7841c4",
+          "size": 56274
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "a1826ce454d1ab720c9f0ea570c39192a950e210107e71d62dc141b197422a6e",
+          "size": 5009
+        },
+        {
+          "path": "module.py",
+          "sha256": "917c912397fa34a372de3b3fb29688f7fe9ae1d3455ce27e3fbba7718a06352a",
+          "size": 31286
+        }
+      ],
+      "kind": "domain",
+      "license": "MIT",
+      "name": {
+        "en": "IP address network report",
+        "fr": "Rapport réseau d’une adresse IP",
+        "pl": "Raport sieciowy adresu IP"
+      },
+      "notice": {
+        "en": "Complements “RDAP” (holder) and “ipwho.is” (country, ISP, AS number): announced prefix and name of the origin network, hosting service, Tor exit. The address is sent to Google Public DNS (Team Cymru’s public zone) and, as a fallback only, to RIPEstat. The service comes from official ranges shipped with the module: it holds as of the snapshot date shown. The Tor list is compared on your computer. No data about persons is looked for. Not all source terms were re-read (see LEGAL.md). Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+        "fr": "Complète « RDAP » (titulaire) et « ipwho.is » (pays, FAI, numéro d’AS) : préfixe annoncé et nom du réseau d’origine, service d’hébergement, sortie Tor. L’adresse est envoyée à Google Public DNS (zone publique de Team Cymru) et, en secours seulement, à RIPEstat. Le service vient de plages officielles livrées avec le module : il vaut à la date du relevé affichée. La liste Tor est comparée sur votre poste. Aucune donnée de personne n’est recherchée. Conditions des sources non toutes relues (voir LEGAL.md). Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+        "pl": "Uzupełnia „RDAP” (właściciel) i „ipwho.is” (kraj, dostawca, numer AS): rozgłaszany prefiks i nazwa sieci źródłowej, usługa hostingowa, wyjście Tor. Adres jest wysyłany do Google Public DNS (publiczna strefa Team Cymru) i, tylko awaryjnie, do RIPEstat. Usługa pochodzi z oficjalnych zakresów dostarczonych z modułem: obowiązuje na pokazaną datę odczytu. Lista Tor jest porównywana na Twoim komputerze. Moduł nie szuka danych osobowych. Nie wszystkie warunki źródeł zostały ponownie przeczytane (zob. LEGAL.md). Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+      },
+      "opsecNotice": true,
+      "slug": "ip_network_report",
+      "targets": [
+        "domain"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 33291,
+      "description": {
+        "en": "Gives the country, approximate city and Internet or hosting provider of an IP address or of a domain’s address.",
+        "fr": "Donne le pays, la ville approximative et le fournisseur d’accès ou hébergeur d’une adresse IP ou de l’adresse d’un domaine.",
+        "pl": "Podaje kraj, przybliżone miasto oraz dostawcę internetu lub hostingu adresu IP albo adresu domeny."
+      },
+      "digest": "bd6bab674995420225c194e76d43ce560a1a4a6294a998e308061c1022a58250",
+      "domains": [
+        "ipwho.is",
+        "dns.google"
+      ],
+      "entityTypes": [
+        "ip",
+        "domain_name"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "38c4bc523c8c7282d72a49908b62d74679f48a8e2878f7de7051720bd9bdffc0",
+          "size": 5917
+        },
+        {
+          "path": "README.md",
+          "sha256": "0d2956177198952d9524b8228c08eda5a191b659f123806f82fbd0af461e4788",
+          "size": 6951
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "178e4085e96be8500fa16601cc19cfc8291fb4ea378209eeabf82e722192368e",
+          "size": 3092
+        },
+        {
+          "path": "module.py",
+          "sha256": "9a0bfc6be2f46e17af276df022c94f04ea93f5414fd716da38ccea44d4d4c161",
+          "size": 17331
+        }
+      ],
+      "kind": "domain",
+      "license": "MIT",
+      "name": {
+        "en": "ipwho.is — IP geolocation and hosting provider",
+        "fr": "ipwho.is — géolocalisation et hébergeur d’une IP",
+        "pl": "ipwho.is — geolokalizacja i dostawca hostingu adresu IP"
+      },
+      "notice": {
+        "en": "Source: the free, keyless ipwho.is endpoint (terms: https://ipwhois.io/documentation), 1,000 requests per day per client address, commercial use allowed. The looked-up IP address is sent to ipwho.is; a domain name is first resolved through Google Public DNS. Results: country, approximate city and coordinates, time zone, network operator (name, AS number, domain). IP geolocation is indicative: it identifies neither a person nor a home, and a residential address only locates its access provider. Private or reserved addresses are never sent. Terms read from a locally saved copy, not re-read online (see LEGAL.md).",
+        "fr": "Source : point d’accès gratuit et sans clé de ipwho.is (conditions : https://ipwhois.io/documentation), 1 000 requêtes par jour et par adresse cliente, usage commercial autorisé. L’adresse IP recherchée est transmise à ipwho.is ; un nom de domaine est d’abord résolu par Google Public DNS. Résultats : pays, ville et coordonnées approximatives, fuseau horaire, opérateur du réseau (nom, numéro d’AS, domaine). La géolocalisation par IP est indicative : elle ne désigne ni une personne ni un domicile, et une adresse de particulier ne localise que son fournisseur d’accès. Les adresses privées ou réservées ne sont jamais envoyées. Conditions lues sur une copie locale, non relues en ligne (voir LEGAL.md).",
+        "pl": "Źródło: bezpłatny punkt dostępu ipwho.is bez klucza (warunki: https://ipwhois.io/documentation), 1000 zapytań dziennie na adres klienta, dozwolone użycie komercyjne. Wyszukiwany adres IP jest przesyłany do ipwho.is; nazwa domeny jest najpierw rozwiązywana przez Google Public DNS. Wyniki: kraj, przybliżone miasto i współrzędne, strefa czasowa, operator sieci (nazwa, numer AS, domena). Geolokalizacja IP jest orientacyjna: nie wskazuje osoby ani miejsca zamieszkania, a adres prywatnego użytkownika lokalizuje jedynie jego dostawcę internetu. Adresy prywatne i zarezerwowane nigdy nie są wysyłane. Warunki przeczytano z lokalnej kopii, nie ponownie online (zob. LEGAL.md)."
+      },
+      "slug": "ipwhois_geo",
+      "targets": [
+        "domain"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 23265,
+      "description": {
+        "en": "Finds npm packages published by a username and the maintainer’s public e-mail address.",
+        "fr": "Retrouve les paquets npm publiés par un identifiant et l’adresse e-mail publique du mainteneur.",
+        "pl": "Znajduje pakiety npm opublikowane przez daną nazwę użytkownika oraz publiczny adres e-mail opiekuna."
+      },
+      "digest": "ffbdc5e7491a8fc1f623e227c40257bd470da8b2c52e3705ce3f2488bdefd8f6",
+      "domains": [
+        "registry.npmjs.org"
+      ],
+      "entityTypes": [],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "73c125b12afa1838c7730cacc3158a7e2fbba374028c2c44e945259aea8dac5d",
+          "size": 5089
+        },
+        {
+          "path": "README.md",
+          "sha256": "b55a7a5d0694a45dd6200e532df8436a3437ee8411478c05ed4d10982c95e8d8",
+          "size": 3689
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "35ef293f377c4db6e32073ef881403b1104aebecbeff4ab0bd7ef25b1f0d80cb",
+          "size": 3066
+        },
+        {
+          "path": "module.py",
+          "sha256": "5ccde8ae425f3d2a9808b89f7e690a5b4b50a278d16e8422e3912dbbbf7d0ca2",
+          "size": 11421
+        }
+      ],
+      "kind": "username",
+      "license": "MIT",
+      "name": {
+        "en": "npm — package maintainer",
+        "fr": "npm — mainteneur de paquets",
+        "pl": "npm — opiekun pakietów"
+      },
+      "notice": {
+        "en": "Source: public, documented search API of the npm registry (registry.npmjs.org), no key and no account, one request per lookup. Terms: npm Open Source Terms (link in LEGAL.md; page not re-read when the module was written). Personal data that may come back: the npm username, the e-mail address the maintainer published with their packages, the names of their packages and the related GitHub repository links. Nothing is returned unless the exact username is listed among the maintainers of a package.",
+        "fr": "Source : API de recherche publique et documentée du registre npm (registry.npmjs.org), sans clé ni compte, une requête par recherche. Conditions : npm Open Source Terms (lien dans LEGAL.md ; page non relue lors de l’écriture du module). Données personnelles possibles : l’identifiant npm, l’adresse e-mail que le mainteneur a publiée avec ses paquets, les noms de ses paquets et les liens de dépôt GitHub associés. Rien n’est renvoyé si l’identifiant exact ne figure pas parmi les mainteneurs d’un paquet.",
+        "pl": "Źródło: publiczne, udokumentowane API wyszukiwania rejestru npm (registry.npmjs.org), bez klucza i bez konta, jedno żądanie na wyszukiwanie. Warunki: npm Open Source Terms (odnośnik w LEGAL.md; strona nie została ponownie przeczytana podczas pisania modułu). Możliwe dane osobowe: nazwa użytkownika npm, adres e-mail opublikowany przez opiekuna wraz z pakietami, nazwy jego pakietów i powiązane odnośniki do repozytoriów GitHub. Nic nie jest zwracane, jeśli dokładna nazwa użytkownika nie figuruje wśród opiekunów żadnego pakietu."
+      },
+      "slug": "npm_maintainer",
+      "targets": [
+        "username"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 24611,
+      "description": {
+        "en": "Looks up a published, address-verified OpenPGP key for an e-mail address (fingerprint, identity, date).",
+        "fr": "Cherche une clé OpenPGP publiée et vérifiée pour une adresse e-mail (empreinte, identité, date).",
+        "pl": "Wyszukuje opublikowany i zweryfikowany klucz OpenPGP dla adresu e-mail (odcisk, tożsamość, data)."
+      },
+      "digest": "250fd4a4849b3782034fa1bf98476301e353d5b328bb8fff96830fb2f3170ac7",
+      "domains": [
+        "keys.openpgp.org"
+      ],
+      "entityTypes": [],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "1824b157bb545f5d8af0ca7a780100bcc25e0227afea7cfdd09ed50603ab5fc1",
+          "size": 4320
+        },
+        {
+          "path": "README.md",
+          "sha256": "806d29bfa858af168a8592c5e9e0e3d4d8b13b60896fb19dec41a8e12a55fcbd",
+          "size": 4541
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "fe611f865d0edc6f0a03ea650b24dd1e8fe7a87d7242072532be016a48e1dd85",
+          "size": 2718
+        },
+        {
+          "path": "module.py",
+          "sha256": "c1ed5fc57b2a949b84a46b7c56be8667c5f7ecd58a0754012fc6bfc6049554b3",
+          "size": 13032
+        }
+      ],
+      "kind": "email",
+      "license": "MIT",
+      "name": {
+        "en": "keys.openpgp.org — OpenPGP key",
+        "fr": "keys.openpgp.org — clé OpenPGP",
+        "pl": "keys.openpgp.org — klucz OpenPGP"
+      },
+      "notice": {
+        "en": "Source: keys.openpgp.org, public documented VKS API, no access key, one request per address (at most one every five seconds). The searched e-mail address is sent to the service. An address can only be found there after its owner confirmed it; the lookup sends them no message. Personal data that may come back: key fingerprint, name declared in the key, creation date, link to the public key. Service terms: keys.openpgp.org/about/privacy and keys.openpgp.org/about/api (pages not re-read when the module was written, see LEGAL.md).",
+        "fr": "Source : keys.openpgp.org, API publique VKS documentée, sans clé d’accès, une requête par adresse (une toutes les cinq secondes au plus). L’adresse e-mail recherchée est transmise au service. Une adresse n’y est trouvable qu’après confirmation par son titulaire ; la recherche ne lui envoie aucun message. Données personnelles possibles : empreinte de la clé, nom déclaré dans la clé, date de création, lien vers la clé publique. Conditions du service : keys.openpgp.org/about/privacy et keys.openpgp.org/about/api (pages non relues lors de l’écriture du module, voir LEGAL.md).",
+        "pl": "Źródło: keys.openpgp.org, publiczne udokumentowane API VKS, bez klucza dostępu, jedno żądanie na adres (najwyżej jedno co pięć sekund). Wyszukiwany adres e-mail jest przesyłany do usługi. Adres można tam znaleźć dopiero po potwierdzeniu przez właściciela; wyszukiwanie nie wysyła mu żadnej wiadomości. Możliwe dane osobowe: odcisk klucza, nazwa podana w kluczu, data utworzenia, link do klucza publicznego. Warunki usługi: keys.openpgp.org/about/privacy i keys.openpgp.org/about/api (strony nie zostały ponownie przeczytane podczas pisania modułu, zob. LEGAL.md)."
+      },
+      "slug": "openpgp_key_lookup",
+      "targets": [
+        "email"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 83890,
+      "description": {
+        "en": "Looks a person’s name up in eight public sources (company officers, authors, theses, authority files, Bluesky profiles) and lists candidates: possible namesakes, never an identification. You start it yourself, one search at a time.",
+        "fr": "Cherche un nom de personne dans huit sources publiques (dirigeants de sociétés, auteurs, thèses, fichiers d’autorité, profils Bluesky) et liste des candidats : des homonymes possibles, jamais une identification. À lancer vous-même, une recherche à la fois.",
+        "pl": "Szuka imienia i nazwiska w ośmiu źródłach publicznych (osoby zarządzające spółkami, autorzy, prace doktorskie, kartoteki wzorcowe, profile Bluesky) i podaje kandydatów: możliwe osoby o tym samym nazwisku, nigdy identyfikację. Uruchamiasz je samodzielnie, jedno wyszukiwanie naraz."
+      },
+      "digest": "e1d4cfa89724a3a86423c9292d571739125c4d8566e61dbe6abf8644e1d5197c",
+      "domains": [
+        "recherche-entreprises.api.gouv.fr",
+        "api.openalex.org",
+        "theses.fr",
+        "www.idref.fr",
+        "id.loc.gov",
+        "lobid.org",
+        "data.bnf.fr",
+        "public.api.bsky.app"
+      ],
+      "entityTypes": [
+        "person"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "daa6f6cb12e9d45357a01f44b22eba931d9c8a7f1faaa6151b8d4ce70d7e147e",
+          "size": 19501
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "e8f464d43b2648c317b7161b98acf9ceabf7eefe67336e04d9d669fcf69be33f",
+          "size": 1063
+        },
+        {
+          "path": "README.md",
+          "sha256": "208f8590be8076f1e490ce05549a5efda4223ac6674460b9d4fd430a047286b1",
+          "size": 10897
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "390407511dd6670237e18343c331c1367fad12d5e8a0fc628be661a11f2d7a13",
+          "size": 6067
+        },
+        {
+          "path": "module.py",
+          "sha256": "4e7c9d42d1b857bc12e435c78531213e478be7714e8293540cc66269d7a5ab80",
+          "size": 46362
+        }
+      ],
+      "kind": "meta",
+      "license": "MIT",
+      "name": {
+        "en": "Name search (candidates)",
+        "fr": "Recherche par nom (candidats)",
+        "pl": "Wyszukiwanie po nazwisku (kandydaci)"
+      },
+      "notice": {
+        "en": "Leads, not proof. A name identifies no one: every line is a candidate, a namesake until you have confirmed it otherwise. Candidates go into a results card; the person’s card only gets a dated line when nothing is found. Sources: French company register, author and thesis files, profiles made public by their owners (Bluesky). Never read: addresses, birth dates, family, opinions, health, court records, sanctions. Pinning a namesake’s activity on someone can harm them; exposing a person to a risk is an offence in France (Penal Code, art. 223-1-1). GDPR: you are responsible for the use. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+        "fr": "Des pistes, pas des preuves. Un nom n’identifie personne : chaque ligne est un candidat, un homonyme tant que vous ne l’avez pas vérifié. Les candidats vont dans une fiche de résultats ; la fiche de la personne n’est modifiée que si rien n’est trouvé (une ligne datée). Sources : registre français des sociétés, fichiers d’auteurs et de thèses, profils publics Bluesky. Jamais lus : adresses, dates de naissance, famille, opinions, santé, justice, sanctions. Attribuer à quelqu’un l’activité d’un homonyme peut lui nuire ; exposer une personne à un risque est puni (code pénal, art. 223-1-1). RGPD : vous êtes responsable de l’usage. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+        "pl": "Tropy, nie dowody. Imię i nazwisko nikogo nie identyfikuje: każdy wiersz to kandydat, osoba o tym samym nazwisku, dopóki nie potwierdzisz go inaczej. Kandydaci trafiają do karty wyników; karta osoby dostaje datowany wiersz tylko wtedy, gdy nic nie znaleziono. Źródła: francuski rejestr spółek, kartoteki autorów i prac doktorskich, publiczne profile Bluesky. Zawsze pomijane: adresy, daty urodzenia, rodzina, poglądy, zdrowie, sprawy sądowe, sankcje. Przypisanie komuś działalności imiennika może mu zaszkodzić; narażenie osoby na niebezpieczeństwo jest we Francji karalne (kodeks karny, art. 223-1-1). RODO: odpowiadasz za użycie. Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+      },
+      "opsecNotice": true,
+      "slug": "person_name_search",
+      "targets": [
+        "meta"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 34388,
+      "description": {
+        "en": "For a number written with the +1 country code: how many complaints U.S. consumers filed with the FCC about calls showing this number, over which period and for which reasons. A hint, not an accusation; everything goes onto the phone card.",
+        "fr": "Pour un numéro écrit avec l’indicatif +1 : combien de signalements de consommateurs américains la FCC a reçus au sujet d’appels affichant ce numéro, sur quelle période et pour quels motifs. Un indice, pas une accusation ; tout se range sur la fiche du numéro.",
+        "pl": "Dla numeru zapisanego z kodem kraju +1: ile skarg amerykańscy konsumenci złożyli do FCC na połączenia wyświetlające ten numer, w jakim okresie i z jakich powodów. Wskazówka, nie oskarżenie; wszystko trafia na kartę numeru."
+      },
+      "digest": "fbab1506366af943b2c3315ee4da4a894a0d771eb97e8a8a12773cc42ebf6f84",
+      "domains": [
+        "opendata.fcc.gov"
+      ],
+      "entityTypes": [],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "1a728c67e31cdb363823b391ea5fd20517cfde91c3ba3230660b9a788d3b8fd0",
+          "size": 9451
+        },
+        {
+          "path": "README.md",
+          "sha256": "99c19da81aab55dc0b31c64a9f89fc8c8387b445e35be144397c88f6d2560d2c",
+          "size": 5643
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "67b3a9af763b2a32aabaf3d9e62fba49adf80775cc3f5a035aff8d82b97eb8df",
+          "size": 3719
+        },
+        {
+          "path": "module.py",
+          "sha256": "7c02106460148131ab301ba4e830189d4ae5fd9f9e6f5a5857229df9e1a2930d",
+          "size": 15575
+        }
+      ],
+      "kind": "phone",
+      "license": "MIT",
+      "name": {
+        "en": "Consumer complaints (FCC, +1 numbers)",
+        "fr": "Signalements de consommateurs (FCC, numéros +1)",
+        "pl": "Skargi konsumentów (FCC, numery +1)"
+      },
+      "notice": {
+        "en": "Source: FCC open data (“CGB - Consumer Complaints Data”, opendata.fcc.gov), U.S. Government public domain, no key, one request per lookup. The FCC does not verify the facts alleged in these complaints. A complaint says that callers displayed this number, not that its holder made the calls: displayed numbers are often spoofed. No result does not mean “clean number”. Only numbers written with the +1 country code are accepted; the number is sent to a U.S. government data service. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first. COSINT is neither provided nor supported by the FCC.",
+        "fr": "Source : données ouvertes de la FCC (« CGB - Consumer Complaints Data », opendata.fcc.gov), domaine public du gouvernement américain, sans clé, une requête par recherche. La FCC ne vérifie pas les faits allégués dans ces plaintes. Un signalement dit que des appelants ont affiché ce numéro, pas que son titulaire a appelé : les numéros affichés sont souvent usurpés. Aucun résultat ne veut pas dire « numéro sain ». Seuls les numéros écrits avec l’indicatif +1 sont acceptés ; le numéro est transmis à un service de données du gouvernement américain. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer. COSINT n’est ni fourni ni soutenu par la FCC.",
+        "pl": "Źródło: otwarte dane FCC („CGB - Consumer Complaints Data”, opendata.fcc.gov), domena publiczna rządu USA, bez klucza, jedno zapytanie na wyszukiwanie. FCC nie weryfikuje faktów podawanych w tych skargach. Skarga mówi, że dzwoniący wyświetlali ten numer, a nie że dzwonił jego posiadacz: wyświetlane numery są często podszyte. Brak wyniku nie oznacza „czystego numeru”. Akceptowane są tylko numery zapisane z kodem kraju +1; numer jest przesyłany do usługi danych rządu USA. Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN. COSINT nie jest dostarczany ani wspierany przez FCC."
+      },
+      "opsecNotice": true,
+      "slug": "phone_complaints_us",
+      "targets": [
+        "phone"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "COSINT",
+      "bytes": 34115,
+      "description": {
+        "en": "Identifies the network, holding organisation, country and abuse contact of the address block of an IP or a domain through the regional Internet registries.",
+        "fr": "Identifie le réseau, l’organisation titulaire, le pays et le contact d’abus du bloc d’adresses d’une IP ou d’un domaine via les registres Internet régionaux.",
+        "pl": "Wskazuje sieć, organizację będącą właścicielem, kraj i kontakt do zgłaszania nadużyć dla bloku adresów IP lub domeny, korzystając z regionalnych rejestrów internetowych."
+      },
+      "digest": "f774d8ee6198cafe42138097ed9b2a5cc6014a63d2ab93ee94148177cb1721f9",
+      "domains": [
+        "rdap.org",
+        "rdap.arin.net",
+        "rdap.db.ripe.net",
+        "rdap.apnic.net",
+        "rdap.lacnic.net",
+        "rdap.registro.br",
+        "rdap.afrinic.net",
+        "dns.google"
+      ],
+      "entityTypes": [
+        "ip",
+        "domain_name"
+      ],
+      "files": [
+        {
+          "path": "LEGAL.md",
+          "sha256": "91759fceef7fe11ccaf909ee41a6bb57d95070cf5e6f1bff2fe05860a9136d1e",
+          "size": 6011
+        },
+        {
+          "path": "README.md",
+          "sha256": "7eae1420820bc6242551d0651a0e7f6c9af04fd97776d6ba1ec23d003a3a513d",
+          "size": 5300
+        },
+        {
+          "path": "manifest.yaml",
+          "sha256": "bc02a18e1119554a2ea1cb63ef06b942910017b8accbd3ff0b97d8278881d3a8",
+          "size": 4132
+        },
+        {
+          "path": "module.py",
+          "sha256": "ddaa08f9cb32acdd9f27677313b4d6e42aed19167097c6f946b18aa19775b746",
+          "size": 18672
+        }
+      ],
+      "kind": "domain",
+      "license": "MIT",
+      "name": {
+        "en": "RDAP — IP address holder",
+        "fr": "RDAP — titulaire d’une adresse IP",
+        "pl": "RDAP — właściciel adresu IP"
+      },
+      "notice": {
+        "en": "Source: the RDAP protocol (WHOIS successor) through rdap.org and the five regional Internet registries (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) and the Brazilian registry Registro.br; a host name is first resolved through Google Public DNS. Registry terms (quoted from memory, not re-read; see LEGAL.md): on-demand lookups allowed, bulk harvesting and marketing use forbidden. The module returns the network, the holding organisation, the country, the dates and the “abuse” role mailbox; it never returns the name, e-mail, phone or address of a natural person.",
+        "fr": "Source : protocole RDAP (successeur du WHOIS) via rdap.org et les cinq registres Internet régionaux (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) et le registre brésilien Registro.br ; un nom d’hôte est d’abord résolu par Google Public DNS. Conditions des registres (citées de mémoire, non relues ; voir LEGAL.md) : consultation à la demande autorisée, collecte en masse et usage marketing interdits. Le module émet le réseau, l’organisation titulaire, le pays, les dates et la boîte de rôle « abuse » ; il n’émet jamais le nom, l’e-mail, le téléphone ni l’adresse d’une personne physique.",
+        "pl": "Źródło: protokół RDAP (następca WHOIS) przez rdap.org i pięć regionalnych rejestrów internetowych (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) oraz brazylijski rejestr Registro.br; nazwa hosta jest najpierw rozwiązywana przez Google Public DNS. Warunki rejestrów: pojedyncze zapytania są dozwolone, masowe pobieranie i użycie marketingowe są zabronione. Moduł zwraca sieć, organizację będącą właścicielem, kraj, daty i skrzynkę funkcyjną „abuse”; nigdy nie zwraca nazwiska, adresu e-mail, telefonu ani adresu osoby fizycznej. Warunki źródła nie zostały ponownie przeczytane podczas pisania modułu (zob. LEGAL.md)."
+      },
+      "slug": "rdap_ip",
+      "targets": [
+        "domain"
+      ],
+      "version": "1.0.1"
+    }
+  ],
+  "schema": 1
+}

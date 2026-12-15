@@ -29,6 +29,7 @@ import type {
   EntityStyle,
   EventMark,
   FieldKind,
+  ModuleResultList,
   NodeKind,
   NodeTextSize
 } from '@/types'
@@ -38,6 +39,7 @@ import { normalizeEntityType } from '@/lib/taxonomy'
 import { sanitizeEventMarks } from '@/lib/timeline'
 import { asStatus, hasStatusBadge } from '@/lib/status'
 import { cloneEntityImages, readEntityImages } from '@/lib/entityImages'
+import { resultListToJson, sanitizeResultList } from '@/lib/resultListModel'
 
 export type YNodeMap = Y.Map<unknown>
 export type YEdgeMap = Y.Map<unknown>
@@ -78,6 +80,78 @@ export function getRolesMap(doc: Y.Doc): Y.Map<string> {
   return doc.getMap<string>('roles')
 }
 
+/**
+ * v2.0 (T-0018) — journal des recherches : un Y.ARRAY d'objets JSON figés (une entrée par
+ * recherche, jamais modifiée ; voir lib/lookupLog.ts). C'est la seule racine Y.Array du
+ * document. Déclarée aussi dans `openBoard` (sync/BoardDoc.ts), avant toute mise à jour :
+ * une racine créée pour la première fois dans un écouteur `afterTransaction` serait
+ * convertie en cours de route et perdue par `transaction.changed`. Hors du Ctrl+Z.
+ */
+export function getLookupLog(doc: Y.Doc): Y.Array<unknown> {
+  return doc.getArray<unknown>(LOOKUP_LOG_ROOT)
+}
+
+/** Nom de la racine du journal dans le Y.Doc. */
+export const LOOKUP_LOG_ROOT = 'lookupLog'
+
+/**
+ * La racine du journal SI elle existe déjà, sans la créer ni la convertir : à utiliser dans
+ * un écouteur `afterTransaction` (y créer un Y.Array ouvre une transaction vide de plus, et
+ * convertir une racine reçue avant d'être déclarée la ferait perdre à `transaction.changed`).
+ */
+export function findLookupLog(doc: Y.Doc): unknown {
+  return doc.share.get(LOOKUP_LOG_ROOT)
+}
+
+/**
+ * Clé de `meta` de la dernière purge du journal : `{ epoch, at, by, count }`. Réservée à
+ * l'admin (clé de partage, sync/roleGuard.ts). L'époque ne fait que monter : une entrée
+ * d'époque plus ancienne que l'époque courante a été purgée.
+ */
+export const LOOKUP_LOG_PURGE_KEY = 'lookupLogPurge'
+
+export interface LookupLogPurge {
+  /** Époque courante du journal (entier ≥ 1 après une purge). */
+  epoch: number
+  /** Instant de la purge (ms, horloge du poste de l'admin). */
+  at: number
+  /** Pseudo de l'admin qui a purgé. */
+  by: string
+  /** Nombre d'entrées purgées. */
+  count: number
+}
+
+/** Plus grande époque admise : au-delà, la valeur est tenue pour abîmée. */
+const MAX_LOOKUP_LOG_EPOCH = 1_000_000_000
+
+/** Caractères de contrôle C0, DEL et C1 (retirés d'un pseudo lu). */
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS_G = /[\u0000-\u001f\u007f-\u009f]/g
+
+/**
+ * Dernière purge du journal, lue défensivement (valeur écrite par un autre poste) : objet
+ * aux quatre champs valides, sinon null. Une valeur abîmée vaut « jamais purgé ».
+ */
+export function readLookupLogPurge(doc: Y.Doc): LookupLogPurge | null {
+  const raw = getMetaMap(doc).get(LOOKUP_LOG_PURGE_KEY)
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
+  const record = raw as Record<string, unknown>
+  const { epoch, at, by, count } = record
+  if (typeof epoch !== 'number' || !Number.isSafeInteger(epoch) || epoch < 0 || epoch > MAX_LOOKUP_LOG_EPOCH) {
+    return null
+  }
+  if (typeof at !== 'number' || !Number.isFinite(at) || Math.abs(at) > 8.64e15) return null
+  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return null
+  if (typeof by !== 'string') return null
+  const name = Array.from(by.replace(CONTROL_CHARS_G, '').trim()).slice(0, 64).join('')
+  return { epoch, at, by: name === '' ? '?' : name, count }
+}
+
+/** Époque courante du journal : celle de la dernière purge, 0 si jamais purgé. */
+export function readLookupLogEpoch(doc: Y.Doc): number {
+  return readLookupLogPurge(doc)?.epoch ?? 0
+}
+
 const BOARD_ROLES: BoardRole[] = ['admin', 'editor', 'visitor']
 
 function asRole(value: unknown): BoardRole | null {
@@ -87,14 +161,33 @@ function asRole(value: unknown): BoardRole | null {
 }
 
 /**
- * Rôle effectif d'un participant (§6) : admin si c'est l'admin déclaré, sinon
- * l'attribution explicite de la Y.Map `roles`, sinon éditeur (défaut à l'arrivée).
+ * v2.0 (T-0018) — photographie de ce qui fixe les rôles : `meta.adminId` et une COPIE de la
+ * Y.Map `roles`. La garde de réception juge l'auteur d'une transaction sur la photographie
+ * prise AVANT elle : sinon un pair qui écrit `adminId = lui` dans la même transaction que
+ * son écriture serait déjà admin quand on le juge, et le transfert d'admin tournerait en
+ * boucle (l'ancien admin serait déjà éditeur chez les autres).
  */
-export function effectiveRole(doc: Y.Doc, userId: string): BoardRole {
-  if (userId === '' ) return DEFAULT_ROLE
-  const adminId = str(getMetaMap(doc), 'adminId')
-  if (adminId !== '' && userId === adminId) return 'admin'
-  const raw = getRolesMap(doc).get(userId)
+export interface RoleSnapshot {
+  adminId: string
+  roles: ReadonlyMap<string, unknown>
+}
+
+export function readRoleSnapshot(doc: Y.Doc): RoleSnapshot {
+  const roles = new Map<string, unknown>()
+  getRolesMap(doc).forEach((value, key) => {
+    roles.set(key, value)
+  })
+  return { adminId: str(getMetaMap(doc), 'adminId'), roles }
+}
+
+/**
+ * Rôle d'un participant d'après une photographie (fonction PURE) : admin si c'est l'admin
+ * déclaré, sinon l'attribution explicite, sinon éditeur (défaut à l'arrivée).
+ */
+export function roleFromSnapshot(snapshot: RoleSnapshot, userId: string): BoardRole {
+  if (userId === '') return DEFAULT_ROLE
+  if (snapshot.adminId !== '' && userId === snapshot.adminId) return 'admin'
+  const raw = snapshot.roles.get(userId)
   // Un participant exclu est traité en LECTURE SEULE (ses écritures sont révoquées
   // à la réception) — pas comme un éditeur par défaut, sinon un client exclu mais
   // modifié continuerait d'éditer jusqu'à la régénération du code.
@@ -104,6 +197,16 @@ export function effectiveRole(doc: Y.Doc, userId: string): BoardRole {
   // meta.adminId uniquement) : empêche un pair de se hisser admin via roles.
   if (explicit === 'editor' || explicit === 'visitor') return explicit
   return DEFAULT_ROLE
+}
+
+/**
+ * Rôle effectif d'un participant (§6) : admin si c'est l'admin déclaré, sinon
+ * l'attribution explicite de la Y.Map `roles`, sinon éditeur (défaut à l'arrivée).
+ */
+export function effectiveRole(doc: Y.Doc, userId: string): BoardRole {
+  if (userId === '') return DEFAULT_ROLE
+  // Même règle que la garde de réception (la map des rôles ne compte que les participants).
+  return roleFromSnapshot(readRoleSnapshot(doc), userId)
 }
 
 /** true si le participant a été exclu par l'admin (§6) : il doit se déconnecter. */
@@ -349,6 +452,23 @@ export function sanitizeEntityStyle(raw: unknown): EntityStyle | null {
 
 // ——— Conversions Y.Map ↔ objets plats ———
 
+/**
+ * v2.0 (résultats regroupés) : cache de lecture de la clé `results`, indexé par l'OBJET
+ * JSON brut. Yjs rend la même référence tant que la clé n'est pas réécrite : la liste
+ * (jusqu'à 500 lignes) n'est assainie qu'UNE fois, pas à chaque transaction du document
+ * (un glisser de nœud relit tous les nœuds). L'objet rendu est gelé et identique d'une
+ * lecture à l'autre.
+ */
+const resultsCache = new WeakMap<object, ModuleResultList | null>()
+
+function readResults(raw: object): ModuleResultList | null {
+  const cached = resultsCache.get(raw)
+  if (cached !== undefined) return cached
+  const results = sanitizeResultList(raw)
+  resultsCache.set(raw, results)
+  return results
+}
+
 export function yMapToNode(id: string, map: YNodeMap): BoardNodeData {
   const kind = isNodeKind(map.get('kind')) ? (map.get('kind') as NodeKind) : 'text'
   const entityType = map.get('entityType')
@@ -397,6 +517,13 @@ export function yMapToNode(id: string, map: YNodeMap): BoardNodeData {
       imageHeight: map.get('imageHeight')
     })
     if (images.length > 0) node.images = images
+    // v2.0 — fiche de résultats : liste lue défensivement (illisible → entité ordinaire).
+    // Seul un objet est accepté : une chaîne ne peut pas servir de clé de WeakMap.
+    const rawResults = map.get('results')
+    if (typeof rawResults === 'object' && rawResults !== null) {
+      const results = readResults(rawResults)
+      if (results) node.results = results
+    }
   }
   // Badge de statut (§3 v1.5) — tous types de nœuds.
   const status = asStatus(map.get('status'))
@@ -439,6 +566,8 @@ export function nodeToYMap(node: BoardNodeData): YNodeMap {
   if (node.kind === 'entity' && node.images && node.images.length > 0) {
     map.set('images', cloneEntityImages(node.images))
   }
+  // v2.0 — fiche de résultats : copie JSON NEUVE (jamais l'objet gelé du nœud lu).
+  if (node.kind === 'entity' && node.results) map.set('results', resultListToJson(node.results))
   if (hasStatusBadge(node.status)) map.set('status', node.status)
   // Datation d'événement — écrite seulement si présente (§4 v1.7 + §1 v1.8).
   if (node.eventDate !== undefined) map.set('eventDate', node.eventDate)

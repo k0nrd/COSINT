@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "npm — mainteneur de paquets",
+    "en": "npm — package maintainer",
+    "pl": "npm — opiekun pakietów"
+  },
+  "description": {
+    "fr": "Retrouve les paquets npm publiés par un identifiant et l’adresse e-mail publique du mainteneur.",
+    "en": "Finds npm packages published by a username and the maintainer’s public e-mail address.",
+    "pl": "Znajduje pakiety npm opublikowane przez daną nazwę użytkownika oraz publiczny adres e-mail opiekuna."
+  },
+  "notice": {
+    "fr": "Source : API de recherche publique et documentée du registre npm (registry.npmjs.org), sans clé ni compte, une requête par recherche. Conditions : npm Open Source Terms (lien dans LEGAL.md ; page non relue lors de l’écriture du module). Données personnelles possibles : l’identifiant npm, l’adresse e-mail que le mainteneur a publiée avec ses paquets, les noms de ses paquets et les liens de dépôt GitHub associés. Rien n’est renvoyé si l’identifiant exact ne figure pas parmi les mainteneurs d’un paquet.",
+    "en": "Source: public, documented search API of the npm registry (registry.npmjs.org), no key and no account, one request per lookup. Terms: npm Open Source Terms (link in LEGAL.md; page not re-read when the module was written). Personal data that may come back: the npm username, the e-mail address the maintainer published with their packages, the names of their packages and the related GitHub repository links. Nothing is returned unless the exact username is listed among the maintainers of a package.",
+    "pl": "Źródło: publiczne, udokumentowane API wyszukiwania rejestru npm (registry.npmjs.org), bez klucza i bez konta, jedno żądanie na wyszukiwanie. Warunki: npm Open Source Terms (odnośnik w LEGAL.md; strona nie została ponownie przeczytana podczas pisania modułu). Możliwe dane osobowe: nazwa użytkownika npm, adres e-mail opublikowany przez opiekuna wraz z pakietami, nazwy jego pakietów i powiązane odnośniki do repozytoriów GitHub. Nic nie jest zwracane, jeśli dokładna nazwa użytkownika nie figuruje wśród opiekunów żadnego pakietu."
+  },
+  "entityTypes": []
+}

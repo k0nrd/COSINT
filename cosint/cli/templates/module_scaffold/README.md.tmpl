@@ -1,0 +1,28 @@
+# $name_md
+
+Module cosint `$slug` (categorie `$kind`) genere le $today.
+
+Verifie l'existence d'un profil public sur `$domain` a partir du gabarit
+d'URL du manifeste. Resultat : un `Finding` `profile_url` (confiance 0,7)
+quand la page repond 200 sans redirection ailleurs.
+
+Auteur : $author_md
+
+## Verifier le module
+
+```
+cosint module lint  <ce-dossier>
+cosint module probe $slug --modules-dir <dossier-parent>
+pytest <ce-dossier>/tests
+```
+
+## Fichiers
+
+- `manifest.yaml` — contrat (scope, debit, cadre legal, fixtures)
+- `module.py` — logique (reseau uniquement via `ctx.http_session`)
+- `LEGAL.md` — cadre legal et contact de retrait
+- `fixtures/` — reponses enregistrees pour les tests hors ligne
+- `tests/` — tests pytest hors ligne
+
+Le linter est une barriere d'hygiene, pas un bac a sable : un module est du
+code de confiance execute avec les droits de l'utilisateur.

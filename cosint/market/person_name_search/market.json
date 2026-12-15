@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Recherche par nom (candidats)",
+    "en": "Name search (candidates)",
+    "pl": "Wyszukiwanie po nazwisku (kandydaci)"
+  },
+  "description": {
+    "fr": "Cherche un nom de personne dans huit sources publiques (dirigeants de sociétés, auteurs, thèses, fichiers d’autorité, profils Bluesky) et liste des candidats : des homonymes possibles, jamais une identification. À lancer vous-même, une recherche à la fois.",
+    "en": "Looks a person’s name up in eight public sources (company officers, authors, theses, authority files, Bluesky profiles) and lists candidates: possible namesakes, never an identification. You start it yourself, one search at a time.",
+    "pl": "Szuka imienia i nazwiska w ośmiu źródłach publicznych (osoby zarządzające spółkami, autorzy, prace doktorskie, kartoteki wzorcowe, profile Bluesky) i podaje kandydatów: możliwe osoby o tym samym nazwisku, nigdy identyfikację. Uruchamiasz je samodzielnie, jedno wyszukiwanie naraz."
+  },
+  "notice": {
+    "fr": "Des pistes, pas des preuves. Un nom n’identifie personne : chaque ligne est un candidat, un homonyme tant que vous ne l’avez pas vérifié. Les candidats vont dans une fiche de résultats ; la fiche de la personne n’est modifiée que si rien n’est trouvé (une ligne datée). Sources : registre français des sociétés, fichiers d’auteurs et de thèses, profils publics Bluesky. Jamais lus : adresses, dates de naissance, famille, opinions, santé, justice, sanctions. Attribuer à quelqu’un l’activité d’un homonyme peut lui nuire ; exposer une personne à un risque est puni (code pénal, art. 223-1-1). RGPD : vous êtes responsable de l’usage. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+    "en": "Leads, not proof. A name identifies no one: every line is a candidate, a namesake until you have confirmed it otherwise. Candidates go into a results card; the person’s card only gets a dated line when nothing is found. Sources: French company register, author and thesis files, profiles made public by their owners (Bluesky). Never read: addresses, birth dates, family, opinions, health, court records, sanctions. Pinning a namesake’s activity on someone can harm them; exposing a person to a risk is an offence in France (Penal Code, art. 223-1-1). GDPR: you are responsible for the use. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+    "pl": "Tropy, nie dowody. Imię i nazwisko nikogo nie identyfikuje: każdy wiersz to kandydat, osoba o tym samym nazwisku, dopóki nie potwierdzisz go inaczej. Kandydaci trafiają do karty wyników; karta osoby dostaje datowany wiersz tylko wtedy, gdy nic nie znaleziono. Źródła: francuski rejestr spółek, kartoteki autorów i prac doktorskich, publiczne profile Bluesky. Zawsze pomijane: adresy, daty urodzenia, rodzina, poglądy, zdrowie, sprawy sądowe, sankcje. Przypisanie komuś działalności imiennika może mu zaszkodzić; narażenie osoby na niebezpieczeństwo jest we Francji karalne (kodeks karny, art. 223-1-1). RODO: odpowiadasz za użycie. Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+  },
+  "entityTypes": ["person"]
+}

@@ -20,6 +20,7 @@ import type {
   EntityStyle,
   EntityType,
   EventMark,
+  ModuleResultList,
   NodeKind
 } from '@/types'
 import { hasStatusBadge } from '@/lib/status'
@@ -55,6 +56,7 @@ import {
   type AppendResult,
   type EntityImageAction
 } from '@/lib/entityImages'
+import { resultListToJson } from '@/lib/resultListModel'
 import { t } from '@/i18n'
 import type { BoardHandle } from './BoardDoc'
 import {
@@ -449,7 +451,8 @@ export function addEntityImages(
   return result
 }
 
-/** Retire / déplace / passe en couverture une image de la galerie d'une entité. */
+/** Retire / déplace / passe en couverture une image de la galerie d'une entité, ou change
+ *  son mode d'affichage (v2.0). Un seul pas d'annulation ; rien n'est écrit si rien ne change. */
 export function editEntityImages(
   handle: BoardHandle,
   id: string,
@@ -461,8 +464,10 @@ export function editEntityImages(
   transact(handle, () => {
     const before = readNodeImages(map)
     const after = applyEntityImageAction(before, action)
+    // v2.0 : le mode d'affichage compte (un changement de mode seul s'écrit).
     const unchanged =
-      after.length === before.length && after.every((image, i) => image.hash === before[i].hash)
+      after.length === before.length &&
+      after.every((image, i) => image.hash === before[i].hash && image.display === before[i].display)
     if (!unchanged) writeNodeImages(map, after, author)
   })
 }
@@ -826,6 +831,60 @@ export function moveNodes(
 }
 
 /**
+ * Rangement « Ranger ▾ » (§ v2.0) : applique une réorganisation en UNE transaction —
+ * positions des nœuds ET remise à zéro du routage manuel (waypoints absolus,
+ * ancres) des liens touchés ET (Q5 (a)) nouvelle taille des zones agrandies →
+ * un seul Ctrl+Z rétablit le tout. La capture de l'undo est coupée avant et après
+ * pour ne pas fusionner avec un glisser récent.
+ */
+export function arrangeNodes(
+  handle: BoardHandle,
+  moves: Array<{ id: string; x: number; y: number }>,
+  resetEdgeIds: string[],
+  author: string,
+  zoneSizes: ReadonlyArray<{ id: string; width: number; height: number }> = []
+): void {
+  if (moves.length === 0 && resetEdgeIds.length === 0 && zoneSizes.length === 0) return
+  const nodes = getNodesMap(handle.doc)
+  const edges = getEdgesMap(handle.doc)
+  handle.undo?.stopCapturing?.()
+  transact(handle, () => {
+    const now = Date.now()
+    for (const move of moves) {
+      const map = nodes.get(move.id)
+      if (!map || !Number.isFinite(move.x) || !Number.isFinite(move.y)) continue
+      map.set('x', move.x)
+      map.set('y', move.y)
+      map.set('updatedBy', author)
+      map.set('updatedAt', now)
+    }
+    // Q5 (a) : taille STOCKÉE d'une zone agrandie, dans la même transaction que les
+    // positions. Seulement une zone existante (kind 'group') et une taille finie > 0 ;
+    // sinon on ignore. Le coin haut-gauche ne bouge jamais : ni x ni y d'une zone.
+    for (const size of zoneSizes) {
+      const map = nodes.get(size.id)
+      if (!map || map.get('kind') !== 'group') continue
+      if (!Number.isFinite(size.width) || !Number.isFinite(size.height)) continue
+      if (size.width <= 0 || size.height <= 0) continue
+      map.set('width', size.width)
+      map.set('height', size.height)
+      map.set('updatedBy', author)
+      map.set('updatedAt', now)
+    }
+    for (const edgeId of resetEdgeIds) {
+      const map = edges.get(edgeId)
+      if (!map) continue
+      map.delete('waypoints')
+      map.delete('sourceAnchor')
+      map.delete('targetAnchor')
+      map.set('updatedBy', author)
+      map.set('updatedAt', now)
+    }
+  })
+  handle.undo?.stopCapturing?.()
+}
+
+/**
  * Supprime des nœuds avec cascade : les connexions qui les touchent et les
  * commentaires qui leur sont rattachés disparaissent aussi.
  */
@@ -948,6 +1007,45 @@ export function createGraph(
   })
 }
 
+/**
+ * v2.0 (résultats regroupés) — relance : remplace la liste d'une fiche de résultats, et
+ * son titre s'il est fourni (`null` = titre renommé à la main, laissé tel quel). Sans
+ * effet si le nœud n'existe plus. Appelée dans la transaction de la recherche, elle la
+ * réutilise (un seul pas d'annulation).
+ */
+export function setNodeResults(
+  handle: BoardHandle,
+  id: string,
+  results: ModuleResultList,
+  title: string | null,
+  author: string
+): void {
+  const map = getNodesMap(handle.doc).get(id)
+  if (!map) return
+  transact(handle, () => {
+    map.set('results', resultListToJson(results))
+    if (title !== null) map.set('title', title)
+    map.set('updatedBy', author)
+    map.set('updatedAt', Date.now())
+  })
+}
+
+/**
+ * v2.0 (résultats regroupés) — sortie de lignes : fiches + liens en UNE transaction,
+ * capture d'annulation coupée avant et après (comme arrangeNodes) → un Ctrl+Z retire
+ * exactement cette sortie. Rien n'est écrit sur la fiche de résultats : l'état « sur le
+ * tableau » d'une ligne se déduit des nœuds (lib/resultLists).
+ */
+export function applyResultPromotion(
+  handle: BoardHandle,
+  plan: { nodes: BoardNodeData[]; edges: BoardEdgeData[] }
+): void {
+  if (plan.nodes.length === 0 && plan.edges.length === 0) return
+  handle.undo?.stopCapturing?.()
+  createGraph(handle, plan.nodes, plan.edges)
+  handle.undo?.stopCapturing?.()
+}
+
 export interface EdgeInit {
   source: string
   target: string
@@ -964,17 +1062,18 @@ export interface EdgeInit {
   targetAnchor?: EdgeAnchor
 }
 
-/** Crée une connexion entre deux nœuds ; retourne son id (null si invalide). */
-export function createEdge(handle: BoardHandle, init: EdgeInit, author: string): string | null {
-  const nodes = getNodesMap(handle.doc)
-  if (!nodes.has(init.source) || !nodes.has(init.target)) return null
-  if (init.source === init.target) return null
-  const id = newId()
+/**
+ * Construit (sans écrire) une connexion avec les MÊMES défauts que `createEdge`
+ * (réglages validés, valeur invalide → défaut) : pour une insertion en lot via
+ * `createGraph` (un seul pas d'annulation). Aucune vérification d'extrémités ici :
+ * `createGraph` ignore les auto-boucles et les extrémités absentes.
+ */
+export function makeEdgeData(init: EdgeInit, author: string): BoardEdgeData {
   const now = Date.now()
   // § préréglages v1.9 : chaque réglage est validé ; une valeur invalide → défaut.
   const valid = sanitizeEdgePatch(init)
   const edge: BoardEdgeData = {
-    id,
+    id: newId(),
     source: init.source,
     target: init.target,
     label: valid.label ?? '',
@@ -992,6 +1091,16 @@ export function createEdge(handle: BoardHandle, init: EdgeInit, author: string):
   if (hasStatusBadge(valid.status)) edge.status = valid.status
   if (valid.sourceAnchor) edge.sourceAnchor = valid.sourceAnchor
   if (valid.targetAnchor) edge.targetAnchor = valid.targetAnchor
+  return edge
+}
+
+/** Crée une connexion entre deux nœuds ; retourne son id (null si invalide). */
+export function createEdge(handle: BoardHandle, init: EdgeInit, author: string): string | null {
+  const nodes = getNodesMap(handle.doc)
+  if (!nodes.has(init.source) || !nodes.has(init.target)) return null
+  if (init.source === init.target) return null
+  const edge = makeEdgeData(init, author)
+  const id = edge.id
   transact(handle, () => {
     getEdgesMap(handle.doc).set(id, edgeToYMap(edge))
   })

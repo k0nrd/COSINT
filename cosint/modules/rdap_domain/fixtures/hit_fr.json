@@ -1,0 +1,333 @@
+{
+ "rdapConformance": [
+  "rdap_level_0",
+  "icann_rdap_technical_implementation_guide_1",
+  "icann_rdap_response_profile_1",
+  "redacted"
+ ],
+ "objectClassName": "domain",
+ "handle": "DOM000000714904-FRNIC",
+ "ldhName": "example.fr",
+ "status": [
+  "active"
+ ],
+ "whoisStatus": "ACTIVE",
+ "events": [
+  {
+   "eventAction": "registration",
+   "eventDate": "2006-06-02T08:02:10Z"
+  },
+  {
+   "eventAction": "expiration",
+   "eventDate": "2027-06-02T08:02:10Z"
+  },
+  {
+   "eventAction": "last changed",
+   "eventDate": "2026-05-08T01:04:48.415717Z"
+  },
+  {
+   "eventAction": "last update of RDAP database",
+   "eventDate": "2026-11-09T16:34:20.489482076Z"
+  }
+ ],
+ "entities": [
+  {
+   "objectClassName": "entity",
+   "handle": "RAR264-FRNIC",
+   "publicIds": [
+    {
+     "type": "IANA Registrar ID",
+     "identifier": "601"
+    }
+   ],
+   "status": [
+    "active"
+   ],
+   "port43": "whois.french-connexion.com",
+   "links": [
+    {
+     "href": "https://rdap.nic.fr/entity/RAR264-FRNIC",
+     "value": "https://rdap.nic.fr/entity/RAR264-FRNIC",
+     "rel": "self"
+    }
+   ],
+   "vcardArray": [
+    "vcard",
+    [
+     [
+      "version",
+      {},
+      "text",
+      "4.0"
+     ],
+     [
+      "fn",
+      {},
+      "text",
+      "FRENCH CONNEXION"
+     ],
+     [
+      "tel",
+      {
+       "type": "voice"
+      },
+      "uri",
+      "tel:+33.825701700"
+     ],
+     [
+      "tel",
+      {
+       "type": "fax"
+      },
+      "uri",
+      "tel:+33.492150350"
+     ],
+     [
+      "email",
+      {},
+      "text",
+      "registries@domaine.fr"
+     ],
+     [
+      "url",
+      {},
+      "uri",
+      "http://www.domaine.fr"
+     ],
+     [
+      "adr",
+      {
+       "cc": "FR"
+      },
+      "text",
+      [
+       "",
+       "",
+       [
+        "Immeuble Nice Premier",
+        "455 Promenade des anglais"
+       ],
+       "NICE",
+       "",
+       "06200",
+       ""
+      ]
+     ]
+    ]
+   ],
+   "roles": [
+    "registrar",
+    "sponsor"
+   ]
+  },
+  {
+   "objectClassName": "entity",
+   "handle": "ANO00-FRNIC",
+   "status": [
+    "associated",
+    "active"
+   ],
+   "links": [
+    {
+     "href": "https://rdap.nic.fr/entity/ANO00-FRNIC",
+     "value": "https://rdap.nic.fr/entity/ANO00-FRNIC",
+     "rel": "self"
+    }
+   ],
+   "vcardArray": [
+    "vcard",
+    [
+     [
+      "version",
+      {},
+      "text",
+      "4.0"
+     ],
+     [
+      "fn",
+      {},
+      "text",
+      "Ano Nymous"
+     ],
+     [
+      "adr",
+      {},
+      "text",
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ]
+    ]
+   ],
+   "roles": [
+    "registrant"
+   ],
+   "remarks": [
+    {
+     "type": "contact restricted publication",
+     "description": [
+      "YES"
+     ]
+    },
+    {
+     "type": "contact type",
+     "description": [
+      "PERSON"
+     ]
+    }
+   ]
+  },
+  {
+   "objectClassName": "entity",
+   "handle": "XX0000-FRNIC",
+   "status": [
+    "associated",
+    "active"
+   ],
+   "links": [
+    {
+     "href": "https://rdap.nic.fr/entity/XX0000-FRNIC",
+     "value": "https://rdap.nic.fr/entity/XX0000-FRNIC",
+     "rel": "self"
+    }
+   ],
+   "vcardArray": [
+    "vcard",
+    [
+     [
+      "version",
+      {},
+      "text",
+      "4.0"
+     ],
+     [
+      "fn",
+      {},
+      "text",
+      "Jean Exemple"
+     ],
+     [
+      "org",
+      {},
+      "text",
+      "Exemple SARL"
+     ],
+     [
+      "adr",
+      {
+       "cc": "FR"
+      },
+      "text",
+      [
+       "",
+       "",
+       "1 rue Exemple",
+       "Nice",
+       "",
+       "06000",
+       ""
+      ]
+     ],
+     [
+      "email",
+      {},
+      "text",
+      "admin-contact@example.invalid"
+     ],
+     [
+      "tel",
+      {
+       "type": "voice"
+      },
+      "uri",
+      "tel:+33.100000000"
+     ]
+    ]
+   ],
+   "roles": [
+    "administrative"
+   ],
+   "remarks": [
+    {
+     "type": "contact type",
+     "description": [
+      "PERSON"
+     ]
+    }
+   ]
+  }
+ ],
+ "nameservers": [
+  {
+   "objectClassName": "nameserver",
+   "ldhName": "dns2.french-connexion.com",
+   "ipAddresses": {},
+   "links": [
+    {
+     "href": "https://rdap.nic.fr/nameserver/dns2.french-connexion.com",
+     "value": "https://rdap.nic.fr/nameserver/dns2.french-connexion.com",
+     "rel": "self"
+    }
+   ]
+  },
+  {
+   "objectClassName": "nameserver",
+   "ldhName": "dns40.domaine.fr",
+   "ipAddresses": {
+    "v4": [
+     "5.135.136.43"
+    ]
+   },
+   "links": [
+    {
+     "href": "https://rdap.nic.fr/nameserver/dns40.domaine.fr",
+     "value": "https://rdap.nic.fr/nameserver/dns40.domaine.fr",
+     "rel": "self"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "href": "https://rdap.nic.fr/domain/example.fr",
+   "value": "https://rdap.nic.fr/domain/example.fr",
+   "rel": "self"
+  }
+ ],
+ "redacted": [
+  {
+   "name": {
+    "description": "CONTACT_COUNTRY"
+   },
+   "prePath": "$.entities[1].vcardArray[1][?(@[0]=='adr')][1].cc",
+   "method": "removal"
+  },
+  {
+   "name": {
+    "description": "CONTACT_EMAIL"
+   },
+   "prePath": "$.entities[1].vcardArray[1][?(@[0]=='email')]",
+   "method": "removal"
+  },
+  {
+   "name": {
+    "description": "CONTACT_NAME"
+   },
+   "postPath": "$.entities[1].vcardArray[1][?(@[0]=='fn')][3]",
+   "method": "replacementValue"
+  },
+  {
+   "name": {
+    "description": "CONTACT_ORGANIZATION"
+   },
+   "prePath": "$.entities[1].vcardArray[1][?(@[0]=='org')]",
+   "method": "removal"
+  }
+ ]
+}

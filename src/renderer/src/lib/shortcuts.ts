@@ -72,7 +72,13 @@ export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: 'search', category: 'view', labelKey: 'shortcut.search', defaultBinding: 'Mod+F' },
   { id: 'toggleFilter', category: 'view', labelKey: 'shortcut.toggleFilter', defaultBinding: null },
   { id: 'toggleSources', category: 'view', labelKey: 'shortcut.toggleSources', defaultBinding: null },
-  { id: 'toggleLegend', category: 'view', labelKey: 'shortcut.toggleLegend', defaultBinding: null }
+  { id: 'toggleLegend', category: 'view', labelKey: 'shortcut.toggleLegend', defaultBinding: null },
+  // v2.0 : « Ranger » (mode Intelligent), raccourci du bouton « Ranger ▾ » — réservé aux éditeurs.
+  { id: 'autoArrange', category: 'view', labelKey: 'shortcut.autoArrange', defaultBinding: 'Mod+Shift+L' },
+  // Market (add-ons et modules) : sans raccourci par défaut, assignable. L'identifiant est
+  // celui de l'ancien panneau Modules, que le Market remplace : une combinaison déjà
+  // choisie par l'utilisateur (réglages enregistrés) continue de fonctionner.
+  { id: 'toggleModules', category: 'view', labelKey: 'shortcut.openMarket', defaultBinding: null }
 ]
 
 /** Toutes les catégories, dans l'ordre d'affichage. */

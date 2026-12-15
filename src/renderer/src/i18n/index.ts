@@ -9,6 +9,10 @@ import { pl } from './pl'
  * dictionnaire est typé `Record<MessageKey, string>`, ce qui force la COMPLÉTUDE au
  * build (une clé oubliée casse le typecheck). `t()` retombe malgré tout sur le français
  * si une clé venait à manquer — jamais de clé brute à l'écran.
+ *
+ * v2.0 — les clés neuves de chaque lot de travail sont dans `parts/<lot>.ts` ; `fr`, `en` et
+ * `pl` les étalent en dernière entrée (voir `parts/index.ts`). Elles font donc partie de
+ * `MessageKey` comme les autres.
  */
 export type MessageKey = keyof typeof fr
 export type Locale = 'fr' | 'en' | 'pl'
@@ -52,10 +56,56 @@ export function t(key: MessageKey, params?: Record<string, string | number>): st
   let message: string = DICTIONARIES[currentLocale][key] ?? fr[key] ?? key
   if (params) {
     for (const [name, value] of Object.entries(params)) {
-      message = message.replaceAll(`{${name}}`, String(value))
+      // Fonction de remplacement : une valeur comme « money$$ » ou « a$&b » (pseudo, cible) est
+      // reprise telle quelle, sans les motifs spéciaux de String.replaceAll ($$, $&, $', $`).
+      const text = String(value)
+      message = message.replaceAll(`{${name}}`, () => text)
     }
   }
   return message
+}
+
+/** Racine `B` d'une clé « B.suffixe ». */
+type BaseOf<K, Suffix extends string> = K extends `${infer B}.${Suffix}` ? B : never
+
+/**
+ * v2.0 — racines des clés au pluriel : celles qui existent en `.one`, `.few` ET `.many`
+ * (ex. « modules.results.photosCount »).
+ */
+export type PluralBase = BaseOf<MessageKey, 'one'> & BaseOf<MessageKey, 'few'> & BaseOf<MessageKey, 'many'>
+
+/** Une instance par étiquette de locale (une liste de 500 lignes rend des centaines de `tn`). */
+const PLURAL_RULES = new Map<string, Intl.PluralRules>()
+
+function pluralRules(tag: string): Intl.PluralRules {
+  let rules = PLURAL_RULES.get(tag)
+  if (!rules) {
+    rules = new Intl.PluralRules(tag)
+    PLURAL_RULES.set(tag, rules)
+  }
+  return rules
+}
+
+/**
+ * v2.0 — traduction au pluriel selon les règles CLDR de la locale courante
+ * (`Intl.PluralRules`) : catégorie « one » → `.one`, « few » → `.few`, toute autre
+ * (« many », « other »…) → `.many`. Le français met 0 et 1 au singulier ; le polonais
+ * distingue 2–4, 22–24… (`.few`) de 5–21, 25… (`.many`). `{count}` vaut `count`, sauf si
+ * `params` en donne un autre (nombre déjà formaté, par exemple).
+ */
+export function tn(base: PluralBase, count: number, params?: Record<string, string | number>): string {
+  const category = pluralRules(localeTag()).select(count)
+  const suffix = category === 'one' ? 'one' : category === 'few' ? 'few' : 'many'
+  return t(`${base}.${suffix}` as MessageKey, { count, ...params })
+}
+
+/**
+ * Texte d'une clé dans CHAQUE langue, sans doublon : pour reconnaître un libellé écrit sur
+ * le tableau sous une autre langue de l'interface (un pair en anglais, un changement de
+ * langue entre deux recherches).
+ */
+export function allTranslations(key: MessageKey): string[] {
+  return [...new Set(LOCALES.map((locale) => DICTIONARIES[locale][key] ?? fr[key]))]
 }
 
 /** Formatte une date/heure selon la locale courante (ex. « 03/07/2026 14:05 »). */

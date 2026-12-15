@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Empreinte d’un domaine — sous-domaines, Microsoft 365, fichiers archivés",
+    "en": "Domain footprint — subdomains, Microsoft 365, archived files",
+    "pl": "Ślad domeny — subdomeny, Microsoft 365, zarchiwizowane pliki"
+  },
+  "description": {
+    "fr": "Ajoute ce que les modules DNS, RDAP et Wayback ne donnent pas : sous-domaines lus dans les certificats publiés, identifiant du locataire Microsoft 365, liste HSTS des navigateurs, dernières copies archivées de security.txt et robots.txt.",
+    "en": "Adds what the DNS, RDAP and Wayback modules do not give: subdomains read from published certificates, Microsoft 365 tenant identifier, browser HSTS preload list, last archived copies of security.txt and robots.txt.",
+    "pl": "Dodaje to, czego nie dają moduły DNS, RDAP i Wayback: subdomeny odczytane z opublikowanych certyfikatów, identyfikator dzierżawy Microsoft 365, listę HSTS przeglądarek, ostatnie zarchiwizowane kopie security.txt i robots.txt."
+  },
+  "notice": {
+    "fr": "Quatre services tiers, sans clé ; les serveurs du domaine cherché ne sont jamais contactés. Cert Spotter (sous-domaines des certificats) : sans compte, usage personnel ou d’évaluation, 10 recherches par heure et par adresse IP ; quota atteint = source ignorée, dit dans la synthèse. Microsoft (document OpenID public), hstspreload.org, Wayback Machine : copies datées, pas le fichier actuel. Un sous-domaine lu dans un certificat a existé ; il peut ne plus répondre. Jamais de numéro de téléphone ; une boîte de contact de security.txt reste une ligne de texte. Conditions d’Internet Archive et de hstspreload.org non relues (voir LEGAL.md). Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer.",
+    "en": "Four third-party services, no key; the servers of the searched domain are never contacted. Cert Spotter (subdomains from certificates): without an account, personal or evaluation use, 10 lookups per hour per IP address; quota reached = source skipped, stated in the summary. Microsoft (public OpenID document), hstspreload.org, Wayback Machine: dated copies, not the current file. A subdomain read from a certificate existed; it may no longer answer. Never a phone number; a security.txt contact mailbox stays a text line. Internet Archive and hstspreload.org terms not re-read (see LEGAL.md). Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first.",
+    "pl": "Cztery usługi zewnętrzne, bez klucza; serwery szukanej domeny nigdy nie są odpytywane. Cert Spotter (subdomeny z certyfikatów): bez konta tylko do użytku osobistego lub testowego, 10 wyszukiwań na godzinę na adres IP; po wyczerpaniu limitu źródło jest pomijane, a podsumowanie to podaje. Microsoft (publiczny dokument OpenID), hstspreload.org, Wayback Machine: kopie z datą, nie aktualny plik. Subdomena odczytana z certyfikatu istniała; może już nie odpowiadać. Nigdy numer telefonu; skrzynka kontaktowa z security.txt pozostaje wierszem tekstu. Warunki Internet Archive i hstspreload.org nie zostały przeczytane (zob. LEGAL.md). Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN."
+  },
+  "entityTypes": []
+}

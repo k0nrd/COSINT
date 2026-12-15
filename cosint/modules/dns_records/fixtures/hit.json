@@ -1,0 +1,24 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [{"name": "github.com.", "type": 255}],
+  "Answer": [
+    {"name": "www.github.com.", "type": 5, "TTL": 3600, "data": "github.com."},
+    {"name": "github.com.", "type": 1, "TTL": 60, "data": "20.250.119.67"},
+    {"name": "github.com.", "type": 1, "TTL": 60, "data": "140.82.121.4"},
+    {"name": "github.com.", "type": 28, "TTL": 60, "data": "2606:50c0:8000::153"},
+    {"name": "github.com.", "type": 15, "TTL": 47, "data": "0 github-com.mail.protection.outlook.com."},
+    {"name": "github.com.", "type": 2, "TTL": 13, "data": "dns1.p08.nsone.net."},
+    {"name": "github.com.", "type": 2, "TTL": 13, "data": "ns-520.awsdns-01.net."},
+    {"name": "github.com.", "type": 16, "TTL": 300, "data": "v=spf1 ip4:192.30.252.0/22 include:spf.protection.outlook.com include:_netblocks.google.com ~all"},
+    {"name": "github.com.", "type": 16, "TTL": 300, "data": "facebook-domain-verification=39xu4jzl7roi7x0n93ldkxjiaarx50"},
+    {"name": "github.com.", "type": 16, "TTL": 300, "data": "MS=ms58704441"},
+    {"name": "github.com.", "type": 16, "TTL": 300, "data": "google-site-verification=82Le34Flgtd15ojYhHlGF_6g72muSjamlMVThBOJpks"},
+    {"name": "_dmarc.github.com.", "type": 16, "TTL": 300, "data": "v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1"}
+  ],
+  "Comment": "Trimmed composite of live dns.google answers for github.com (2026-11-09). Each query keeps only the entries of its own type."
+}

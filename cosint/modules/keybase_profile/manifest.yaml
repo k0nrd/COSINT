@@ -1,0 +1,102 @@
+# modules/keybase_profile/manifest.yaml
+# Module par defaut COSINT 2.0 (kind username).
+# API publique documentee Keybase user/lookup, sans compte ni cle.
+# Les preuves d'identite (comptes X, GitHub, Reddit, domaines, sites) sont
+# signees cryptographiquement par le titulaire du compte Keybase.
+
+api_version: "1.0.0"
+slug: keybase_profile
+kind: username
+version: "1.0.0"
+trust_tier: bundled
+name: "Keybase Public Profile and Proofs"
+description: "Profil Keybase et preuves d'identité vérifiées cryptographiquement (comptes X, GitHub, Reddit, domaines et sites possédés)."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - username
+
+scope:
+  domains:
+    - keybase.io
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module lit l'API publique documentée de Keybase (user/lookup) sans
+    compte ni clé. Les preuves d'identité renvoyées ont été publiées et
+    signées volontairement par le titulaire du compte. Base légale : intérêt
+    légitime (RGPD art. 6.1.f) sur des données publiques. Respect des CGU
+    Keybase et de robots.txt, débit prudent, aucune conservation par le module.
+  en: |
+    This module reads Keybase's public, documented API (user/lookup) without
+    an account or key. The identity proofs returned were published and signed
+    voluntarily by the account holder. Legal basis: legitimate interest (GDPR
+    art. 6.1.f) on public data. It respects the Keybase Terms and robots.txt,
+    uses a conservative rate and retains nothing.
+
+legal:
+  tos_url: "https://keybase.io/docs/terms"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://keybase.io/docs/api/1.0/call/user/lookup"
+  - "https://keybase.io/docs/terms"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/cf_challenge.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - username
+  - full_name
+  - location
+  - bio
+  - domain
+  - website
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - keybase
+  - identity
+  - proofs
+  - username

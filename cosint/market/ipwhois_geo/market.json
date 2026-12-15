@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "ipwho.is — géolocalisation et hébergeur d’une IP",
+    "en": "ipwho.is — IP geolocation and hosting provider",
+    "pl": "ipwho.is — geolokalizacja i dostawca hostingu adresu IP"
+  },
+  "description": {
+    "fr": "Donne le pays, la ville approximative et le fournisseur d’accès ou hébergeur d’une adresse IP ou de l’adresse d’un domaine.",
+    "en": "Gives the country, approximate city and Internet or hosting provider of an IP address or of a domain’s address.",
+    "pl": "Podaje kraj, przybliżone miasto oraz dostawcę internetu lub hostingu adresu IP albo adresu domeny."
+  },
+  "notice": {
+    "fr": "Source : point d’accès gratuit et sans clé de ipwho.is (conditions : https://ipwhois.io/documentation), 1 000 requêtes par jour et par adresse cliente, usage commercial autorisé. L’adresse IP recherchée est transmise à ipwho.is ; un nom de domaine est d’abord résolu par Google Public DNS. Résultats : pays, ville et coordonnées approximatives, fuseau horaire, opérateur du réseau (nom, numéro d’AS, domaine). La géolocalisation par IP est indicative : elle ne désigne ni une personne ni un domicile, et une adresse de particulier ne localise que son fournisseur d’accès. Les adresses privées ou réservées ne sont jamais envoyées. Conditions lues sur une copie locale, non relues en ligne (voir LEGAL.md).",
+    "en": "Source: the free, keyless ipwho.is endpoint (terms: https://ipwhois.io/documentation), 1,000 requests per day per client address, commercial use allowed. The looked-up IP address is sent to ipwho.is; a domain name is first resolved through Google Public DNS. Results: country, approximate city and coordinates, time zone, network operator (name, AS number, domain). IP geolocation is indicative: it identifies neither a person nor a home, and a residential address only locates its access provider. Private or reserved addresses are never sent. Terms read from a locally saved copy, not re-read online (see LEGAL.md).",
+    "pl": "Źródło: bezpłatny punkt dostępu ipwho.is bez klucza (warunki: https://ipwhois.io/documentation), 1000 zapytań dziennie na adres klienta, dozwolone użycie komercyjne. Wyszukiwany adres IP jest przesyłany do ipwho.is; nazwa domeny jest najpierw rozwiązywana przez Google Public DNS. Wyniki: kraj, przybliżone miasto i współrzędne, strefa czasowa, operator sieci (nazwa, numer AS, domena). Geolokalizacja IP jest orientacyjna: nie wskazuje osoby ani miejsca zamieszkania, a adres prywatnego użytkownika lokalizuje jedynie jego dostawcę internetu. Adresy prywatne i zarezerwowane nigdy nie są wysyłane. Warunki przeczytano z lokalnej kopii, nie ponownie online (zob. LEGAL.md)."
+  },
+  "entityTypes": ["ip", "domain_name"]
+}

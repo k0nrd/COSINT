@@ -9,6 +9,10 @@
  * Par image : agrandir (visionneuse), définir comme couverture, déplacer à gauche /
  * à droite, copier, enregistrer sous…, retirer. Un visiteur (lecture seule) peut
  * regarder, copier et enregistrer, jamais modifier.
+ *
+ * v2.0 — modes d'affichage : chaque vignette porte son rôle sur le nœud (« Photo de
+ * profil », « Bannière », ou « Couverture » pour la première image dans la fiche) ; un
+ * clic droit (ou Maj+F10) ouvre le même menu que sur le nœud (« Afficher comme »…).
  */
 import { useState } from 'react'
 import {
@@ -34,11 +38,13 @@ import {
 } from '@/flow/entityImageActions'
 import {
   entityImageFileName,
+  entityNodeImages,
   isInlineImageRef,
   MAX_ENTITY_IMAGES,
   resolveEntityImageSrc,
   entityImageProgress
 } from '@/lib/entityImages'
+import { contextMenuPoint, IMAGE_REF_ATTR, imageRefAttr } from '@/flow/EntityImageMenu'
 import { useEntityLightbox } from '@/store/entityLightbox'
 import { useToasts } from '@/store/toasts'
 import { t } from '@/i18n'
@@ -86,11 +92,34 @@ export function entityImageSaveName(node: BoardNodeData, index: number): string 
   return entityImageFileName(node.title, index, t('entity.imageFileName'))
 }
 
+/**
+ * v2.0 — rôle d'une image sur le nœud, affiché sur sa vignette : « Photo de profil »,
+ * « Bannière », « Couverture » (première image dans la fiche) ; null pour les autres.
+ */
+export function galleryTileRole(
+  image: EntityImage,
+  shown: Pick<ReturnType<typeof entityNodeImages>, 'avatar' | 'banner' | 'cover'>
+): 'avatar' | 'banner' | 'cover' | null {
+  if (image === shown.avatar) return 'avatar'
+  if (image === shown.banner) return 'banner'
+  if (image === shown.cover) return 'cover'
+  return null
+}
+
+/** Libellé de chaque rôle (vignettes de la galerie, en-tête de la visionneuse). */
+export const TILE_ROLE_LABEL = {
+  avatar: 'entity.imageDisplay.avatar',
+  banner: 'entity.imageDisplay.banner',
+  cover: 'entity.imageCover'
+} as const
+
 export function EntityGallery({ node }: { node: BoardNodeData }): JSX.Element {
-  const { handle, canEdit, attachEntityImages, pickEntityImages, editEntityImages } = useBoardContext()
+  const { handle, canEdit, attachEntityImages, pickEntityImages, editEntityImages, openEntityImageMenu } =
+    useBoardContext()
   const openLightbox = useEntityLightbox((state) => state.open)
   const pushToast = useToasts((state) => state.push)
   const images = node.images ?? []
+  const shown = entityNodeImages(images)
   const [activeHash, setActiveHash] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const activeIndex = Math.max(
@@ -166,21 +195,39 @@ export function EntityGallery({ node }: { node: BoardNodeData }): JSX.Element {
           </p>
         ) : (
           <div className="bd-gallery__grid">
-            {images.map((image, index) => (
-              <button
-                key={image.hash}
-                type="button"
-                className={`bd-gallery__tile${index === activeIndex ? ' bd-gallery__tile--active' : ''}`}
-                onClick={() => setActiveHash(image.hash)}
-                onDoubleClick={() => openLightbox(node.id, index)}
-                title={t('entity.imagePosition', { index: index + 1, count: images.length })}
-                aria-label={t('entity.imagePosition', { index: index + 1, count: images.length })}
-                aria-pressed={index === activeIndex}
-              >
-                <EntityImageThumb handle={handle} image={image} className="bd-gallery__img" />
-                {index === 0 && <span className="bd-gallery__cover">{t('entity.imageCover')}</span>}
-              </button>
-            ))}
+            {images.map((image, index) => {
+              const role = galleryTileRole(image, shown)
+              const position = t('entity.imagePosition', { index: index + 1, count: images.length })
+              const roleLabel = role ? t(TILE_ROLE_LABEL[role]) : null
+              return (
+                <button
+                  key={image.hash}
+                  type="button"
+                  className={`bd-gallery__tile${index === activeIndex ? ' bd-gallery__tile--active' : ''}`}
+                  onClick={() => setActiveHash(image.hash)}
+                  onDoubleClick={() => openLightbox(node.id, index)}
+                  onContextMenu={(event) => {
+                    // v2.0 : même menu que sur le nœud (visiteur compris : ouvrir/copier/enregistrer).
+                    event.preventDefault()
+                    event.stopPropagation()
+                    setActiveHash(image.hash)
+                    const at = contextMenuPoint(event)
+                    openEntityImageMenu({ nodeId: node.id, hash: image.hash, clientX: at.x, clientY: at.y })
+                  }}
+                  title={roleLabel ? `${position} — ${roleLabel}` : position}
+                  aria-label={roleLabel ? `${position} — ${roleLabel}` : position}
+                  aria-pressed={index === activeIndex}
+                  {...{ [IMAGE_REF_ATTR]: imageRefAttr(image.hash) }}
+                >
+                  <EntityImageThumb handle={handle} image={image} className="bd-gallery__img" />
+                  {role && (
+                    <span className={`bd-gallery__cover bd-gallery__role--${role}`} aria-hidden="true">
+                      {roleLabel}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
         )}
 
@@ -196,7 +243,8 @@ export function EntityGallery({ node }: { node: BoardNodeData }): JSX.Element {
                 <GalleryAction
                   icon={<Star size={14} />}
                   label={t('entity.imageSetCover')}
-                  disabled={activeIndex === 0}
+                  // v2.0 : la couverture est la première image dans la fiche (pas forcément la 1re).
+                  disabled={active === shown.cover}
                   onClick={() => editEntityImages(node.id, { type: 'cover', hash: active.hash })}
                 />
                 <GalleryAction

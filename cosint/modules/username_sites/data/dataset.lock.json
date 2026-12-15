@@ -1,0 +1,11 @@
+{
+  "source": "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json",
+  "repository": "https://github.com/WebBreacher/WhatsMyName",
+  "commit": "abcb19d6809f0e963e353819c571133b45b6a106",
+  "sha256": "a8b8385bee4b4c79f1fcdd458749ec89ba9d8dab94230353d09020b90b436324",
+  "bytes": 250787,
+  "sites": 691,
+  "retrieved": "2026-11-17",
+  "license": "CC-BY-SA-4.0",
+  "modified": false
+}

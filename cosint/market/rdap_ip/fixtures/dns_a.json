@@ -1,0 +1,40 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "www.example.org.",
+      "type": 1
+    }
+  ],
+  "Answer": [
+    {
+      "name": "www.example.org.",
+      "type": 5,
+      "TTL": 300,
+      "data": "example.org."
+    },
+    {
+      "name": "www.example.org.",
+      "type": 1,
+      "TTL": 300,
+      "data": "10.0.0.7"
+    },
+    {
+      "name": "www.example.org.",
+      "type": 1,
+      "TTL": 300,
+      "data": "193.0.6.139"
+    },
+    {
+      "name": "www.example.org.",
+      "type": 1,
+      "TTL": 300,
+      "data": "193.0.6.140"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Serveur de signalisation COSINT
 
-Ce dossier contient un serveur de signalisation **autonome** (~140 lignes, une seule
+Ce dossier contient un serveur de signalisation **autonome** (~200 lignes de code, une seule
 dépendance : `ws`) compatible avec le protocole y-webrtc utilisé par COSINT.
 
 > ## 📘 Déploiement en réseau fermé : suivez le guide complet
@@ -17,16 +17,29 @@ dépendance : `ws`) compatible avec le protocole y-webrtc utilisé par COSINT.
 
 ## Ce que voit (et ne voit pas) ce serveur
 
-- Il **voit** : des identifiants de room *dérivés* du code de partage (HKDF, non
-  réversibles — impossible d'en déduire le code) et des messages de mise en relation
-  **chiffrés en AES-GCM** avec une clé dérivée du code.
+- Il **voit** : des identifiants de room *dérivés* du code de partage par une dérivation
+  rapide (HKDF-SHA-256, sel public) et des messages de mise en relation **chiffrés en
+  AES-GCM** avec une clé dérivée du code.
 - Il **ne voit jamais** : le contenu des tableaux, les pseudos, les codes de partage,
   les secrets de session. Les données circulent ensuite **directement entre pairs**
   (WebRTC chiffré), jamais par ce serveur.
 
-Héberger votre propre serveur est donc sans risque pour la confidentialité, et
-recommandé pour un usage professionnel (les serveurs publics sont un service
-communautaire sans garantie — voir DECISIONS.md à la racine).
+**Limite connue.** Le code de partage a 60 bits d'entropie. Un attaquant très motivé qui voit
+le serveur (son exploitant, ou quiconque lit son trafic sans TLS) pourrait donc, en théorie,
+retrouver un code par recherche exhaustive à partir d'un identifiant de room : un coût élevé
+(des années sur un GPU, estimation non mesurée), mais à la portée d'un attaquant bien
+financé. Avec le code, il verrait les adresses IP des membres dès le salon d'attente et, sur
+un tableau en accès « Ouvert », pourrait être admis. Un ancien tableau (d'avant le salon
+d'attente) dont le code n'a jamais été régénéré n'a pas de secret de session : retrouver le
+code y donne un accès direct au contenu, sans passer par le salon d'attente ; régénérer le
+code règle ce cas. Détail et parades : section « Force du code de partage » de
+[SECURITY.md](../SECURITY.md).
+
+Héberger votre propre serveur réduit cette limite à votre propre réseau (l'exploitant, c'est
+vous ; utilisez `wss://` pour qu'un poste du réseau ne lise pas les identifiants de room) et
+reste sans risque pour la confidentialité du contenu des tableaux : c'est recommandé pour
+un usage professionnel (les serveurs publics sont un service communautaire sans garantie —
+voir DECISIONS.md à la racine).
 
 ## Test local (30 secondes)
 
@@ -117,13 +130,16 @@ un VPS, ou Cloudflare Workers + Durable Objects (nécessite d'adapter le script)
 > persistance, IPv6, TLS, mTLS) est dans le
 > **[guide de déploiement](../docs/DEPLOY_LOCAL.fr.md)**.
 
-**D'abord, le point rassurant.** Même un serveur **entièrement ouvert** ne compromet
-aucune enquête : un intrus ne peut ni lire ni rejoindre un tableau. Les identifiants de
-room sont dérivés du **code de partage** (HKDF, non réversibles) et le contenu est
-**chiffré de bout en bout** — sans le code, impossible de calculer la bonne room, encore
-moins de déchiffrer quoi que ce soit. Restreindre l'accès sert donc à **empêcher
-l'utilisation de votre relais** par des tiers et à **réduire la surface d'attaque**, pas à
-protéger les données (elles le sont déjà par cryptographie).
+**D'abord, le point rassurant.** Même un serveur **entièrement ouvert** ne compromet, en
+pratique, aucune enquête : le contenu des tableaux est **chiffré de bout en bout** et ne
+passe jamais par le serveur, et un intrus qui n'a pas le code de partage ne peut ni lire ni
+rejoindre un tableau. Les identifiants de room sont dérivés du **code de partage** par une
+dérivation rapide (HKDF) : sans le code, trouver la bonne room revient à essayer tous les
+codes possibles. **Une réserve** : cette recherche exhaustive (60 bits) est coûteuse mais,
+en théorie, à la portée d'un attaquant très motivé qui voit le serveur (voir « Limite
+connue » plus haut). Restreindre l'accès sert donc à **empêcher l'utilisation de votre
+relais** par des tiers et à **réduire la surface d'attaque**, pas à protéger les données :
+leur contenu reste chiffré de bout en bout.
 
 Les quatre couches, de la plus simple à la plus stricte :
 

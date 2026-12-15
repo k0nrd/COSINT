@@ -1,0 +1,19 @@
+[
+  {"provider":"generic","url":"https://exa\u202emple.org/cosint"},
+  {"provider":"generic","url":"https://exa\u200bmple.org/cosint"},
+  {"provider":"generic","url":"https://example.org/\u0000cosint"},
+  {"provider":"generic","url":"https://example.org/\u001b[31mcosint"},
+  {"provider":"generic","url":"https://exa<script>.org/cosint"},
+  {"provider":"generic","url":"https://example.org/<img/src=x/onerror=1>"},
+  {"provider":"generic","url":"https://example.org/\"onmouseover=\"1"},
+  {"provider":"generic","url":"https://example.org/`cosint`"},
+  {"provider":"generic","url":"https://example.org/a\b"},
+  {"provider":"generic","url":"https://.example.org/cosint"},
+  {"provider":"generic","url":"https://example.org./cosint"},
+  {"provider":"generic","url":"https://-bad-.example.org/cosint"},
+  {"provider":"twitter","url":"https://x.com/@@cosint_x"},
+  {"provider":"generic","url":"https://b\u00fccher.example.org/cosint"},
+  {"provider":"generic","url":"https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  {"provider":"generic","url":"https://example.org/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+  {"provider":"twitter","url":"https://twitter.com/cosint_sample"}
+]

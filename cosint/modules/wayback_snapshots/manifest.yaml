@@ -1,0 +1,107 @@
+# modules/wayback_snapshots/manifest.yaml
+# Module par defaut COSINT 2.0 : historique d'archivage Wayback Machine
+# (Internet Archive) d'une page ou d'un domaine. API de disponibilite +
+# serveur CDX, sans cle, en lecture seule. Jamais de Save Page Now, jamais
+# de matchType=domain.
+
+api_version: "1.0.0"
+slug: wayback_snapshots
+kind: meta
+version: "1.0.0"
+trust_tier: bundled
+name: "Wayback Machine Capture History"
+description: "Historique d'archivage d'une page ou d'un domaine dans la Wayback Machine (Internet Archive) : première et dernière capture, instantané le plus proche, activité par année."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+  - domain
+
+scope:
+  domains:
+    - archive.org
+    - web.archive.org
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.25
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 60
+
+legal_notice:
+  fr: |
+    Ce module lit uniquement les métadonnées d'archivage publiques de la
+    Wayback Machine (API de disponibilité et serveur CDX documentés par
+    Internet Archive), sans clé et en lecture seule : aucune demande
+    d'archivage n'est envoyée. Base légale : intérêt légitime (RGPD
+    art. 6.1.f) sur des pages web publiques. Respect des CGU d'Internet
+    Archive, de robots.txt et d'un débit très prudent.
+  en: |
+    This module reads only the public archival metadata of the Wayback
+    Machine (Availability API and CDX server documented by the Internet
+    Archive), without a key and read-only: no capture request is ever sent.
+    Legal basis: legitimate interest (GDPR art. 6.1.f) on public web pages.
+    It respects the Internet Archive Terms of Use, robots.txt and a very
+    conservative rate.
+
+legal:
+  tos_url: "https://archive.org/about/terms.php"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://archive.org/help/wayback_api.php"
+  - "https://archive.org/developers/wayback-cdx-server.html"
+  - "https://web.archive.org/"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - url
+  - closest_snapshot
+  - first_seen
+  - last_seen
+  - domain
+  - capture_years
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - wayback
+  - archive
+  - internet-archive
+  - history

@@ -1,0 +1,140 @@
+# modules/github_profile/manifest.yaml
+# Module par defaut "username" : profil public GitHub via l'API REST
+# officielle GET https://api.github.com/users/{login}, puis, seulement si le
+# profil existe, GET https://api.github.com/users/{login}/social_accounts
+# (comptes sociaux lies, repris en 1.1.0 de l'ancien module du Market
+# "GitHub Linked Social Accounts"). Sans authentification (limite publique :
+# 60 requetes/heure/IP, partagee avec avatar_owner_lookup et email_footprint).
+
+api_version: "1.0.0"
+slug: github_profile
+kind: username
+version: "1.1.0"
+trust_tier: bundled
+name: "GitHub Public User Profile"
+description: "Profil public GitHub via l'API REST officielle : nom, site web, e-mail public, compte X, avatar, entreprise et comptes sociaux liés."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - username
+
+scope:
+  domains:
+    - api.github.com
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+legal_notice:
+  fr: |
+    Ce module interroge l'API REST publique et documentée de GitHub
+    (GET /users/{login}) sans authentification, dans la limite publique de
+    60 requêtes par heure. Seules les informations que l'utilisateur a choisi
+    de rendre publiques sur son profil sont lues. Base légale : intérêt
+    légitime (RGPD art. 6.1.f). Usage de l'API documentée sans contourner
+    ses limites, robots.txt respecté, débit prudent ; aucune donnée n'est
+    conservée par le module.
+
+    Si le profil existe, une deuxième requête
+    (GET /users/{login}/social_accounts) lit les comptes sociaux que
+    l'utilisateur a choisi d'afficher sur son profil : adresses de profils sur
+    d'autres réseaux (X, Mastodon, Bluesky, Instagram, LinkedIn, etc.) et
+    identifiants lus dans ces adresses. Aucun de ces liens n'est visité. Ces
+    liens sont déclaratifs : GitHub ne vérifie pas qu'ils appartiennent à la
+    même personne. La limite de 60 requêtes par heure, comptée par adresse
+    IP, est partagée avec les modules avatar_owner_lookup et email_footprint :
+    les lancer depuis la même connexion, sur n'importe quelle fiche, consomme
+    ce quota plus vite. Conditions d'utilisation de
+    GitHub non relues pour cette deuxième requête (voir LEGAL.md).
+  en: |
+    This module queries GitHub's public, documented REST API
+    (GET /users/{login}) without authentication, within the public limit of
+    60 requests per hour. Only information the user chose to make public on
+    their profile is read. Legal basis: legitimate interest (GDPR art. 6.1.f).
+    It uses the documented API without bypassing its limits, obeys
+    robots.txt and uses a conservative rate; the module stores no data.
+
+    When the profile exists, a second request
+    (GET /users/{login}/social_accounts) reads the social accounts the user
+    chose to display on their profile: profile addresses on other networks
+    (X, Mastodon, Bluesky, Instagram, LinkedIn, etc.) and the handles read
+    from those addresses. None of those links is visited. These links are
+    self-declared: GitHub does not check that they belong to the same person.
+    The limit of 60 requests per hour, counted per IP address, is shared
+    with the modules avatar_owner_lookup and email_footprint: running them
+    from the same connection, on any card, uses that quota up faster. GitHub Terms of Service not re-read for this
+    second request (see LEGAL.md).
+
+legal:
+  tos_url: "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://docs.github.com/en/rest/users/users#get-a-user"
+  - "https://docs.github.com/en/rest/users/social-accounts#list-social-accounts-for-a-user"
+  - "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+  - "https://api.github.com/"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - username
+  - name
+  - avatar_url
+  - website
+  - email
+  - company
+  - location
+  - bio
+  - created_at
+  - public_repos
+  - followers_count
+  - account_handle
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+robots_override: false
+
+tags:
+  - github
+  - developer
+  - social
+  - username

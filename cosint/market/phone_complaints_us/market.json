@@ -1,0 +1,17 @@
+{
+  "name": {
+    "fr": "Signalements de consommateurs (FCC, numéros +1)",
+    "en": "Consumer complaints (FCC, +1 numbers)",
+    "pl": "Skargi konsumentów (FCC, numery +1)"
+  },
+  "description": {
+    "fr": "Pour un numéro écrit avec l’indicatif +1 : combien de signalements de consommateurs américains la FCC a reçus au sujet d’appels affichant ce numéro, sur quelle période et pour quels motifs. Un indice, pas une accusation ; tout se range sur la fiche du numéro.",
+    "en": "For a number written with the +1 country code: how many complaints U.S. consumers filed with the FCC about calls showing this number, over which period and for which reasons. A hint, not an accusation; everything goes onto the phone card.",
+    "pl": "Dla numeru zapisanego z kodem kraju +1: ile skarg amerykańscy konsumenci złożyli do FCC na połączenia wyświetlające ten numer, w jakim okresie i z jakich powodów. Wskazówka, nie oskarżenie; wszystko trafia na kartę numeru."
+  },
+  "notice": {
+    "fr": "Source : données ouvertes de la FCC (« CGB - Consumer Complaints Data », opendata.fcc.gov), domaine public du gouvernement américain, sans clé, une requête par recherche. La FCC ne vérifie pas les faits allégués dans ces plaintes. Un signalement dit que des appelants ont affiché ce numéro, pas que son titulaire a appelé : les numéros affichés sont souvent usurpés. Aucun résultat ne veut pas dire « numéro sain ». Seuls les numéros écrits avec l’indicatif +1 sont acceptés ; le numéro est transmis à un service de données du gouvernement américain. Les requêtes partent de votre adresse IP, visible des services interrogés ; pour une enquête sensible, activez un VPN avant de lancer. COSINT n’est ni fourni ni soutenu par la FCC.",
+    "en": "Source: FCC open data (“CGB - Consumer Complaints Data”, opendata.fcc.gov), U.S. Government public domain, no key, one request per lookup. The FCC does not verify the facts alleged in these complaints. A complaint says that callers displayed this number, not that its holder made the calls: displayed numbers are often spoofed. No result does not mean “clean number”. Only numbers written with the +1 country code are accepted; the number is sent to a U.S. government data service. Requests leave from your own IP address, which the services contacted can see; for a sensitive investigation, turn on a VPN first. COSINT is neither provided nor supported by the FCC.",
+    "pl": "Źródło: otwarte dane FCC („CGB - Consumer Complaints Data”, opendata.fcc.gov), domena publiczna rządu USA, bez klucza, jedno zapytanie na wyszukiwanie. FCC nie weryfikuje faktów podawanych w tych skargach. Skarga mówi, że dzwoniący wyświetlali ten numer, a nie że dzwonił jego posiadacz: wyświetlane numery są często podszyte. Brak wyniku nie oznacza „czystego numeru”. Akceptowane są tylko numery zapisane z kodem kraju +1; numer jest przesyłany do usługi danych rządu USA. Zapytania wychodzą z Twojego adresu IP, widocznego dla odpytywanych usług; przy wrażliwym dochodzeniu najpierw włącz VPN. COSINT nie jest dostarczany ani wspierany przez FCC."
+  }
+}

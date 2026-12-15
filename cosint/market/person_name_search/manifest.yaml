@@ -1,0 +1,156 @@
+# market/person_name_search/manifest.yaml
+# Module optionnel du Market : candidats pour un nom de personne dans huit
+# sources d'interet public. Sans cle, lecture seule (GET), dix requetes au
+# plus par recherche. Chaque ligne est un candidat (homonyme possible), jamais
+# un fait sur la personne de la fiche. Lance uniquement a la demande.
+
+api_version: "1.0.0"
+slug: person_name_search
+kind: meta
+version: "1.1.0"
+trust_tier: local
+name: "Recherche par nom (candidats)"
+description: "Cherche un nom de personne dans huit sources publiques (dirigeants de sociétés, auteurs, thèses, fichiers d’autorité, profils Bluesky) et liste des candidats : des homonymes possibles, jamais une identification. À lancer vous-même, une recherche à la fois."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+
+scope:
+  domains:
+    - recherche-entreprises.api.gouv.fr
+    - api.openalex.org
+    - theses.fr
+    - www.idref.fr
+    - id.loc.gov
+    - lobid.org
+    - data.bnf.fr
+    - public.api.bsky.app
+  auth: none
+  reads_only: true
+
+# 0,2 requete/s par hote : cinq secondes entre le robots.txt et la recherche
+# de theses.fr et d'IdRef (leur Crawl-delay).
+rate:
+  per_domain_rps: 0.2
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 45
+
+# Le nom cherche part vers huit services tiers.
+opsec_notice: true
+
+legal_notice:
+  fr: |
+    Des pistes, pas des preuves. Un nom n’identifie personne : chaque ligne
+    trouvée est un candidat, un homonyme tant que vous ne l’avez pas vérifié
+    par un autre élément (employeur, ville, pseudo, e-mail). Les candidats
+    vont dans une fiche de résultats ; la fiche de la personne n’est pas
+    modifiée, sauf une ligne datée quand aucun candidat n’est trouvé. Une
+    ligne dit seulement qu’une fiche à ce nom existe à la source, jamais
+    qu’il s’agit de la personne. Sources, sans clé et en
+    lecture seule : Recherche d’entreprises (État français, dirigeants de
+    sociétés), OpenAlex (auteurs), theses.fr et IdRef (Abes, Licence Ouverte),
+    Library of Congress, GND via lobid (CC0), data.bnf.fr (Licence Ouverte),
+    et les profils que leurs titulaires ont rendus publics sur Bluesky. Ne
+    sont jamais lus : adresses, dates de naissance, nationalité, genre,
+    famille, photos, biographies, opinions, santé, justice, sanctions. Un
+    entrepreneur individuel n’est jamais un candidat. Les refus exprimés
+    auprès des sources sont respectés : compte Bluesky réservé aux visiteurs
+    connectés, fiche désignée par le robots.txt de theses.fr ou d’IdRef. Une
+    source qui annonce plus de 25 homonymes ne donne que leur nombre.
+    Attribuer à quelqu’un l’activité d’un homonyme peut lui nuire ; exposer
+    une personne à un risque est puni par la loi (code pénal, art. 223-1-1).
+    Base légale RGPD art. 6.1.f (intérêt légitime) : vous êtes responsable de
+    l’usage, limité à ce que votre enquête exige. Respect de robots.txt et
+    d’un débit prudent. Les requêtes partent de votre adresse IP, visible des
+    services interrogés ; pour une enquête sensible, activez un VPN avant de
+    lancer.
+  en: |
+    Leads, not proof. A name identifies no one: every line found is a
+    candidate, a namesake until you have confirmed it with something else
+    (employer, town, username, e-mail). Candidates go into a results card;
+    the person's card is left unchanged, except one dated line when no
+    candidate is found. A line only says that a record with this name exists
+    at the source, never that it is the person. Sources, without a key and
+    read-only: the French State
+    company search (company officers), OpenAlex (authors), theses.fr and
+    IdRef (Abes, Open Licence), the Library of Congress, GND through lobid
+    (CC0), data.bnf.fr (Open Licence), and the profiles their owners made
+    public on Bluesky. Never read: addresses, birth dates, nationality,
+    gender, family, photos, biographies, opinions, health, court records,
+    sanctions. A sole trader is never a candidate. Refusals expressed at the
+    sources are obeyed: a Bluesky account reserved for logged-in visitors, a
+    record named by the robots.txt of theses.fr or IdRef. A source that
+    reports more than 25 namesakes only gives their number. Pinning a
+    namesake's activity on someone can harm them;
+    exposing a person to a risk is a criminal offence in France (Penal Code,
+    art. 223-1-1). GDPR legal basis art. 6.1.f (legitimate interest): you are
+    responsible for the use, limited to what your investigation needs.
+    robots.txt and a conservative rate are respected. Requests leave from
+    your own IP address, which the services contacted can see; for a
+    sensitive investigation, turn on a VPN first.
+
+legal:
+  tos_url: "https://www.data.gouv.fr/dataservices/api-recherche-dentreprises/"
+  robots_checked_at: "2026-11-17T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - person_name
+    - company_officer
+    - author_record
+    - public_profile
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://recherche-entreprises.api.gouv.fr/search"
+  - "https://api.openalex.org/authors"
+  - "https://theses.fr/api/v1/personnes/recherche/"
+  - "https://www.idref.fr/Sru/Solr"
+  - "https://id.loc.gov/authorities/names/suggest2"
+  - "https://lobid.org/gnd/search"
+  - "https://data.bnf.fr/sparql"
+  - "https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - person_candidate
+  - lookup_summary
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - person
+  - name
+  - candidates
+  - registry
+  - authority-file

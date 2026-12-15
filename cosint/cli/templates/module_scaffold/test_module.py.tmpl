@@ -1,0 +1,49 @@
+"""Tests hors ligne du module $slug (genere par `cosint module new`).
+
+Le harness core.sdk.testing branche le client HTTP du module sur un
+httpx.MockTransport qui sert les fichiers de `fixtures/` : aucun reseau.
+Lancer : pytest <dossier-du-module>/tests
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from core.sdk import TransientError
+from core.sdk.testing import CLOUDFLARE, expects_blocked_by, module_harness
+
+MODULE_ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def harness():
+    with module_harness(module_root=MODULE_ROOT) as h:
+        yield h
+
+
+def test_profil_trouve(harness) -> None:
+    harness.feed_fixture("hit")
+    findings = harness.run("cosint_test")
+    assert len(findings) == 1
+    assert findings[0].field == "profile_url"
+    assert findings[0].confidence_breakdown
+    assert harness.egress_hosts <= set(harness.manifest.scope.domains)
+
+
+def test_profil_absent(harness) -> None:
+    harness.feed_fixture("miss")
+    assert harness.run("cosint_test") == []
+
+
+@expects_blocked_by(CLOUDFLARE)
+def test_blocage_cloudflare(harness) -> None:
+    harness.feed_fixture("blocked")
+    harness.run("cosint_test")
+
+
+def test_limite_de_debit(harness) -> None:
+    harness.feed_fixture("rate_limit")
+    with pytest.raises(TransientError):
+        harness.run("cosint_test")
+    assert harness.retry_attempts == 0
