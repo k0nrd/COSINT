@@ -21,6 +21,7 @@ import {
   arrangeViolations,
   makeItem,
   narrowZoneBoard,
+  perfMs,
   rng,
   subzoneCornerBoard,
   wideStarZoneBoard,
@@ -75,7 +76,7 @@ function bestOfThree(run: () => unknown): number {
   for (let k = 0; k < 3; k++) {
     const start = performance.now()
     run()
-    best = Math.min(best, performance.now() - start)
+    best = Math.min(best, perfMs(performance.now() - start))
   }
   return best
 }

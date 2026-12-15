@@ -35,7 +35,7 @@ import {
   separated,
   star
 } from './arrangeBoards'
-import { makeItem } from './arrangeFakeEngine'
+import { makeItem, perfMs } from './arrangeFakeEngine'
 
 const REPORT = typeof process !== 'undefined' && !!process.env.ARRANGE_REPORT
 function report(label: string, value: unknown): void {
@@ -863,7 +863,7 @@ describe('performances (§6.1-15)', () => {
     }
     report('perfs 2000 + 3 zones + 200 obstacles', `${best.toFixed(1)} ms, ${out.moves.size} déplacés, kept ${out.kept}`)
     expect(out.moves.size).toBeGreaterThan(500)
-    expect(best).toBeLessThan(200)
+    expect(perfMs(best)).toBeLessThan(200)
   })
 
   it('grandes grilles (2 000 éléments, comme « En grille » et la bande) via layoutByZones + placeBlocks < 200 ms', () => {
@@ -917,7 +917,7 @@ describe('performances (§6.1-15)', () => {
       best = Math.min(best, performance.now() - start)
     }
     report('perfs grilles 2 000 + 3 zones + 200 obstacles', `${best.toFixed(1)} ms, ${out.moves.size} déplacés, kept ${out.kept}`)
-    expect(best).toBeLessThan(200)
+    expect(perfMs(best)).toBeLessThan(200)
   })
 
   it('2 000 éléments, 8 zones de 150 + 90 éléments reliés, Intelligent < 200 ms (T-0001, budget plein dans chaque zone)', () => {
@@ -998,6 +998,6 @@ describe('performances (§6.1-15)', () => {
     autoLayout(nodes, edges, { grid: GRID })
     const elapsed = performance.now() - start
     report('autoLayout 1 000 / ~2 000 liens', `${elapsed.toFixed(1)} ms`)
-    expect(elapsed).toBeLessThan(200)
+    expect(perfMs(elapsed)).toBeLessThan(200)
   })
 })

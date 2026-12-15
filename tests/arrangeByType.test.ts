@@ -15,6 +15,7 @@ import {
   investigationItems84,
   makeItem,
   narrowZoneBoard,
+  perfMs,
   subzoneCornerBoard,
   withHidden,
   withoutOrderedRegions,
@@ -184,6 +185,6 @@ describe('mode Type (vrai moteur)', () => {
       expect(arrangeBoard(input).kind).toBe('arranged')
       best = Math.min(best, performance.now() - start)
     }
-    expect(best).toBeLessThan(200)
+    expect(perfMs(best)).toBeLessThan(200)
   })
 })

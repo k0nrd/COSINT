@@ -15,6 +15,7 @@ import {
   bboxOf,
   boardItems,
   innermostZoneId,
+  perfMs,
   rng,
   subzoneCornerBoard,
   withHidden,
@@ -310,7 +311,7 @@ describe('mode Par date (vrai moteur)', () => {
       expect(arrangeBoard(input).kind).toBe('arranged')
       best = Math.min(best, performance.now() - start)
     }
-    expect(best).toBeLessThan(200)
+    expect(perfMs(best)).toBeLessThan(200)
   })
 })
 
