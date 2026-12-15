@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "publisher": "Autorité de régulation des communications électroniques, des postes et de la distribution de la presse (ARCEP)",
+  "licence": {
+    "id": "fr-lo",
+    "title": "Licence Ouverte / Open Licence",
+    "version": "1.0",
+    "url": "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf",
+    "read_on": "2026-11-22"
+  },
+  "retrieved_on": "2026-11-17",
+  "withheld_holder_codes": [
+    "DOTC"
+  ],
+  "sources": [
+    {
+      "name": "MAJNUM.csv",
+      "dataset": "Ressources en numérotation téléphonique",
+      "dataset_page": "https://www.data.gouv.fr/datasets/ressources-en-numerotation-telephonique",
+      "resource_url": "https://extranet.arcep.fr/uploads/MAJNUM.csv",
+      "file_date": "2026-11-06",
+      "source_sha256": "04f9e879f49ea92230890e38f55284df2032ca01299b2f31025d55b777cb3003",
+      "source_bytes": 1188806
+    },
+    {
+      "name": "identifiants_CE.csv",
+      "dataset": "Identifiants de communications électroniques",
+      "dataset_page": "https://www.data.gouv.fr/datasets/identifiants-de-communications-electroniques",
+      "resource_url": "https://extranet.arcep.fr/uploads/identifiants_CE.csv",
+      "file_date": "2026-11-13",
+      "source_sha256": "5e91c9503fcedd16dc2a7a13694895340e720aea63122369f5cd364f59838abf",
+      "source_bytes": 176202
+    }
+  ],
+  "files": {
+    "fr_blocks.csv": {
+      "sha256": "cadd7f1ece53750eae9766adb1c062a09cb8b2515538eef5cad5e6a9ac739311",
+      "bytes": 738589,
+      "rows": 21408
+    },
+    "fr_operators.csv": {
+      "sha256": "83a924716a9801c5c8d3b1a3c89e4eda2634e09ca23f3b62d5d587f72a35225c",
+      "bytes": 8178,
+      "rows": 426
+    },
+    "fr_usage_categories.csv": {
+      "sha256": "15b0bccbc0aac57daf003f6ed4db48207053b6ae39096b8d527e02d6facd12e8",
+      "bytes": 19912,
+      "rows": 76
+    }
+  }
+}

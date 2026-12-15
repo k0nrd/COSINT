@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "format": "cidr,provider,service",
+  "providers": [
+    {"id": "alpha", "provider": "Alpha Cloud", "retrieved": "2026-11-17",
+     "sources": [{"url": "https://ranges.example.org/alpha.json", "included": true}],
+     "files": [{"name": "alpha.csv"}]},
+    {"id": "beta", "provider": "Beta CDN", "retrieved": "2026-10-01",
+     "sources": [{"url": "https://ranges.example.org/beta.txt", "included": true}],
+     "files": [{"name": "beta.csv"}]}
+  ]
+}

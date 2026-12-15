@@ -18,8 +18,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TUTORIAL_STEPS } from '@/lib/tutorialSteps'
+import { tutorialTextParams } from '@/lib/tutorialParams'
 import { AUTHOR_URL, DEPLOY_GUIDE_URLS, REPO_URL, deployGuideUrl } from '@/lib/project'
-import { LOCALES, setLocale } from '@/i18n'
+import { LOCALES, setLocale, t } from '@/i18n'
 import { fr } from '@/i18n/fr'
 import { en } from '@/i18n/en'
 import { pl } from '@/i18n/pl'
@@ -86,6 +87,22 @@ describe('parcours guidé — étapes', () => {
     const firstBoard = TUTORIAL_STEPS.findIndex((step) => step.scope === 'board')
     const lastHome = TUTORIAL_STEPS.map((step) => step.scope).lastIndexOf('home')
     expect(firstBoard).toBeGreaterThan(lastHome)
+  })
+
+  it('v2.0 — l’étape « Ranger » : raccourcis remplis, texte ≤ 320 caractères dans chaque langue', () => {
+    const step = TUTORIAL_STEPS.find((candidate) => candidate.id === 'arrange')
+    expect(step?.anchor).toBe('auto-arrange')
+    expect(step?.textKey).toBe('tutorial.arrange.text')
+    for (const locale of LOCALES) {
+      setLocale(locale)
+      const filled = t('tutorial.arrange.text', tutorialTextParams({}))
+      expect(filled, `${locale} : paramètre non rempli`).not.toMatch(/\{(shortcut|undo)\}/)
+      expect(filled.length, `${locale} : ${filled.length} caractères`).toBeLessThanOrEqual(320)
+      // Sans aucun raccourci, les tournures de repli tiennent aussi dans la carte (340 px).
+      const fallback = t('tutorial.arrange.text', tutorialTextParams({ autoArrange: null, undo: null }))
+      expect(fallback).not.toMatch(/\{(shortcut|undo)\}/)
+    }
+    setLocale('fr')
   })
 })
 

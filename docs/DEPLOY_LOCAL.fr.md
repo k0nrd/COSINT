@@ -39,25 +39,28 @@ Les noms d'organisation, sous-titres et couleurs des exemples sont également à
 9. [Provisionnement des postes](#9-provisionnement-des-postes)
 10. [Dépannage](#10-dépannage)
 11. [Exploitation courante](#11-exploitation-courante)
+12. [Modules en organisation](#12-modules-en-organisation)
 
 ---
 
 ## 1. Ce que vous installez
 
-Le serveur de signalisation est un **relais WebSocket d'environ 140 lignes**, avec une
+Le serveur de signalisation est un **relais WebSocket d'environ 200 lignes**, avec une
 seule dépendance (`ws`). Son rôle se limite à mettre les pairs en relation.
 
 | Élément | Transite par le serveur ? |
 | --- | --- |
 | Contenu des tableaux (entités, liens, images) | **Non** — directement pair à pair, chiffré AES-GCM |
 | Pseudos, codes de partage, secrets de session | **Non** |
-| Identifiants de room | Oui, mais dérivés par HKDF — non réversibles |
+| Identifiants de room | Oui, dérivés du code de partage par une dérivation rapide (HKDF) — un attaquant très motivé qui voit le serveur pourrait en théorie retrouver le code par recherche exhaustive (voir [SECURITY.md](../SECURITY.md#force-du-code-de-partage)) |
 | Messages de mise en relation | Oui, chiffrés |
+| Adresses IP des postes, et lesquels partagent une room | **Oui** |
 
-Conséquence pratique : **compromettre le serveur ne donne accès à aucune enquête.** Le
-contrôle d'accès décrit plus bas sert à empêcher l'usage du relais par des tiers et à
-réduire la surface d'attaque, pas à protéger les données — elles le sont déjà par
-cryptographie.
+Conséquence pratique : **compromettre le serveur ne donne accès à aucune enquête**, sous la
+seule réserve théorique de la recherche exhaustive du code de partage (ligne « Identifiants
+de room » ci-dessus). Le contrôle d'accès décrit plus bas sert à empêcher l'usage du relais
+par des tiers et à réduire la surface d'attaque, pas à protéger les données — elles le sont
+déjà par cryptographie.
 
 > **Ce n'est pas une base de données.** Aucun tableau n'est stocké côté serveur. Les
 > données vivent dans `~/.config/COSINT` (Linux) ou `%APPDATA%/COSINT` (Windows) sur
@@ -489,7 +492,7 @@ laisse les tableaux partagés hors ligne, sans contournement.
 > entre postes). **Sur un réseau réellement isolé, décochez « Garder les mises à jour
 > activées »** — le récapitulatif repasse aussitôt au vert.
 
-Le récapitulatif « ce que l'application va contacter » est calculé par la fonction qui
+Le récapitulatif « Ce que l'application contactera » est calculé par la fonction qui
 ouvre réellement les connexions : **il doit refléter exactement votre politique.** C'est
 votre preuve de cloisonnement — vérifiez-le sur chaque poste.
 
@@ -587,9 +590,12 @@ Contraintes du parseur : `cosintOrgProfile` doit valoir `1`, `signalingUrl` doit
 `ws://` ou `wss://` (≤ 300 caractères), jeton ≤ 512, organisation ≤ 60. Le champ
 `organization` est indicatif — le nom réellement affiché vient du serveur.
 
-**Sur chaque poste** : Paramètres → Réseau → Profil d'organisation → **Importer**,
-vérifier, enregistrer. Mode 100 % local, adresse et jeton sont réglés d'un coup ; logo et
-titre arrivent du serveur à la connexion.
+**Sur chaque poste** : Paramètres → Réseau → choisir **100 % local (auto-hébergé)** (le
+bloc « Profil d'organisation » n'apparaît que dans ce mode) → **Importer un profil**,
+vérifier, puis **Enregistrer**. L'import ne remplit que le formulaire des Paramètres : rien
+n'est appliqué avant « Enregistrer ». Mode, adresse et jeton sont réglés d'un coup ; logo et
+titre arrivent du serveur à la connexion. Les recherches des modules sont alors bloquées :
+voir [§12](#12-modules-en-organisation).
 
 > **Ce fichier contient le jeton en clair.** Distribuez-le par clé USB ou partage interne,
 > jamais par e-mail ou messagerie grand public. Traitez-le comme un secret : `chmod 600`,
@@ -699,6 +705,46 @@ Une différence entre les deux signale un `daemon-reload` ou un `restart` oubli�
 
 ---
 
+## 12. Modules en organisation
+
+Depuis la 2.0, COSINT lance des modules de recherche, dont la plupart interrogent des sites
+publics. À savoir avant de les prévoir sur un parc.
+
+### En « 100 % local », aucune recherche
+
+Un profil `.cosint-org` met le poste en « 100 % local » au clic sur **Enregistrer** (voir
+[§9](#provisionnement-automatique--le-fichier-cosint-org), avec son avertissement : le
+fichier contient le jeton en clair, c'est un secret). Ce mode bloque :
+
+- la préparation de Python ;
+- les recherches de tous les modules, même hors ligne ;
+- l'installation et le lancement des add-ons ;
+- le téléchargement des photos de profil.
+
+Installer un module du Market reste possible.
+
+Le champ « Jeton d'accès du serveur » n'existe qu'en « 100 % local », et ce qu'il contient
+n'est envoyé que dans ce mode. Les recherches demandent le mode standard, qui contacte par
+défaut des services publics : vérifiez le récapitulatif « Ce que l'application contactera ».
+
+### Sur un poste qui lance des recherches
+
+- **Python 3.11 à 3.14**, installé sur chaque poste. Le bouton **Préparer l'environnement
+  Python** télécharge depuis PyPI les dépendances figées par un verrou à empreintes. Pas de
+  miroir interne : `pip.ini`, `pip.conf` et les variables `PIP_*` sont ignorés. Les
+  variables `HTTP_PROXY` et `HTTPS_PROXY` sont transmises à pip. À refaire quand une mise à
+  jour de COSINT change le verrou.
+- **Proxy obligatoire : les recherches en ligne des modules sont impossibles.** Les modules
+  et les photos de profil se connectent directement, même si un proxy est réglé sur le poste.
+  Les modules hors ligne (numéro de téléphone, adresse e-mail jetable) restent utilisables.
+- **Autorité de certification interne** (inspection TLS) : les recherches en ligne des
+  modules échouent. Le moteur utilise sa propre liste d'autorités et ne lit ni le magasin de
+  certificats de Windows ni `SSL_CERT_FILE`.
+- **AppLocker / WDAC** : COSINT exécute des programmes depuis `%APPDATA%\COSINT`
+  (`python-env`, `addons`). Une règle qui l'interdit bloque modules et add-ons.
+
+---
+
 ## Récapitulatif
 
 - [ ] Node ≥ 18 installé
@@ -716,7 +762,7 @@ Une différence entre les deux signale un `daemon-reload` ou un `restart` oubli�
 - [ ] Redémarrage validé
 - [ ] `.cosint-org` généré et distribué de façon sûre
 - [ ] Politique de mise à jour tranchée (activée, ou décochée si réseau isolé)
-- [ ] Récapitulatif « ce que l'app va contacter » vérifié sur chaque poste
+- [ ] Récapitulatif « Ce que l'application contactera » vérifié sur chaque poste
 
 ---
 

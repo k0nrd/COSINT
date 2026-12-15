@@ -1,0 +1,105 @@
+# market/gleif_lei/manifest.yaml
+# Module optionnel du Market COSINT : recherche d'une entité juridique dans
+# l'index mondial des LEI (GLEIF). API publique, sans clé, en lecture seule,
+# une requête par cible.
+
+api_version: "1.0.0"
+slug: gleif_lei
+kind: meta
+version: "1.0.3"
+trust_tier: local
+name: "Legal Entity Identifier (LEI)"
+description: "Cherche une société dans l'index mondial GLEIF : LEI, adresse légale, numéro de registre national, statuts."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+
+scope:
+  domains:
+    - api.gleif.org
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+legal_notice:
+  fr: |
+    Ce module lit uniquement l'index public des identifiants d'entité
+    juridique (LEI) publié par la GLEIF, sans clé et en lecture seule, à
+    raison d'une requête par recherche. Les données LEI sont diffusées sous
+    licence CC0 ; les conditions d'utilisation de la GLEIF et robots.txt sont
+    respectés, avec un débit prudent. Elles décrivent des personnes morales ;
+    un entrepreneur individuel peut y figurer sous son nom, et son adresse
+    n'est alors pas remontée. Base légale : intérêt légitime (RGPD
+    art. 6.1.f). COSINT n'est ni fourni ni soutenu par la GLEIF.
+  en: |
+    This module reads only the public Legal Entity Identifier (LEI) index
+    published by GLEIF, without a key and read-only, with one request per
+    lookup. LEI data is released under the CC0 licence; the GLEIF Terms of
+    Use and robots.txt are respected, at a conservative rate. The data
+    describes legal entities; a sole proprietor may be listed under their
+    own name, in which case the address is not returned. Legal basis:
+    legitimate interest (GDPR art. 6.1.f). COSINT is neither provided nor
+    supported by GLEIF.
+
+legal:
+  tos_url: "https://www.gleif.org/en/meta/lei-data-terms-of-use"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - legal_entity_reference_data
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://api.gleif.org/api/v1/lei-records"
+  - "https://www.gleif.org/en/lei-data/gleif-api"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - company
+  - location
+  - country
+  - lei_record
+  - lei_matches
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - lei
+  - gleif
+  - company
+  - registry

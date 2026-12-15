@@ -1,0 +1,196 @@
+/*
+ * v2.0 (T-0017, L9) — écran 4 de l'assistant « Outils externes (facultatif) » (AddonsStep.tsx).
+ * Préfixe ob-addons. Les badges de risque viennent de addons.css (.bd-risk), le journal de
+ * modules.css (.bd-modenv__log).
+ * Tient à 680×430 : tout passe à la ligne (contacts longs de Sherlock compris), rien n'est masqué
+ * sous 520 px ; la hauteur est celle du corps de l'assistant, qui défile.
+ */
+.ob-addons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.ob-addons p {
+  margin: 0;
+}
+.ob-addons__note {
+  padding: 6px 10px;
+  border-left: 2px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+/* Texte en --text : le contraste reste bon en thème clair (T-0013). */
+.ob-addons__note--warn {
+  border-left-color: var(--warn-strong);
+  background: var(--warn-soft);
+}
+.ob-addons__none {
+  color: var(--text-dim);
+}
+.ob-addons__group {
+  min-width: 0;
+}
+.ob-addons__group .cm-section-title {
+  margin: var(--sp-2) 0 var(--sp-1);
+}
+.ob-addons__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ob-addons__row {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+.ob-addons__row--installed {
+  background: transparent;
+}
+.ob-addons__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.ob-addons__check,
+.ob-addons__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ob-addons__check {
+  cursor: pointer;
+}
+.ob-addons__check:has(input:disabled) {
+  cursor: default;
+}
+.ob-addons__check input {
+  flex: none;
+  margin: 0;
+}
+.ob-addons__done svg {
+  flex: none;
+  color: var(--success-strong);
+}
+.ob-addons__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ob-addons__size,
+.ob-addons__state {
+  font-size: 11px;
+  color: var(--text-mute);
+}
+.ob-addons__state--installed {
+  color: var(--success-strong);
+}
+.ob-addons__state--update,
+.ob-addons__state--repair {
+  color: var(--warn-strong);
+}
+/* Décalé sous le nom (largeur de la case) ; pleine largeur sur un écran étroit. */
+.ob-addons__desc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 4px;
+  padding-left: 20px;
+}
+.ob-addons__risk {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.ob-addons__risk svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ob-addons__risk--intrusive {
+  color: var(--danger-strong);
+}
+.ob-addons__meta {
+  font-size: 11.5px;
+  color: var(--text-mute);
+  overflow-wrap: anywhere;
+}
+.ob-addons__reason {
+  font-size: 11.5px;
+  color: var(--warn-strong);
+  overflow-wrap: anywhere;
+}
+.ob-addons__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+.ob-addons__progress {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ob-addons .ob-addons__log {
+  max-height: 120px;
+}
+.ob-addons__results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ob-addons__result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.ob-addons__result--ok {
+  color: var(--success-strong);
+}
+.ob-addons__result--error {
+  color: var(--danger-strong);
+}
+.ob-addons__detail {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.ob-addons__stopped {
+  color: var(--warn-strong);
+}
+/* Zone lue par les lecteurs d'écran seulement (même règle que .rs-sr). */
+.ob-addons__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 520px) {
+  .ob-addons__desc {
+    padding-left: 0;
+  }
+}

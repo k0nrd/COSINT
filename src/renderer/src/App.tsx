@@ -17,7 +17,7 @@ import { newId } from '@/lib/id'
 import { importTraceIntoDoc, parseTrace } from '@/lib/serialization'
 import { openBoard, deleteBoardStorage, type BoardHandle } from '@/sync/BoardDoc'
 import { createGraph, initBoardMeta, revokeShare as revokeShareToken, setAccessMode, transferAdmin } from '@/sync/boardOps'
-import { migrateInlineImages } from '@/sync/files'
+import { migrateInlineImages, registerVerifiedFiles } from '@/sync/files'
 import { openRotationGrant, readRotation, rotateShare, rotationToken } from '@/sync/rotation'
 import { effectiveRole, isExcluded, readMeta } from '@/sync/model'
 import { logSync } from '@/store/syncLog'
@@ -46,6 +46,17 @@ import { UpdateBanner } from '@/components/common/UpdateBanner'
 import { UpdatePopup } from '@/components/common/UpdatePopup'
 import { TutorialCoach } from '@/components/tutorial/TutorialCoach'
 import { TutorialIntro } from '@/components/tutorial/TutorialIntro'
+// v2.0 : modules OSINT (moteur Python local) — politique réseau ; gestion dans le Market.
+import { arrangeModeFromAction } from '@shared/arrangeModes'
+import { modulesApi, useModules } from '@/store/modules'
+import { useMarket } from '@/store/market'
+import { MarketDialog } from '@/components/modules/market/MarketDialog'
+// v2.0 (T-0017) : assistant des outils de recherche (premier lancement) et « Nouveautés 2.0 ».
+import { showNewCard, toolsPending, useOnboarding } from '@/store/onboarding'
+import { OnboardingDialog } from '@/components/onboarding/OnboardingDialog'
+import { WhatsNewDialog } from '@/components/onboarding/WhatsNewDialog'
+// v2.0 : plusieurs fenêtres — un même tableau n'est ouvert que dans une fenêtre à la fois.
+import { isBoardFreeToDelete, knownBoardForCode, openWithClaim, releaseBoard } from '@/lib/boardClaim'
 
 interface BoardRoute {
   handle: BoardHandle
@@ -83,6 +94,10 @@ export default function App(): ReactElement {
   const busy = useRef(false)
   const boardRef = useRef<BoardRoute | null>(null)
   boardRef.current = board
+  // v2.0 (T-0017, OUV-1) : lu par l'action de menu « Aide › Nouveautés 2.0 », branchée une fois
+  // (l'effet ne dépend pas de `settingsOpen`).
+  const settingsOpenRef = useRef(false)
+  settingsOpenRef.current = settingsOpen
   // §1 v1.7 : CSV en attente d'import quand aucun tableau n'est ouvert (on en crée un
   // puis on relaie l'assistant une fois le tableau monté).
   const pendingCsv = useRef<{ text: string; encoding?: string } | null>(null)
@@ -192,11 +207,56 @@ export default function App(): ReactElement {
   }, [network.mode, network.signalingUrls, network.signalingToken])
 
   // Politique de mise à jour transmise au processus principal : la vérification
-  // GitHub n'est lancée QUE si le mode réseau l'autorise (jamais en 100 % local).
+  // GitHub n'est lancée QUE si les Paramètres l'autorisent (en 100 % local : oui par défaut).
   useEffect(() => {
     if (typeof window.cosint === 'undefined' || !window.cosint.setUpdateCheck) return
     void window.cosint.setUpdateCheck(network.updateCheck)
   }, [network.updateCheck])
+
+  // v2.0 : les modules OSINT contactent des sites PUBLICS — autorisés en mode standard
+  // uniquement, jamais en 100 % local. Le processus principal échoue fermé tant que
+  // cette autorisation n'a pas été transmise (et interrompt les recherches au retrait).
+  const marketOpen = useMarket((state) => state.open)
+  // Accueil : le bouton Market n'existe que si le Market peut s'ouvrir (jamais pour un visiteur).
+  const marketAllowed = useMarket((state) => state.canEdit)
+  // v2.0 (T-0017) : premier lancement (cette fenêtre vient de créer le profil), carte
+  // « Nouveau en 2.0 » et pastille « outils pas encore choisis » de l'accueil.
+  const firstRunOwner = useOnboarding((state) => state.firstRunOwner)
+  const newCardShown = useOnboarding(showNewCard)
+  const toolsNotChosen = useOnboarding(toolsPending)
+  useEffect(() => {
+    const api = modulesApi()
+    if (!api || typeof api.modulesSetNetworkAllowed !== 'function') return
+    let cancelled = false
+    void api
+      .modulesSetNetworkAllowed(network.mode !== 'local')
+      .then(() => {
+        if (!cancelled && useModules.getState().loaded) void useModules.getState().refreshStatus()
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [network.mode])
+
+  // v2.0 (T-0017, D17 a) : l'assistant des outils de recherche s'ouvre seul UNE fois, quand
+  // l'accueil s'affiche juste après « Enregistrer » dans ProfileSetup — et seulement dans la
+  // fenêtre qui a créé le profil (`firstRunOwner`, jamais partagé). `consumeFirstRun` ne
+  // réussit qu'une fois (StrictMode lance les effets deux fois). Aucune condition sur le
+  // 100 % local : l'écran 1 le dit lui-même (D26). Rien n'est sondé ici (décision n° 8).
+  useEffect(() => {
+    if (!settings.profile || board || !marketAllowed || !firstRunOwner) return
+    useOnboarding.getState().consumeFirstRun()
+  }, [settings.profile, board, marketAllowed, firstRunOwner])
+
+  // Rôle passé à visiteur (tableau partagé) : l'assistant et les Nouveautés se referment,
+  // comme le Market (setCanEdit). Fermer n'annule rien : les opérations vivent dans les stores.
+  useEffect(() => {
+    if (marketAllowed) return
+    const onboarding = useOnboarding.getState()
+    if (onboarding.wizardOpen) onboarding.closeWizard()
+    if (onboarding.whatsNewOpen) onboarding.closeWhatsNew()
+  }, [marketAllowed])
 
   /**
    * Ouvre un tableau par boardId (+ code/secret éventuels) et remplace le
@@ -212,37 +272,48 @@ export default function App(): ReactElement {
       if (busy.current) return null
       busy.current = true
       try {
-        const handle = await openBoard({
+        // v2.0 (plusieurs fenêtres) : le tableau est RÉSERVÉ pour cette fenêtre avant
+        // toute ouverture. S'il est ouvert dans une autre fenêtre, le processus principal
+        // l'a dit (dialogue natif, bouton pour y aller) et rien n'est ouvert ici. L'ancien
+        // tableau de cette fenêtre est rendu une fois le nouveau en place.
+        return await openWithClaim(
           boardId,
-          shareCode,
-          signalingUrls: signalingForConnect,
-          iceServers: network.iceServers,
-          sessionSecret
-        })
-        await handle.whenLoaded
-        // Mode 100 % local sans signalisation : le tableau partagé s'ouvre en
-        // copie locale, mais ne joindra personne — on l'explique clairement.
-        if (shareCode && network.localNoSignaling) {
-          pushToast(t('settings.localNoSignalingToast'), 'info')
-        }
-        // Migration §1.5 : convertit les images base64 inline vers le format en
-        // chunks (idempotent, non bloquant). JAMAIS pour un visiteur : sa migration
-        // serait révoquée à la réception, restaurant la grosse valeur inline (§1/§6).
-        {
-          const me = useSettings.getState().profile
-          if (!me || effectiveRole(handle.doc, me.userId) !== 'visitor') {
-            void migrateInlineImages(handle)
+          boardRef.current?.handle.boardId ?? null,
+          useSettings.getState().language,
+          async () => {
+            const handle = await openBoard({
+              boardId,
+              shareCode,
+              signalingUrls: signalingForConnect,
+              iceServers: network.iceServers,
+              sessionSecret
+            })
+            await handle.whenLoaded
+            // Mode 100 % local sans signalisation : le tableau partagé s'ouvre en
+            // copie locale, mais ne joindra personne — on l'explique clairement.
+            if (shareCode && network.localNoSignaling) {
+              pushToast(t('settings.localNoSignalingToast'), 'info')
+            }
+            // Migration §1.5 : convertit les images base64 inline vers le format en
+            // chunks (idempotent, non bloquant). JAMAIS pour un visiteur : sa migration
+            // serait révoquée à la réception, restaurant la grosse valeur inline (§1/§6).
+            {
+              const me = useSettings.getState().profile
+              if (!me || effectiveRole(handle.doc, me.userId) !== 'visitor') {
+                void migrateInlineImages(handle)
+              }
+            }
+            // §1a/§1b : snapshot des jetons de partage. Si l'état initial n'est pas
+            // encore là (nouvel arrivant, doc vide), on diffère la référence : le
+            // veilleur l'établira à la première sync (évite le faux « révoqué »).
+            shareBaselineReadyRef.current = readMeta(handle.doc).createdAt > 0
+            revocationSnapshotRef.current = readMeta(handle.doc).shareRevocation
+            rotationSnapshotRef.current = rotationToken(handle.doc)
+            boardRef.current?.handle.destroy()
+            setBoard({ handle, isJoining, sessionSecret })
+            return handle
           }
-        }
-        // §1a/§1b : snapshot des jetons de partage. Si l'état initial n'est pas
-        // encore là (nouvel arrivant, doc vide), on diffère la référence : le
-        // veilleur l'établira à la première sync (évite le faux « révoqué »).
-        shareBaselineReadyRef.current = readMeta(handle.doc).createdAt > 0
-        revocationSnapshotRef.current = readMeta(handle.doc).shareRevocation
-        rotationSnapshotRef.current = rotationToken(handle.doc)
-        boardRef.current?.handle.destroy()
-        setBoard({ handle, isJoining, sessionSecret })
-        return handle
+        )
       } catch (error) {
         pushToast(t('error.unknown', { message: String(error) }), 'error')
         return null
@@ -537,18 +608,6 @@ export default function App(): ReactElement {
     [network, boards, openAsMember, pushToast]
   )
 
-  const handleJoin = useCallback(
-    async (rawCode: string) => {
-      const code = normalizeShareCode(rawCode)
-      if (!code) return
-      const boardId = await deriveRoomId(code)
-      const secret = secretForBoard(boardId)
-      if (secret) await openAsMember(code, secret)
-      else await requestJoin(code)
-    },
-    [openAsMember, requestJoin]
-  )
-
   const handleOpen = useCallback(
     async (boardId: string) => {
       const entry = boardEntry(boardId)
@@ -570,12 +629,37 @@ export default function App(): ReactElement {
     [openRoute, boards]
   )
 
+  const handleJoin = useCallback(
+    async (rawCode: string) => {
+      const code = normalizeShareCode(rawCode)
+      if (!code) return
+      const boardId = await deriveRoomId(code)
+      // Code d'un tableau déjà connu de ce poste sous un autre identifiant (créé ici, ou
+      // code changé depuis) : on rouvre CE tableau — la garde « un tableau = une
+      // fenêtre » s'applique — au lieu d'en créer une seconde copie locale.
+      const known = knownBoardForCode(useBoards.getState().boards, code, boardId)
+      if (known) {
+        await handleOpen(known.boardId)
+        return
+      }
+      const secret = secretForBoard(boardId)
+      if (secret) await openAsMember(code, secret)
+      else await requestJoin(code)
+    },
+    [openAsMember, requestJoin, handleOpen]
+  )
+
   const handleDelete = useCallback(
     (boardId: string) => {
-      boards.remove(boardId)
-      void deleteBoardStorage(boardId)
+      void (async () => {
+        // v2.0 (plusieurs fenêtres) : jamais de suppression d'un tableau ouvert dans une
+        // autre fenêtre (elle continuerait d'écrire dans une base en cours d'effacement).
+        if (!(await isBoardFreeToDelete(boardId, useSettings.getState().language))) return
+        useBoards.getState().remove(boardId)
+        void deleteBoardStorage(boardId)
+      })()
     },
-    [boards]
+    []
   )
 
   const handleImport = useCallback(async () => {
@@ -604,6 +688,8 @@ export default function App(): ReactElement {
     if (!handle) return
     importTraceIntoDoc(trace, handle.doc)
     void migrateInlineImages(handle)
+    // v2.0 — photos de profil des fiches de résultats : hash revérifié, écrites en morceaux.
+    if (trace.resultFiles && trace.resultFiles.length > 0) void registerVerifiedFiles(handle, trace.resultFiles)
     if (profile) transferAdmin(handle, profile.userId)
     handle.undo.clear()
     const now = Date.now()
@@ -685,6 +771,8 @@ export default function App(): ReactElement {
     if (previous) {
       useBoards.getState().touch(previous.handle.boardId)
       previous.handle.destroy()
+      // v2.0 : le tableau redevient ouvrable dans une autre fenêtre.
+      releaseBoard(previous.handle.boardId)
     }
     setBoard(null)
   }, [])
@@ -764,7 +852,46 @@ export default function App(): ReactElement {
     if (typeof window.cosint === 'undefined') return
     return window.cosint.onMenuAction((action) => {
       if (action === 'open-settings') {
+        // v2.0 (T-0017, OUV-2) : ignorée sans profil. Cet effet tourne aussi sous ProfileSetup :
+        // les Paramètres surgiraient après « Enregistrer », sous l'assistant du premier lancement
+        // (Échap fermerait les deux). Même garde que pour les Nouveautés ci-dessous.
+        if (!useSettings.getState().profile) return
+        // Paramètres et Market partagent le même plan de fenêtre modale : le Market, rendu
+        // après, resterait AU-DESSUS et les Paramètres s'ouvriraient sans être visibles.
+        useMarket.getState().closeMarket()
+        // v2.0 (T-0017) : même raison pour l'assistant et les Nouveautés, rendus après le
+        // Market. Fermer l'assistant n'annule rien (les opérations vivent dans les stores).
+        useOnboarding.getState().closeWhatsNew()
+        useOnboarding.getState().closeWizard()
         setSettingsOpen(true)
+      } else if (action === 'open-market') {
+        useOnboarding.getState().closeWhatsNew()
+        useOnboarding.getState().closeWizard()
+        useMarket.getState().openMarket()
+      } else if (action === 'open-whats-new') {
+        // v2.0 (T-0017) : Aide › Nouveautés 2.0. Ignorée sans profil (cet effet tourne aussi sous
+        // ProfileSetup : la fenêtre surgirait après « Enregistrer », en même temps que
+        // l'assistant) et pour un visiteur, comme le Market. `openWhatsNew` ferme le Market et
+        // l'assistant.
+        // OUV-1 : ignorée aussi quand les Paramètres sont ouverts (Échap fermerait les deux et
+        // perdrait la saisie ; « Revoir le tutoriel » lancerait le parcours sous les Paramètres ;
+        // les fermer d'ici laisserait l'aperçu du thème et de la langue appliqué) et quand la
+        // présentation du tutoriel est ouverte (rendue après, elle cacherait les Nouveautés).
+        if (
+          useSettings.getState().profile &&
+          useMarket.getState().canEdit &&
+          !settingsOpenRef.current &&
+          !useTutorial.getState().introOpen
+        ) {
+          useOnboarding.getState().openWhatsNew()
+        }
+      } else if (action.startsWith('auto-arrange:')) {
+        // Affichage → Ranger → <mode> : relayé au tableau ouvert (aucun effet sur l'accueil).
+        const mode = arrangeModeFromAction(action)
+        if (mode && boardRef.current) {
+          menuSeq.current += 1
+          setMenuSignal({ action: 'auto-arrange', mode, seq: menuSeq.current })
+        }
       } else if (action === 'import-trace') {
         void handleImport()
       } else if (action === 'import-csv') {
@@ -826,6 +953,20 @@ export default function App(): ReactElement {
           onOpen={(boardId) => void handleOpen(boardId)}
           onDelete={handleDelete}
           onOpenSettings={() => setSettingsOpen(true)}
+          onOpenMarket={marketAllowed ? () => useMarket.getState().openMarket() : undefined}
+          // v2.0 (T-0017) : bouton « Outils de recherche » et carte « Nouveau en 2.0 » ; jamais
+          // pour un visiteur (même droit que le Market). HomeScreen ne lit pas le store.
+          onOpenTools={marketAllowed ? () => void useOnboarding.getState().openWizard() : undefined}
+          toolsPending={toolsNotChosen}
+          newCard={
+            marketAllowed && newCardShown
+              ? {
+                  onChooseTools: () => void useOnboarding.getState().openWizard(),
+                  onWhatsNew: () => useOnboarding.getState().openWhatsNew(),
+                  onDismiss: () => useOnboarding.getState().dismissCard()
+                }
+              : undefined
+          }
         />
       )}
 
@@ -853,6 +994,14 @@ export default function App(): ReactElement {
       )}
 
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {/* Market (catalogue des add-ons et modules, création d'un module, environnement Python) :
+          monté ici pour s'ouvrir aussi depuis l'accueil, sans tableau. */}
+      {marketOpen && <MarketDialog />}
+      {/* v2.0 (T-0017) : assistant des outils de recherche et « Nouveautés 2.0 ». Montés sans
+          condition (chacun rend null s'il est fermé ; l'assistant aussi pour un visiteur), juste
+          après le Market pour passer au-dessus des Paramètres et du Market. */}
+      <OnboardingDialog />
+      <WhatsNewDialog canChooseTools={marketAllowed} />
       {updatePopup && (
         <UpdatePopup
           state={updatePopup.state}

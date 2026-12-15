@@ -1,0 +1,114 @@
+# market/ipwhois_geo/manifest.yaml
+# Module du Market COSINT : pays, ville approximative et operateur (fournisseur
+# d'acces ou hebergeur) d'une adresse IP, via le point d'acces gratuit et sans
+# cle de ipwho.is. Un nom d'hote est d'abord resolu par Google Public DNS.
+
+api_version: "1.0.0"
+slug: ipwhois_geo
+kind: domain
+version: "1.0.1"
+trust_tier: local
+name: "ipwho.is — IP geolocation and hosting provider"
+description: "Donne le pays, la ville approximative et le fournisseur d’accès ou hébergeur de l’adresse d’un domaine ou d’une adresse IP."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - domain
+
+scope:
+  domains:
+    - ipwho.is
+    - dns.google
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+legal_notice:
+  fr: |
+    Ce module interroge le point d’accès gratuit et sans clé de ipwho.is pour
+    une adresse IP publique (pays, ville approximative, opérateur du réseau).
+    Un nom d’hôte est d’abord résolu par l’API JSON de Google Public DNS.
+    L’adresse recherchée est transmise à ipwho.is ; la localisation obtenue
+    est indicative et ne désigne jamais une personne ni un domicile. Quota du
+    service : 1 000 requêtes par jour et par adresse cliente. Base légale :
+    intérêt légitime (RGPD art. 6.1.f). Respect des conditions de ipwhois.io,
+    de Google Public DNS et de robots.txt.
+  en: |
+    This module queries the free, keyless ipwho.is endpoint for a public IP
+    address (country, approximate city, network operator). A hostname is
+    first resolved through the Google Public DNS JSON API. The looked-up
+    address is sent to ipwho.is; the returned location is indicative and
+    never identifies a person or a home. Service quota: 1,000 requests per
+    day per client address. Legal basis: legitimate interest (GDPR art.
+    6.1.f). It respects the ipwhois.io terms, the Google Public DNS Terms
+    and robots.txt.
+
+legal:
+  tos_url: "https://ipwhois.io/documentation"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://ipwhois.io/documentation"
+  - "https://ipwho.is/"
+  - "https://developers.google.com/speed/public-dns/docs/doh/json"
+  - "https://dns.google/"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+    - "unusual traffic"
+    - "Rate limit exceeded"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - ip_address
+  - country
+  - country_name
+  - approx_location
+  - company
+  - isp
+  - asn
+  - domain
+  - coordinates
+  - timezone
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - ip
+  - geolocation
+  - hosting
+  - infrastructure

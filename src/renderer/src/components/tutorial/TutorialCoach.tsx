@@ -14,6 +14,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, GraduationCap, X } from 'lucide-react'
 import { t } from '@/i18n'
 import { TUTORIAL_STEPS, type TutorialScope } from '@/lib/tutorialSteps'
+import { tutorialTextParams } from '@/lib/tutorialParams'
+import { useShortcuts } from '@/store/shortcuts'
 import { useTutorial } from '@/store/tutorial'
 import { useToasts } from '@/store/toasts'
 import './tutorial.css'
@@ -94,6 +96,8 @@ export function TutorialCoach({ scope }: TutorialCoachProps): JSX.Element | null
   const prev = useTutorial((state) => state.prev)
   const stop = useTutorial((state) => state.stop)
   const pushToast = useToasts((state) => state.push)
+  // Raccourcis EFFECTIFS du poste : un texte d'étape ne cite jamais une touche en dur.
+  const overrides = useShortcuts((state) => state.overrides)
 
   const cardRef = useRef<HTMLDivElement>(null)
   const [target, setTarget] = useState<Box | null>(null)
@@ -196,7 +200,7 @@ export function TutorialCoach({ scope }: TutorialCoachProps): JSX.Element | null
         </div>
 
         <h3 className="tu-card__title">{t(step.titleKey)}</h3>
-        <p className="tu-card__text">{t(step.textKey)}</p>
+        <p className="tu-card__text">{t(step.textKey, tutorialTextParams(overrides))}</p>
 
         {offScope && (
           <p className="tu-card__nudge">

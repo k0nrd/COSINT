@@ -57,6 +57,7 @@ import { OfficeViewerBody } from './viewer/OfficeViewerBody'
 import { MediaViewerBody } from './viewer/MediaViewerBody'
 import { CodeViewerBody } from './viewer/CodeViewerBody'
 import type { ViewerBodyProps } from '@/components/nodes/preview/types'
+import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import './fileViewer.css'
 
 /** Éléments focalisables au clavier dans la visionneuse (piège à focus). */
@@ -108,7 +109,14 @@ export function FileViewer(): JSX.Element | null {
   // Changement de tableau : la visionneuse ne survit pas au démontage.
   useEffect(() => () => useFilePreview.getState().close(), [])
   if (!nodeId) return null
-  return <FileViewerDialog key={nodeId} nodeId={nodeId} onClose={close} />
+  // v2.0 (lot L4) — filet d'erreur : un fichier illisible affiche « Aperçu indisponible »
+  // (Fermer, Échap) au lieu de vider la fenêtre. L'effet de fermeture ci-dessus reste HORS
+  // du filet ; `resetKey` (et non `key`) efface l'erreur quand un autre fichier s'ouvre.
+  return (
+    <ErrorBoundary scope="viewer" resetKey={nodeId} onClose={close}>
+      <FileViewerDialog key={nodeId} nodeId={nodeId} onClose={close} />
+    </ErrorBoundary>
+  )
 }
 
 function FileViewerDialog({ nodeId, onClose }: { nodeId: string; onClose: () => void }): JSX.Element | null {

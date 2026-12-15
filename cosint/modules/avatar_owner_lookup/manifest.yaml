@@ -1,0 +1,113 @@
+# modules/avatar_owner_lookup/manifest.yaml
+# Module par defaut "image" : retrouve le compte proprietaire d'une URL
+# d'avatar GitHub (avatars.githubusercontent.com/u/{id}) ou Mastodon
+# (files.mastodon.social/accounts/avatars/...) en lisant l'identifiant inscrit
+# dans l'URL. Ce n'est PAS une recherche d'image inversee : l'image n'est
+# jamais telechargee et les CDN d'avatars ne sont jamais contactes.
+
+api_version: "1.0.0"
+slug: avatar_owner_lookup
+kind: image
+version: "1.0.0"
+trust_tier: bundled
+name: "Avatar URL Owner Lookup"
+description: "Retrouve le compte propriétaire d'une URL d'avatar GitHub ou Mastodon grâce à l'identifiant qu'elle contient (pas de recherche d'image inversée)."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - image
+
+scope:
+  domains:
+    - api.github.com
+    - mastodon.social
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module ne fait aucune recherche d'image inversée : il lit l'identifiant
+    de compte inscrit dans l'adresse d'un avatar GitHub ou Mastodon, puis
+    interroge l'API publique documentée de la plateforme concernée (GitHub
+    REST, Mastodon /api/v1/accounts) sans clé. Seules des informations de
+    profil publiées volontairement sont lues. Base légale : intérêt légitime
+    (RGPD art. 6.1.f). Respect des CGU des plateformes et de robots.txt.
+  en: |
+    This module performs no reverse-image search: it reads the account ID
+    embedded in a GitHub or Mastodon avatar URL, then queries that platform's
+    public, documented API (GitHub REST, Mastodon /api/v1/accounts) without a
+    key. Only voluntarily published profile information is read. Legal basis:
+    legitimate interest (GDPR art. 6.1.f). It respects the platforms' Terms
+    and robots.txt.
+
+legal:
+  tos_url: "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://docs.github.com/en/rest/users/users#get-a-user-using-their-id"
+  - "https://api.github.com/"
+  - "https://docs.joinmastodon.org/methods/accounts/#get"
+  - "https://mastodon.social/terms"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - username
+  - name
+  - display_name
+  - avatar_url
+  - website
+  - email
+  - company
+  - location
+  - created_at
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+robots_override: false
+
+tags:
+  - avatar
+  - github
+  - mastodon
+  - image

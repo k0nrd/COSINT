@@ -1,0 +1,1434 @@
+/*
+ * v2.0 (résultats soignés) — fiche de résultats sur le tableau (nd-results*, maquette
+ * Board.dc.html fiche 4) et fenêtre des résultats (rs-*, maquette Main.dc.html).
+ * Tout passe par les tokens (thèmes sombre + clair) : aucune couleur codée en dur. Les
+ * pastilles de site et les avatars sans photo prennent une TEINTE stable (rs-hue-0..7,
+ * calculée du nom du site) dont la saturation et la luminosité dépendent du thème, le
+ * texte restant celui du thème (--text).
+ */
+
+/* ——— Teintes des pastilles et des avatars à initiales ——— */
+/* Luminosité 30 % (et non 32) en sombre : la teinte la plus claire (72°) garde le texte
+   des initiales à ≥ 4,5:1 (test resultsContrast). */
+.rs-modal,
+.nd-results {
+  --rs-face-s: 36%;
+  --rs-face-l: 30%;
+}
+:root[data-theme='light'] .rs-modal,
+:root[data-theme='light'] .nd-results {
+  --rs-face-s: 50%;
+  --rs-face-l: 86%;
+}
+.rs-hue-0 {
+  --rs-h: 230deg;
+}
+.rs-hue-1 {
+  --rs-h: 325deg;
+}
+.rs-hue-2 {
+  --rs-h: 165deg;
+}
+.rs-hue-3 {
+  --rs-h: 262deg;
+}
+.rs-hue-4 {
+  --rs-h: 205deg;
+}
+.rs-hue-5 {
+  --rs-h: 28deg;
+}
+.rs-hue-6 {
+  --rs-h: 72deg;
+}
+.rs-hue-7 {
+  --rs-h: 355deg;
+}
+.rs-tile,
+.rs-avatar,
+.rs-face,
+.nd-results__face {
+  background: hsl(var(--rs-h, 220deg) var(--rs-face-s, 36%) var(--rs-face-l, 32%));
+  color: var(--text);
+}
+.rs-face img,
+.rs-avatar img,
+.nd-results__face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Nom, présentation et puces de nom écrits par le site (`dir="auto"`) : un texte arabe ou
+   hébreu garde l'ordre de son écriture (ponctuation au bon bout), mais reste calé à gauche
+   comme le reste de la fenêtre au lieu de flotter à l'autre bord d'une colonne large. */
+.rs-modal [dir='auto'] {
+  text-align: left;
+}
+
+/* Texte réservé aux lecteurs d'écran (explication d'un badge, libellé d'un champ). */
+.rs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Badge d'état (« Confirmé » / « À vérifier ») et pastille « Déjà sur le tableau » :
+   toujours du TEXTE, la couleur ne fait que le souligner. Texte « -strong » sur fond
+   « -soft » : ≥ 4,5:1 dans les deux thèmes (--success / --warn n'y arrivent pas en clair). */
+.rs-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.rs-pill--confirmed {
+  color: var(--success-strong);
+  background: var(--success-soft);
+}
+.rs-pill--toCheck {
+  color: var(--warn-strong);
+  background: var(--warn-soft);
+}
+.rs-pill--board {
+  color: var(--text-dim);
+  background: var(--panel-3);
+  font-weight: 500;
+}
+
+/* ——— Corps de la fiche sur le tableau ———
+   Hauteurs FIXES par partie : le rendu ne dépasse jamais resultsCardHeight(list)
+   (photos 30 · badges 22 · ligne « sur le tableau » 16 · barres 12 + 7 · aperçu 18 ·
+   bouton 38, parties séparées de 12 px). */
+.nd-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.nd-results__faces {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  min-width: 0;
+}
+.nd-results__stack {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.nd-results__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--node-bg);
+  font-size: 11px;
+  font-weight: 600;
+}
+.nd-results__face + .nd-results__face {
+  margin-left: -6px;
+}
+.nd-results__faces-count {
+  min-width: 0;
+  padding-left: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nd-results__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Fiche étroite (ancienne fiche de 260 px, polonais) : les badges se raccourcissent
+   proprement au lieu d'être coupés au milieu d'un mot. */
+.nd-results__badges .rs-pill {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nd-results__onboard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  height: 16px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-mute);
+}
+.nd-results__onboard > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nd-results__warn {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 3px;
+  color: var(--warn);
+  font-size: 10.5px;
+}
+.nd-results__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.nd-results__bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 28px;
+  align-items: center;
+  column-gap: 10px;
+  height: 12px;
+  font-size: 12px;
+  line-height: 12px;
+}
+.nd-results__bar-label {
+  color: color-mix(in srgb, var(--text) 82%, var(--text-dim));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nd-results__bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--panel-3);
+}
+.nd-results__bar > span {
+  display: block;
+  width: calc(var(--rs-bar, 0) * 100%);
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.nd-results__bar-count {
+  text-align: right;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.nd-results__preview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nd-results__preview li {
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nd-results__preview .nd-results__more {
+  color: var(--text-mute);
+}
+.nd-results__open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 38px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--primary);
+  color: var(--primary-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nd-results__open:hover {
+  background: var(--primary-hover);
+}
+.nd-results__open:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ——— Fenêtre des résultats ——— */
+/* Grande fenêtre, hauteur FIXE (elle ne saute pas quand une recherche ou un filtre réduit
+   la liste). Les marges autour suivent la place : presque bord à bord sur une petite
+   fenêtre (zoom 150 %, mise à l'échelle Windows : ~680 × 430 px CSS), plafonnée et
+   centrée sur un grand écran.
+   Le cadre est un conteneur de requêtes (`rs`, largeur ET hauteur) : chaque partie se
+   resserre selon la place réellement donnée à la fenêtre (voir « Fenêtre compacte »). */
+.cm-modal.rs-modal {
+  --rs-gx: clamp(8px, 4vw - 20px, 48px);
+  --rs-gy: clamp(8px, 4vh - 12px, 40px);
+  width: min(1500px, calc(100vw - 2 * var(--rs-gx)));
+  height: min(1180px, calc(100vh - 2 * var(--rs-gy)));
+  max-height: none;
+  overflow: hidden;
+  container: rs / size;
+}
+.rs-modal .cm-modal__header {
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rs-modal .cm-modal__heading {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.rs-modal .cm-modal__kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Deux lignes au plus : une cible très longue ne repousse pas toute la liste vers le bas
+   (le titre complet reste le nom accessible de la fenêtre). */
+.rs-modal .cm-modal__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.rs-title-rest {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+.rs-modal .cm-modal__subtitle {
+  font-size: 13px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.rs-modal .cm-modal__header > .cm-btn {
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.rs-modal .cm-modal__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+/* Le pied se replie (compteur et avis au-dessus, boutons à droite) au lieu de se
+   chevaucher quand la fenêtre est étroite. */
+.rs-modal .cm-modal__footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 22px;
+  background: var(--bg-elev);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.rs-modal :is(button, select, input):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.rs-grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Synthèse : photos de profil trouvées, noms affichés. */
+.rs-synth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 0 auto;
+  gap: var(--sp-5);
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.rs-synth__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.rs-synth__title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.rs-synth__count {
+  color: var(--text-mute);
+}
+.rs-synth__faces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.rs-face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg-elev);
+  font-size: 11px;
+  font-weight: 600;
+}
+.rs-synth__more {
+  padding: 3px 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+/* Noms affichés : une seule ligne qui défile de côté (bord droit fondu), à toutes les tailles :
+   la bande garde la même hauteur quel que soit le nombre de noms. */
+.rs-synth__names {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: -3px 0 -3px -3px;
+  padding: 3px 28px 3px 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+.rs-synth__names > * {
+  flex: 0 0 auto;
+}
+.rs-name-chip {
+  max-width: 240px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rs-name-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Barre de filtres et d'affichage : deux rangées.
+   (1) recherche · état · [espace] · (« masquer » sans catégories) · tri · Cartes/Liste —
+       se replie proprement si la place manque (« masquer », poussé à droite, passe dessous) ;
+   (2) catégories sur UNE ligne qui défile de côté (molette, clavier, pavé) · « masquer ». */
+.rs-toolbar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.rs-toolbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.rs-toolbar__row--filters {
+  flex-wrap: nowrap;
+}
+/* « Masquer » (rangée 1 sans catégories) + tri + Cartes/Liste : un bloc calé à droite,
+   qui passe en entier à la ligne suivante quand la place manque. */
+.rs-toolbar__view {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.rs-toolbar__row--filters > .rs-check {
+  flex: 0 0 auto;
+}
+.rs-search {
+  display: flex;
+  align-items: center;
+  flex: 0 1 220px;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 150px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--text-dim);
+}
+.rs-search:focus-within {
+  border-color: var(--border-focus);
+}
+.rs-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.rs-search input:focus-visible {
+  outline: none;
+}
+.rs-search input::placeholder {
+  color: var(--text-mute);
+}
+.rs-chips {
+  display: flex;
+  gap: 4px;
+}
+/* Catégories : une seule ligne, défilement horizontal (barre masquée, bord droit fondu
+   pour montrer qu'il y a une suite ; masque d'opacité : son #000 n'est jamais affiché).
+   Les marges négatives + rembourrage laissent la place
+   au contour de focus ; le rembourrage droit garde la dernière puce hors du fondu. */
+.rs-chips--scroll {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: nowrap;
+  margin: -4px 0 -4px -4px;
+  padding: 4px 28px 4px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+.rs-chips--scroll > .rs-chip {
+  flex: 0 0 auto;
+}
+.rs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.rs-chip:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.rs-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.rs-chip--round {
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+}
+/* Compteur atténué par une COULEUR de texte (≥ 4,5:1), pas par l'opacité : 75 % de
+   --text-dim tombait à 3,6:1 en thème clair. */
+.rs-chip__count {
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+.rs-chip[aria-pressed='true'] .rs-chip__count {
+  color: var(--text-dim);
+}
+.rs-check,
+.rs-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rs-check__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rs-check input,
+.rs-pick input,
+.rs-td--pick input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.rs-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.rs-sort select {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+/* Bascule Cartes / Liste. */
+.rs-seg {
+  display: inline-flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+}
+.rs-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rs-seg__btn + .rs-seg__btn {
+  border-left: 1px solid var(--border-strong);
+}
+.rs-seg__btn:hover {
+  color: var(--text);
+}
+.rs-seg__btn[aria-pressed='true'] {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.rs-modal .rs-seg__btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Zone défilante (cartes ou liste) et vues vides. */
+.rs-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 22px;
+  background: var(--panel);
+}
+.rs-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 48px;
+  color: var(--text-dim);
+  font-size: 14px;
+  text-align: center;
+}
+.rs-empty p {
+  margin: 0;
+}
+
+/* Boutons communs aux cartes et à la liste. */
+.rs-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--primary);
+  color: var(--primary-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rs-open:hover {
+  background: var(--primary-hover);
+}
+.rs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.rs-icon-btn:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.rs-icon-btn--bare {
+  width: 28px;
+  height: 28px;
+  border-color: transparent;
+}
+.rs-onboard {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.rs-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-md);
+  font-size: 11px;
+  font-weight: 700;
+}
+.rs-tile--sm {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+.rs-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.rs-avatar--lg {
+  width: 46px;
+  height: 46px;
+  font-size: 15px;
+}
+.rs-avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+.rs-avatar--empty {
+  box-sizing: border-box;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-mute);
+}
+
+/* ——— Format « Cartes » ——— */
+/* Autant de colonnes que la largeur en tient (cartes de 300 px au moins, jamais plus
+   larges que la zone : une colonne pleine largeur en dernier recours). */
+.rs-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-content: start;
+  gap: 12px;
+}
+/* Rendu sauté hors écran (500 cartes sans virtualisation ni dépendance) : taille
+   d'attente connue d'avance, puis taille réelle retenue (`auto`). */
+.rs-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel-2);
+}
+.rs-card--picked {
+  border-color: var(--accent);
+}
+.rs-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rs-card__site {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-card__cat {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-card__who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.rs-card__names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rs-card__name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-card__name--generic {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.rs-card__handle {
+  font-size: 12px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-card__handle--lone {
+  font-size: 13px;
+  color: var(--text);
+}
+.rs-card__nopreview {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.rs-card__bio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 82%, var(--text-dim));
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.rs-card__details {
+  font-size: 12px;
+  color: var(--text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-card__generic {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.rs-card__url {
+  font-size: 12px;
+  color: var(--text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Carte étroite : « Déjà sur le tableau » + voir (ou « Sur le tableau ») passe à la ligne,
+   calé à droite, au lieu d'être rogné par le bord de la carte. */
+.rs-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  min-width: 0;
+  margin-top: auto;
+}
+.rs-card__actions > .rs-onboard,
+.rs-card__actions > .rs-pick {
+  margin-left: auto;
+}
+
+/* ——— Format « Liste » ———
+   Jamais de défilement horizontal : quand la fenêtre rétrécit, les colonnes se resserrent,
+   puis la colonne Catégorie rejoint la cellule Site (sous le nom) et « Ouvrir » devient une
+   icône (le bouton garde son nom accessible). Site, Profil, État et le lien restent. */
+.rs-table {
+  width: 100%;
+  table-layout: fixed;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.rs-th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 36px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-th:first-child {
+  border-top-left-radius: var(--r-lg);
+}
+.rs-th:last-child {
+  border-top-right-radius: var(--r-lg);
+}
+/* Colonnes de la maquette : 50 · 190 · reste · 150 · 120 · 170 (case : 50 et non 44, le
+   bouton « voir » de 32 px d'une ligne déjà sur le tableau y tient sans être rogné). */
+.rs-th--pick {
+  width: 50px;
+  padding-left: 12px;
+}
+.rs-th--site {
+  width: 190px;
+}
+.rs-th--cat {
+  width: 150px;
+}
+.rs-th--badge {
+  width: 120px;
+}
+.rs-th--link {
+  width: 170px;
+}
+/* Pas de `content-visibility` sur une ligne de tableau : la propriété ne s'applique pas à
+   un <tr> (vérifié : rendu non sauté). Les lignes restent légères et mémoïsées. */
+.rs-row {
+  background: transparent;
+}
+.rs-row:hover .rs-td {
+  background: var(--panel-2);
+}
+.rs-row--picked .rs-td,
+.rs-row--picked:hover .rs-td {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.rs-td {
+  height: 52px;
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  overflow: hidden;
+}
+.rs-row:last-child .rs-td {
+  border-bottom: 0;
+}
+.rs-td.rs-td--pick {
+  padding-right: 6px;
+  padding-left: 12px;
+}
+.rs-td--dim {
+  color: var(--text-dim);
+}
+/* Badge d'une colonne étroite (« Do sprawdzenia ») : abrégé plutôt que rogné. */
+.rs-td .rs-pill {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.rs-site {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rs-site__text,
+.rs-profile__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rs-site__name,
+.rs-profile__name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-site__note,
+.rs-profile__sub {
+  font-size: 12px;
+  color: var(--text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-site__note {
+  font-size: 11px;
+}
+/* Sous-ligne de la cellule Site : catégorie (seulement sans sa colonne) · « Déjà sur le tableau ». */
+.rs-site__sub {
+  display: flex;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+.rs-site__sub:empty {
+  display: none;
+}
+.rs-site__cat {
+  display: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rs-site__sub .rs-site__note {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.rs-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.rs-profile--none {
+  gap: 4px;
+}
+.rs-profile__handle {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.rs-linkcell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rs-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* ——— Pied : sélection, avis, actions ———
+   EN LIGNE (retour à la ligne si besoin) : à la taille minimale de la fenêtre, un
+   compteur et trois avis empilés prenaient la hauteur d'une rangée de cartes. */
+.rs-foot {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sp-4);
+  row-gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.rs-foot__readonly {
+  font-size: 12px;
+}
+.rs-notice {
+  font-size: 12px;
+  color: var(--warn);
+}
+/* Avis informatifs : chacun sur sa ligne (boîte transparente) ; en fenêtre basse, une
+   seule ligne abrégée (voir « Fenêtre compacte »). */
+.rs-foot__notices {
+  display: contents;
+}
+.rs-notice--action {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.rs-foot__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  margin-left: auto;
+}
+.rs-btn {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rs-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+.rs-btn--primary {
+  padding: 0 16px;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.rs-btn--primary:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+.rs-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ——— Fenêtre compacte ———
+   Requêtes sur la taille RÉELLE de la fenêtre des résultats (conteneur `rs`), pas sur
+   l'écran : zoom (Ctrl +/−) et mise à l'échelle de Windows sont compris d'office.
+   - largeur < 880 : « Trier par » et les libellés Cartes / Liste ne restent que pour les
+     lecteurs d'écran (icônes seules, infobulle) ;
+   - largeur < 900 / 700 : colonnes de la liste resserrées puis fusionnées ;
+   - hauteur < 700 ou largeur < 760 : en-tête sur deux lignes (titre ; outil · résumé,
+     abrégé avec le texte complet en infobulle), synthèse en UNE rangée (photos
+     superposées, noms qui défilent de côté), barre, pied et cartes resserrés — à 1024 × 640
+     il reste près de deux rangées de cartes. */
+@container rs (max-width: 879px) {
+  .rs-sort__label,
+  .rs-seg__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .rs-seg__btn {
+    justify-content: center;
+    width: 34px;
+    padding: 0;
+  }
+}
+
+@container rs (max-width: 1099px) {
+  .rs-th--site {
+    width: 170px;
+  }
+  .rs-th--cat {
+    width: 130px;
+  }
+  .rs-th--link {
+    width: 140px;
+  }
+}
+@container rs (max-width: 899px) {
+  .rs-th--cat,
+  .rs-td--cat {
+    display: none;
+  }
+  .rs-site__cat {
+    display: block;
+  }
+  .rs-site__cat + .rs-site__note::before {
+    content: '·' / '';
+    margin: 0 5px;
+  }
+  .rs-th--link {
+    width: 84px;
+  }
+  .rs-link__text {
+    display: none;
+  }
+  .rs-link {
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+  }
+}
+@container rs (max-width: 699px) {
+  .rs-th--site {
+    width: 140px;
+  }
+  .rs-th--badge {
+    width: 116px;
+  }
+}
+
+@container rs (max-height: 699px) or (max-width: 759px) {
+  /* En-tête : titre sur une ligne, puis « OUTIL | résumé daté » sur une ligne. */
+  .rs-modal .cm-modal__header {
+    align-items: center;
+    gap: var(--sp-3);
+    padding: 10px 14px 9px;
+  }
+  .rs-modal .cm-modal__heading {
+    display: grid;
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);
+    grid-template-areas:
+      'title title'
+      'kicker sub';
+    align-items: baseline;
+    row-gap: 2px;
+  }
+  .rs-modal .cm-modal__title {
+    grid-area: title;
+    -webkit-line-clamp: 1;
+    font-size: 18px;
+  }
+  .rs-modal .cm-modal__kicker {
+    grid-area: kicker;
+    margin-right: 8px;
+    padding-right: 8px;
+    border-right: 1px solid var(--border-strong);
+    font-size: 10.5px;
+  }
+  .rs-modal .cm-modal__subtitle {
+    grid-area: sub;
+    min-width: 0;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rs-modal .cm-modal__header > .cm-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Synthèse : une seule rangée — photos superposées, puis les noms qui défilent de côté. */
+  .rs-synth {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 14px;
+  }
+  .rs-synth__col {
+    flex-direction: row;
+    align-items: center;
+  }
+  .rs-synth__col--photos {
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+  .rs-synth__col--names {
+    flex: 1 1 0;
+  }
+  .rs-synth__col + .rs-synth__col {
+    padding-left: 14px;
+    border-left: 1px solid var(--border);
+  }
+  .rs-synth__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .rs-synth__faces {
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 2px;
+  }
+  .rs-face {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+  .rs-face + .rs-face {
+    margin-left: -7px;
+  }
+  .rs-synth__faces > .rs-synth__more {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+  .rs-synth__names {
+    flex: 1 1 0;
+  }
+  .rs-name-chip {
+    max-width: 200px;
+  }
+
+  /* Barre, zone des résultats, cartes et pied resserrés. */
+  .rs-toolbar {
+    gap: 6px;
+    padding: 8px 14px;
+  }
+  .rs-search,
+  .rs-chip,
+  .rs-sort select {
+    height: 30px;
+  }
+  .rs-seg__btn {
+    height: 28px;
+  }
+  .rs-chip {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .rs-scroll {
+    padding: 12px 14px;
+  }
+  .rs-cards {
+    gap: 10px;
+  }
+  .rs-card {
+    gap: 8px;
+    padding: 12px;
+  }
+  .rs-modal .cm-modal__footer {
+    padding: 8px 14px;
+  }
+  .rs-foot__notices {
+    display: block;
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--warn);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rs-foot__notices > .rs-notice + .rs-notice::before {
+    content: '·' / '';
+    margin: 0 6px;
+  }
+  .rs-btn {
+    height: 32px;
+  }
+}
+/* Très basse (fenêtre minimale zoomée à 150 % : ~680 × 430) : la synthèse se replie
+   entièrement pour laisser une carte entière visible ; ses photos et ses noms restent
+   dans les cartes, et la recherche fait ce que faisaient les puces de noms. */
+@container rs (max-height: 469px) {
+  .rs-synth {
+    display: none;
+  }
+}
+@container rs (max-width: 759px) {
+  .rs-search {
+    flex: 1 1 150px;
+    min-width: 130px;
+  }
+  .rs-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+}
+
+/* ——— Panneau Détails : bloc d'une fiche de résultats ——— */
+.bd-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--sp-3);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.bd-results__notice {
+  color: var(--warn);
+}

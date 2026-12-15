@@ -1,0 +1,82 @@
+{
+ "status": {
+  "code": 0,
+  "name": "OK"
+ },
+ "them": [
+  {
+   "id": "23260c2ce19420f97b58d7d95b68ca00",
+   "basics": {
+    "username": "chris",
+    "username_cased": "chris",
+    "ctime": 1391653108,
+    "mtime": 1624468589,
+    "status": 0
+   },
+   "profile": {
+    "full_name": "Chris Coyne",
+    "location": "Maine",
+    "bio": "Previously worked on 🔐 Keybase, 😻OkCupid, 📘SparkNotes, and some random other junk. I love making things."
+   },
+   "proofs_summary": {
+    "all": [
+     {
+      "proof_type": "twitter",
+      "nametag": "malgorithms",
+      "state": 1,
+      "service_url": "https://twitter.com/malgorithms",
+      "proof_url": "https://twitter.com/malgorithms/status/433640580220874754",
+      "presentation_group": "twitter",
+      "presentation_tag": "tweet"
+     },
+     {
+      "proof_type": "github",
+      "nametag": "malgorithms",
+      "state": 1,
+      "service_url": "https://github.com/malgorithms",
+      "proof_url": "https://gist.github.com/2d5bed094c6429c63f21",
+      "presentation_group": "github",
+      "presentation_tag": "gist"
+     },
+     {
+      "proof_type": "reddit",
+      "nametag": "malgorithms",
+      "state": 1,
+      "service_url": "https://reddit.com/user/malgorithms",
+      "proof_url": "https://www.reddit.com/r/KeybaseProofs/comments/7qsbzv/my_keybase_proof_redditmalgorithms_keybasechris/",
+      "presentation_group": "reddit",
+      "presentation_tag": "post"
+     },
+     {
+      "proof_type": "hackernews",
+      "nametag": "malgorithms",
+      "state": 1,
+      "service_url": "https://news.ycombinator.com/user?id=malgorithms",
+      "proof_url": "https://news.ycombinator.com/user?id=malgorithms",
+      "presentation_group": "hackernews",
+      "presentation_tag": "profile"
+     },
+     {
+      "proof_type": "dns",
+      "nametag": "chriscoyne.com",
+      "state": 1,
+      "service_url": "http://chriscoyne.com",
+      "proof_url": "https://keybase.io/chris/sigchain#dbf530c689d2f3af60c5b11341d5eb2ad229995d6ef39dfd1661962d088a75ec0f",
+      "presentation_group": "web:chriscoyne.com",
+      "presentation_tag": "dns"
+     },
+     {
+      "proof_type": "generic_web_site",
+      "nametag": "chriscoyne.com",
+      "state": 1,
+      "service_url": "https://chriscoyne.com",
+      "proof_url": "https://chriscoyne.com/keybase.txt",
+      "presentation_group": "web:chriscoyne.com",
+      "presentation_tag": "https"
+     }
+    ],
+    "has_web": true
+   }
+  }
+ ]
+}

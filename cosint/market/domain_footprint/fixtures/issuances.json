@@ -1,0 +1,25 @@
+[
+  {
+    "id": "1001",
+    "dns_names": ["*.example.org", "example.org", "www.example.org"],
+    "not_before": "2026-01-10T00:00:00Z",
+    "not_after": "2026-04-10T00:00:00Z",
+    "revoked": false
+  },
+  {
+    "id": "1002",
+    "dns_names": ["Mail.Example.org", "vpn.example.org.", "shop.example.net", "notexample.org"],
+    "not_before": "2026-03-01T00:00:00Z",
+    "not_after": "2026-06-01T00:00:00Z",
+    "revoked": false
+  },
+  {
+    "id": "1003",
+    "dns_names": ["*.dev.example.org", "mail.example.org", "bad name.example.org", 42],
+    "not_before": "2026-06-15T00:00:00Z",
+    "not_after": "2026-09-15T00:00:00Z",
+    "revoked": false
+  },
+  "not an object",
+  {"id": "1004", "dns_names": "api.example.org"}
+]

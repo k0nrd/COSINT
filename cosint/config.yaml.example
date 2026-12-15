@@ -1,0 +1,29 @@
+# cosint v2 — configuration utilisateur.
+# A copier en config.yaml puis editer. Jamais commit (voir .gitignore).
+
+# Liste des modules autorises (slug). Vide = tous les modules decouverts.
+# Pour desactiver un module, l'ajouter a ~/.config/universal-lookup/modules.toml
+# sous [disabled].
+modules:
+  enabled: []
+  disabled: []
+
+# Rate limits globaux (en complement du per_domain declare par chaque module).
+rate:
+  global_rps: 5.0
+  http_timeout_s: 10.0
+  global_timeout_s: 120.0
+
+# Cache (v0.2 : in-memory only, SQLite planifie v0.3).
+cache:
+  enabled: true
+  ttl_hours: 24
+
+# User-Agent envoye sur toutes les requetes defensive (overrides interdits
+# cote module).
+user_agent: "cosint/0.4.1 (+https://github.com/k0nrd/COSINT)"  # informatif : fixe par le moteur
+
+# Logs.
+logging:
+  level: "INFO"
+  file: null  # ex: "~/.local/share/cosint/cosint.log"

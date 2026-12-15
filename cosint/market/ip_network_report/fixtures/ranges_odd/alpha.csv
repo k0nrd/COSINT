@@ -1,0 +1,7 @@
+cidr,provider,service
+8.8.0.0/16,Alpha Cloud,
+8.8.8.0/24,Alpha Cloud,compute · eu-west
+8.8.8.0/24,Alpha Cloud,
+pas-un-reseau,Alpha Cloud,x
+8.8.8.0/25,Autre,usurpe
+2001:4860::/32,Alpha Cloud,ipv6

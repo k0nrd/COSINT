@@ -1,0 +1,79 @@
+# Manifeste de module cosint (api_version 1.0.0).
+# Genere le $today par `cosint module new` pour le slug "$slug".
+# Toute modification doit repasser `cosint module lint <dossier>`.
+# Les valeurs saisies par l'auteur sont des chaines JSON (sous-ensemble sur de YAML).
+
+api_version: "1.0.0"
+slug: "$slug"
+kind: "$kind"
+version: "0.1.0"
+name: $name_json
+description: $description_json
+license: "$license"
+
+author:
+  name: $author_name_json
+  $author_contact_key: $author_contact_json
+
+targets:
+$targets_yaml
+
+scope:
+  domains:
+    - $domain_json
+  auth: "none"
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 1
+  backoff_on_429: "exponential"
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: $legal_fr_json
+  en: $legal_en_json
+
+legal:
+  tos_url: $site_url_json
+  robots_checked_at: "${today}T00:00:00Z"
+  robots_policy: "strict"
+  data_categories:
+    - "public_profile"
+  pii_level: "low"
+  gdpr_lawful_basis: "legitimate_interest"
+  retention_hint_days: 30
+
+data_sources:
+  - $site_url_json
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "cf-chl-bypass"
+    - "Just a moment"
+    - "challenge-platform"
+    - "captcha"
+  headers_contains:
+    server: "cloudflare"
+
+probe:
+  hit: "fixtures/hit.html"
+  miss: "fixtures/miss.html"
+  blocked: "fixtures/cf_challenge.html"
+
+pii_classes:
+  - "profile_url"
+
+config_schema: []
+
+log_fields:
+  - "event"
+  - "status"
+  - "url"
+
+dependencies: []
+
+tags:
+  - "$kind"
+  - "generated"

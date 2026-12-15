@@ -1,0 +1,119 @@
+# modules/gravatar_profile/manifest.yaml
+# Profil Gravatar public associe a une adresse e-mail.
+# L'adresse est hachee localement (SHA-256) : seule l'empreinte est envoyee.
+# 1) api.gravatar.com/v3/profiles/{hash} (API REST documentee, sans cle,
+#    100 requetes/heure) ; 2) repli gravatar.com/avatar/{hash}?d=404.
+
+api_version: "1.0.0"
+slug: gravatar_profile
+kind: email
+version: "1.0.0"
+trust_tier: bundled
+name: "Gravatar Public Profile"
+description: "Profil Gravatar public associé à un e-mail (empreinte SHA-256) : nom, avatar, comptes vérifiés, employeur, localisation."
+license: MIT
+runtime: async
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - email
+
+scope:
+  domains:
+    - api.gravatar.com
+    - gravatar.com
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.2
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+# Exception robots.txt documentee (tier bundled uniquement) :
+# api.gravatar.com/robots.txt contient "Disallow: /v3/" sous le commentaire
+# "# Do not allow indexing most API endpoints". La regle vise les robots
+# d'indexation ; l'API Profiles est documentee par Gravatar pour un usage
+# programmatique non authentifie. Voir legal.robots_exceptions.
+robots_override: true
+
+legal_notice:
+  fr: |
+    Ce module calcule localement l'empreinte SHA-256 de l'adresse e-mail et
+    interroge l'API publique et documentée Gravatar (Profiles REST API v3),
+    utilisable sans clé dans la limite de 100 requêtes par heure ; l'adresse
+    elle-même n'est jamais transmise. Seul un profil que le titulaire a rendu
+    public est renvoyé. Base légale : intérêt légitime (RGPD art. 6.1.f).
+    Respect des CGU Gravatar ; exception robots.txt documentée (la règle vise
+    l'indexation, pas l'usage API documenté).
+  en: |
+    This module computes the SHA-256 hash of the email locally and queries
+    Gravatar's public, documented Profiles REST API v3, usable without a key
+    within 100 requests per hour; the address itself is never sent. Only a
+    profile the owner made public is returned. Legal basis: legitimate
+    interest (GDPR art. 6.1.f). It respects the Gravatar Terms; documented
+    robots.txt exception (the rule targets indexing, not documented API use).
+
+legal:
+  tos_url: "https://gravatar.com/tos"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions:
+    - "api.gravatar.com /v3/profiles: documented public REST API (docs.gravatar.com), robots rule targets indexing"
+  data_categories:
+    - public_profile
+    - email_to_identity_link
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://docs.gravatar.com/api/profiles/rest-api/"
+  - "https://docs.gravatar.com/api/avatars/images/"
+  - "https://api.gravatar.com/v3/openapi"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - display_name
+  - avatar_url
+  - username
+  - company
+  - job_title
+  - location
+  - bio
+  - website
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - gravatar
+  - email
+  - avatar
+  - profile

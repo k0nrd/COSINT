@@ -102,6 +102,19 @@
   font-weight: 600;
   line-height: 15px;
   pointer-events: none;
+  /* v2.0 : « Photo de profil » peut dépasser une petite vignette → coupé proprement. */
+  max-width: calc(100% - 6px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* v2.0 — rôle sur le nœud : photo de profil et bannière en étiquette neutre (la
+   couverture garde l'accent). */
+.bd-gallery__role--avatar,
+.bd-gallery__role--banner {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 .bd-gallery__actions {
   display: flex;
@@ -180,6 +193,12 @@
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+}
+/* v2.0 — photo de profil / bannière : étiquette neutre, comme sur les vignettes. */
+.bd-lightbox__role--avatar,
+.bd-lightbox__role--banner {
+  background: var(--panel-3);
+  color: var(--text);
 }
 .bd-lightbox__stage {
   position: relative;

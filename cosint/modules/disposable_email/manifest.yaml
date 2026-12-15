@@ -1,0 +1,102 @@
+# modules/disposable_email/manifest.yaml
+# Module par defaut COSINT 2.0 — verification HORS LIGNE du domaine d'un e-mail
+# contre la liste publique CC0 disposable-email-domains (embarquee dans data/).
+# scope.domains contient un hote factice (github.com) exige par le schema :
+# le module n'appelle JAMAIS ctx.http_session.
+
+api_version: "1.0.0"
+slug: disposable_email
+kind: email
+version: "1.0.0"
+trust_tier: bundled
+name: "Disposable Email Domain Check"
+description: "Indique hors ligne si le domaine d'un e-mail appartient à un service d'adresses jetables connu (liste publique CC0)."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - email
+  - domain
+
+scope:
+  domains:
+    - github.com
+  auth: none
+  reads_only: true
+offline: true
+
+rate:
+  per_domain_rps: 2.0
+  burst: 5
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module fonctionne entièrement hors ligne : il compare le domaine de
+    l'adresse à une liste publique de domaines d'e-mails jetables (domaine
+    public, CC0), embarquée et mise à jour à chaque version. Aucune requête
+    réseau, aucun tiers contacté, aucune donnée transmise. Base légale :
+    intérêt légitime (RGPD art. 6.1.f) ; données publiques.
+  en: |
+    This module runs entirely offline: it compares the address's domain with
+    a public list of disposable email domains (public domain, CC0), bundled
+    and refreshed at each release. No network request, no third party
+    contacted, no data sent. Legal basis: legitimate interest (GDPR art.
+    6.1.f); public data.
+
+legal:
+  tos_url: "https://github.com/disposable-email-domains/disposable-email-domains/blob/main/LICENSE.txt"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://github.com/disposable-email-domains/disposable-email-domains"
+
+# Donnees tierces embarquees (data/LICENSE.txt) ; `license` reste celle du code.
+data_license: "CC0-1.0"
+data_attribution:
+  fr: "Liste des domaines jetables : projet disposable-email-domains, versée au domaine public (CC0 1.0). Source : https://github.com/disposable-email-domains/disposable-email-domains"
+  en: "Disposable domain list: disposable-email-domains project, dedicated to the public domain (CC0 1.0). Source: https://github.com/disposable-email-domains/disposable-email-domains"
+  pl: "Lista domen jednorazowych: projekt disposable-email-domains, przekazana do domeny publicznej (CC0 1.0). Źródło: https://github.com/disposable-email-domains/disposable-email-domains"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - domain
+  - disposable
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - email
+  - disposable
+  - offline

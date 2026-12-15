@@ -1,0 +1,193 @@
+{
+  "_embedded": {
+    "enheter": [
+      {
+        "_links": {
+          "self": {
+            "href": "https://data.brreg.no/enhetsregisteret/api/enheter/900000014"
+          }
+        },
+        "organisasjonsnummer": "900000014",
+        "navn": "COSINT PROBE AS",
+        "organisasjonsform": {
+          "kode": "AS",
+          "beskrivelse": "Aksjeselskap"
+        },
+        "forretningsadresse": {
+          "adresse": [
+            "Eksempelveien 1"
+          ],
+          "kommune": "OSLO",
+          "kommunenummer": "0301",
+          "land": "Norge",
+          "landkode": "NO",
+          "postnummer": "0001",
+          "poststed": "OSLO"
+        },
+        "postadresse": {
+          "adresse": [
+            "Postboks 1"
+          ],
+          "postnummer": "0001",
+          "poststed": "OSLO",
+          "land": "Norge"
+        },
+        "naeringskode1": {
+          "kode": "62.010",
+          "beskrivelse": "Programmeringstjenester"
+        },
+        "hjemmeside": "www.cosint-probe.example",
+        "telefon": "00 00 00 00",
+        "antallAnsatte": 12,
+        "konkurs": false,
+        "underAvvikling": false,
+        "underTvangsavviklingEllerTvangsopplosning": false,
+        "registreringsdatoEnhetsregisteret": "2001-02-03",
+        "stiftelsesdato": "2001-01-15"
+      },
+      {
+        "_links": {
+          "self": {
+            "href": "https://data.brreg.no/enhetsregisteret/api/enheter/900000022"
+          }
+        },
+        "organisasjonsnummer": "900000022",
+        "navn": "COSINT PROBE HOLDING AS",
+        "organisasjonsform": {
+          "kode": "AS",
+          "beskrivelse": "Aksjeselskap"
+        },
+        "forretningsadresse": {
+          "adresse": [
+            "Eksempelveien 1"
+          ],
+          "kommune": "BERGEN",
+          "kommunenummer": "0301",
+          "land": "Norge",
+          "landkode": "NO",
+          "postnummer": "0001",
+          "poststed": "BERGEN"
+        },
+        "postadresse": {
+          "adresse": [
+            "Postboks 1"
+          ],
+          "postnummer": "0001",
+          "poststed": "BERGEN",
+          "land": "Norge"
+        },
+        "naeringskode1": {
+          "kode": "62.010",
+          "beskrivelse": "Programmeringstjenester"
+        },
+        "hjemmeside": "www.cosint-probe.example",
+        "telefon": "00 00 00 00",
+        "antallAnsatte": 12,
+        "konkurs": false,
+        "underAvvikling": false,
+        "underTvangsavviklingEllerTvangsopplosning": false,
+        "registreringsdatoEnhetsregisteret": "2001-02-03",
+        "stiftelsesdato": "2001-01-15"
+      },
+      {
+        "_links": {
+          "self": {
+            "href": "https://data.brreg.no/enhetsregisteret/api/enheter/900000030"
+          }
+        },
+        "organisasjonsnummer": "900000030",
+        "navn": "COSINT PROBE KARI EKSEMPEL",
+        "organisasjonsform": {
+          "kode": "ENK",
+          "beskrivelse": "Enkeltpersonforetak"
+        },
+        "forretningsadresse": {
+          "adresse": [
+            "Eksempelveien 1"
+          ],
+          "kommune": "TROMSØ",
+          "kommunenummer": "0301",
+          "land": "Norge",
+          "landkode": "NO",
+          "postnummer": "0001",
+          "poststed": "TROMSØ"
+        },
+        "postadresse": {
+          "adresse": [
+            "Postboks 1"
+          ],
+          "postnummer": "0001",
+          "poststed": "TROMSØ",
+          "land": "Norge"
+        },
+        "naeringskode1": {
+          "kode": "62.010",
+          "beskrivelse": "Programmeringstjenester"
+        },
+        "hjemmeside": "www.cosint-probe.example",
+        "telefon": "00 00 00 00",
+        "antallAnsatte": 12,
+        "konkurs": false,
+        "underAvvikling": false,
+        "underTvangsavviklingEllerTvangsopplosning": false,
+        "registreringsdatoEnhetsregisteret": "2001-02-03",
+        "stiftelsesdato": "2001-01-15"
+      },
+      {
+        "_links": {
+          "self": {
+            "href": "https://data.brreg.no/enhetsregisteret/api/enheter/800000017"
+          }
+        },
+        "organisasjonsnummer": "800000017",
+        "navn": "ANNET FIRMA AS",
+        "organisasjonsform": {
+          "kode": "AS",
+          "beskrivelse": "Aksjeselskap"
+        },
+        "forretningsadresse": {
+          "adresse": [
+            "Eksempelveien 1"
+          ],
+          "kommune": "MOSS",
+          "kommunenummer": "0301",
+          "land": "Norge",
+          "landkode": "NO",
+          "postnummer": "0001",
+          "poststed": "MOSS"
+        },
+        "postadresse": {
+          "adresse": [
+            "Postboks 1"
+          ],
+          "postnummer": "0001",
+          "poststed": "MOSS",
+          "land": "Norge"
+        },
+        "naeringskode1": {
+          "kode": "62.010",
+          "beskrivelse": "Programmeringstjenester"
+        },
+        "hjemmeside": "www.cosint-probe.example",
+        "telefon": "00 00 00 00",
+        "antallAnsatte": 12,
+        "konkurs": false,
+        "underAvvikling": false,
+        "underTvangsavviklingEllerTvangsopplosning": false,
+        "registreringsdatoEnhetsregisteret": "2001-02-03",
+        "stiftelsesdato": "2001-01-15"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "https://data.brreg.no/enhetsregisteret/api/enheter?navn=cosint_probe&size=5"
+    }
+  },
+  "page": {
+    "number": 0,
+    "size": 5,
+    "totalElements": 4,
+    "totalPages": 1
+  }
+}

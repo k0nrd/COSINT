@@ -1,0 +1,13 @@
+{
+  "_comment": "Module HORS LIGNE : saisies qui ne doivent produire AUCUN Finding (non analysables ou impossibles selon le plan de numerotation).",
+  "inputs": [
+    "",
+    "   ",
+    "cosint_probe",
+    "not a phone",
+    "+999 123456",
+    "+",
+    "00",
+    "tel:"
+  ]
+}

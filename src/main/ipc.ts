@@ -5,12 +5,22 @@
  */
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
-import { readFile, stat, writeFile } from 'node:fs/promises'
+import { open, writeFile } from 'node:fs/promises'
 import { win32, join } from 'node:path'
 import { normalizeExternalUrl } from '../shared/url'
+import { orgProfileFilters, pngFilters, traceFilters } from './dialogText'
 import { checkServer, discoverServer, type DiscoveredServer } from './discovery'
 // §1 v1.9 : sortie d'image (presse-papiers vérifié, glisser vers l'extérieur).
 import { copyImagePayload } from './imageExport'
+import { mainLocale } from './locale'
+import { InFlight } from './windowsCore'
+
+/**
+ * v2.0 (plusieurs fenêtres) : en mode « 100 % local », chaque fenêtre cherche le serveur
+ * à son ouverture. Les balayages identiques en cours sont partagés — N fenêtres, UN
+ * seul balayage du réseau local.
+ */
+const discoveries = new InFlight<DiscoveredServer | null>()
 
 /** Taille maximale acceptée pour un fichier .trace importé (256 Mo). */
 const MAX_TRACE_BYTES = 256 * 1024 * 1024
@@ -51,17 +61,43 @@ function safeDefaultPath(defaultName: string, allowedExt: string[]): string {
   return join(app.getPath('documents'), base)
 }
 
-const TRACE_FILTERS = [
-  { name: 'Tableau COSINT', extensions: ['trace'] },
-  { name: 'JSON', extensions: ['json'] }
-]
+/**
+ * Lit un fichier choisi par l'utilisateur avec un plafond de taille, via UN SEUL
+ * descripteur : la taille est vérifiée par fstat sur le handle déjà ouvert puis
+ * lue sur ce même handle — pas de fenêtre « vérifier puis ouvrir » (TOCTOU) où
+ * le fichier pourrait être remplacé entre le contrôle et la lecture.
+ * Retourne 'too-large' si le plafond est dépassé ; lève en cas d'erreur d'E/S.
+ */
+async function readFileCapped(path: string, maxBytes: number): Promise<Buffer | 'too-large'> {
+  const handle = await open(path, 'r')
+  try {
+    // Taille vérifiée sur le descripteur ouvert (fstat) AVANT toute lecture.
+    const info = await handle.stat()
+    if (info.size > maxBytes) return 'too-large'
+    // Puis au plus maxBytes + 1 octets lus : un fichier qui grossit après le fstat
+    // est refusé sans jamais être chargé en entier en mémoire.
+    const chunks: Buffer[] = []
+    let total = 0
+    const chunkSize = Math.max(1, Math.min(maxBytes + 1, info.size + 1, 1024 * 1024))
+    while (total <= maxBytes) {
+      const chunk = Buffer.alloc(Math.min(chunkSize, maxBytes + 1 - total))
+      const { bytesRead } = await handle.read(chunk, 0, chunk.length, total)
+      if (bytesRead === 0) break
+      chunks.push(bytesRead === chunk.length ? chunk : chunk.subarray(0, bytesRead))
+      total += bytesRead
+    }
+    if (total > maxBytes) return 'too-large'
+    return Buffer.concat(chunks, total)
+  } finally {
+    await handle.close().catch(() => undefined)
+  }
+}
 
-const PNG_FILTERS = [{ name: 'Image PNG', extensions: ['png'] }]
+// v2.0 (T-0027) : les noms de filtre qui dépendent de la langue (tableau, PNG, profil
+// d'organisation) sont dans dialogText.ts et se lisent à l'ouverture du dialogue, pour
+// suivre un changement de langue. Les autres sont identiques dans toutes les langues.
 const MD_FILTERS = [{ name: 'Markdown', extensions: ['md'] }]
 const CSV_FILTERS = [{ name: 'CSV', extensions: ['csv'] }]
-const ORG_PROFILE_FILTERS = [
-  { name: "Profil d'organisation COSINT", extensions: ['cosint-org', 'json'] }
-]
 
 /**
  * Décode un buffer de CSV en détectant l'encodage par son BOM (§1 v1.7) : UTF-16 LE/BE
@@ -132,7 +168,8 @@ export function setupIpc(): void {
       const p = payload as { port?: unknown; expectedId?: unknown }
       if (typeof p?.port !== 'number' || typeof p?.expectedId !== 'string') return null
       try {
-        return await discoverServer(p.port, p.expectedId)
+        const { port, expectedId } = p as { port: number; expectedId: string }
+        return await discoveries.run(`${port}|${expectedId}`, () => discoverServer(port, expectedId))
       } catch {
         return null
       }
@@ -180,7 +217,7 @@ export function setupIpc(): void {
         const win = windowOf(event)
         const options = {
           defaultPath: safeDefaultPath(defaultName, ['trace', 'json']),
-          filters: TRACE_FILTERS
+          filters: traceFilters(mainLocale())
         }
         const result = win
           ? await dialog.showSaveDialog(win, options)
@@ -198,7 +235,7 @@ export function setupIpc(): void {
     let path: string | undefined
     try {
       const win = windowOf(event)
-      const options = { filters: TRACE_FILTERS, properties: ['openFile' as const] }
+      const options = { filters: traceFilters(mainLocale()), properties: ['openFile' as const] }
       const result = win
         ? await dialog.showOpenDialog(win, options)
         : await dialog.showOpenDialog(options)
@@ -208,10 +245,9 @@ export function setupIpc(): void {
       return { canceled: true }
     }
     try {
-      const info = await stat(path)
-      if (info.size > MAX_TRACE_BYTES) return { error: 'too-large' }
-      const json = await readFile(path, 'utf8')
-      return { json, path }
+      const buffer = await readFileCapped(path, MAX_TRACE_BYTES)
+      if (buffer === 'too-large') return { error: 'too-large' }
+      return { json: buffer.toString('utf8'), path }
     } catch {
       return { error: 'read' }
     }
@@ -237,7 +273,7 @@ export function setupIpc(): void {
         const win = windowOf(event)
         const options = {
           defaultPath: safeDefaultPath(defaultName, ['png']),
-          filters: PNG_FILTERS
+          filters: pngFilters(mainLocale())
         }
         const result = win
           ? await dialog.showSaveDialog(win, options)
@@ -290,9 +326,8 @@ export function setupIpc(): void {
       return { canceled: true }
     }
     try {
-      const info = await stat(path)
-      if (info.size > MAX_TRACE_BYTES) return { error: 'too-large' }
-      const buffer = await readFile(path)
+      const buffer = await readFileCapped(path, MAX_TRACE_BYTES)
+      if (buffer === 'too-large') return { error: 'too-large' }
       const { text, encoding } = decodeCsvBuffer(buffer)
       return { text, path, encoding }
     } catch {
@@ -316,7 +351,7 @@ export function setupIpc(): void {
         const win = windowOf(event)
         const options = {
           defaultPath: safeDefaultPath(defaultName, ['cosint-org', 'json']),
-          filters: ORG_PROFILE_FILTERS
+          filters: orgProfileFilters(mainLocale())
         }
         const result = win
           ? await dialog.showSaveDialog(win, options)
@@ -334,7 +369,10 @@ export function setupIpc(): void {
     let path: string | undefined
     try {
       const win = windowOf(event)
-      const options = { filters: ORG_PROFILE_FILTERS, properties: ['openFile' as const] }
+      const options = {
+        filters: orgProfileFilters(mainLocale()),
+        properties: ['openFile' as const]
+      }
       const result = win
         ? await dialog.showOpenDialog(win, options)
         : await dialog.showOpenDialog(options)
@@ -344,10 +382,9 @@ export function setupIpc(): void {
       return { canceled: true }
     }
     try {
-      const info = await stat(path)
-      if (info.size > MAX_ORG_PROFILE_BYTES) return { error: 'too-large' }
-      const json = await readFile(path, 'utf8')
-      return { json, path }
+      const buffer = await readFileCapped(path, MAX_ORG_PROFILE_BYTES)
+      if (buffer === 'too-large') return { error: 'too-large' }
+      return { json: buffer.toString('utf8'), path }
     } catch {
       return { error: 'read' }
     }

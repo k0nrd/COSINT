@@ -1,0 +1,85 @@
+/*
+ * v2.0 (lot L4) — écrans de repli du filet anti-plantage (ErrorBoundary.tsx, et le repli
+ * d'un nœud dans components/nodes/NodeGuard.tsx).
+ * Jetons de tokens.css uniquement : ils ont une valeur par défaut sur :root, le repli reste
+ * donc lisible même si le thème n'a pas encore été appliqué.
+ */
+
+.cm-crash {
+  color: var(--text);
+}
+.cm-crash__title {
+  margin: 0 0 var(--sp-2);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.cm-crash__body {
+  margin: 0 0 var(--sp-4);
+  line-height: 1.5;
+}
+.cm-crash__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.cm-crash__privacy {
+  margin: var(--sp-3) 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-mute);
+}
+
+/* Racine : toute la fenêtre. */
+.cm-crash--root {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5);
+  overflow: auto;
+  background: var(--bg);
+}
+.cm-crash__card {
+  width: min(520px, 100%);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+}
+
+/* Corps d'une fenêtre : un encart. */
+.cm-crash--panel {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+.cm-crash--panel .cm-crash__title {
+  font-size: 13px;
+}
+.cm-crash--panel .cm-crash__body {
+  margin-bottom: var(--sp-3);
+  color: var(--text-dim);
+}
+
+/* Visionneuse : petite fenêtre (classes cm-modal de base.css). */
+.cm-crash--viewer .cm-crash__body {
+  margin-bottom: 0;
+}
+
+/* Nœud illisible : cadre du nœud (nd-shell) en pointillés, texte centré. */
+.nd-shell.nd-crash {
+  --nd-border-style: dashed;
+  --nd-border-color: var(--danger);
+  align-items: center;
+  justify-content: center;
+}
+.nd-crash__label {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+}

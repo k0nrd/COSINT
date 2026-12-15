@@ -10,6 +10,13 @@ import { sanitizeLinkPresets, upsertLinkPreset, type LinkPresetDef } from '@/lib
 import type { OrgBranding } from '@/lib/orgProfile'
 import { LOCALES, type Locale } from '@/i18n'
 import { ICE_SERVERS } from '@/sync/network'
+import { isValidSlug, MODULE_LIMITS } from '@shared/cosintModules'
+import {
+  isOpsecNoticeHidden,
+  OPSEC_NOTICE_VERSION,
+  sanitizeOpsecAckAt,
+  sanitizeOpsecHiddenVersion
+} from '@shared/opsecNotice'
 
 /**
  * Serveurs de signalisation par défaut (v1.3, §1) — liste établie par TEST
@@ -18,8 +25,8 @@ import { ICE_SERVERS } from '@/sync/network'
  * (DNS inexistant, timeout ou 404), ce qui rendait toute connexion impossible.
  * Les URLs ci-dessous ont répondu au protocole y-webrtc (ping → pong) le
  * 2026-07-05. y-webrtc les utilise EN PARALLÈLE : il suffit qu'une seule
- * réponde. Elles ne voient passer que des identifiants dérivés (non
- * réversibles) et des messages chiffrés AES-GCM.
+ * réponde. Elles voient passer des identifiants dérivés du code de partage et
+ * des messages chiffrés AES-GCM.
  *
  * `y-webrtc.fly.dev` : seul serveur public répondant au ping y-webrtc (3/3
  * passes, ~500 ms). `y-webrtc-eu.fly.dev` : défaut du paquet y-webrtc,
@@ -42,19 +49,52 @@ export type ToolbarPosition = 'left' | 'right' | 'top' | 'bottom'
  *  - `standard` : mise en relation via les serveurs publics par défaut
  *    (signalisation y-webrtc + STUN Google/Cloudflare/Twilio), remplaçables par
  *    des adresses personnalisées. Convient au grand public.
- *  - `local`    : AUCUN service public n'est jamais contacté. Seules les adresses
- *    internes saisies par l'utilisateur sont utilisées ; sans adresse valide, les
- *    tableaux partagés restent HORS LIGNE (jamais de repli silencieux vers les
- *    serveurs publics). La vérification de mise à jour (GitHub) est coupée.
+ *  - `local`    : aucun serveur PUBLIC de mise en relation n'est contacté. Seules les
+ *    adresses internes saisies par l'utilisateur sont utilisées ; sans adresse valide,
+ *    les tableaux partagés restent HORS LIGNE (jamais de repli silencieux vers les
+ *    serveurs publics). La vérification de mise à jour (GitHub) reste active par
+ *    défaut (`localUpdateCheck`) ; l'utilisateur peut la décocher.
  *    Conçu pour les déploiements en réseau fermé (organisation, administration…).
  */
 export type NetworkMode = 'standard' | 'local'
+
+/** v2.0 : format de la fenêtre d'une fiche de résultats — tableau ou petites cartes. */
+export type ResultsViewMode = 'list' | 'cards'
+/** Format à la première ouverture : les cartes (lien lisible en entier, lecture en grille). */
+export const DEFAULT_RESULTS_VIEW: ResultsViewMode = 'cards'
+
+/** Format lu des réglages : toute valeur inconnue (absente, corrompue) → format par défaut. */
+export function sanitizeResultsViewMode(raw: unknown): ResultsViewMode {
+  return raw === 'list' || raw === 'cards' ? raw : DEFAULT_RESULTS_VIEW
+}
+
+/**
+ * v2.0 (T-0018) : version lue de la phrase d'information du journal — entier ≥ 0 ; toute
+ * autre valeur (absente, corrompue) → 0 = jamais lue.
+ */
+export function sanitizeLookupLogNoticeSeen(raw: unknown): number {
+  return typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 ? raw : 0
+}
 
 /** Mode de tri du sélecteur d'entités (§6bis). */
 export type EntitySort = 'category' | 'alpha'
 
 /** Nombre de types récents conservés dans le sélecteur d'entités (§6bis). */
 const RECENT_TYPES_MAX = 8
+
+/**
+ * v2.0 : nettoie la liste des modules désactivés (préférence locale) — slugs valides
+ * uniquement, sans doublon, bornée. Toute autre valeur (corrompue, héritée) → [].
+ */
+export function sanitizeDisabledModules(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const out: string[] = []
+  for (const slug of raw) {
+    if (out.length >= MODULE_LIMITS.maxModules) break
+    if (isValidSlug(slug) && !out.includes(slug)) out.push(slug)
+  }
+  return out
+}
 
 /**
  * Plateforme personnalisée (§2 v1.5) définie par l'utilisateur et mémorisée
@@ -108,6 +148,56 @@ interface SettingsState {
   /** §7 v1.9 : préréglages de lien nommés (relation, libellé, couleur, épaisseur, style,
    * extrémités, tracé, statut, côtés), mémorisés localement, dans l'ordre choisi. */
   linkPresets: LinkPresetDef[]
+  /** v2.0 : modules OSINT désactivés par l'utilisateur (slugs). Par défaut, tout module
+   * admis est actif ; un module désactivé n'est plus proposé au clic droit. */
+  disabledModules: string[]
+  /** v2.0 : contre-vérification automatique des résultats des add-ons qui la prennent en
+   * charge (Sherlock). Active par défaut ; désactivée, aucune requête de plus n'est faite. */
+  addonCounterCheck: boolean
+  setAddonCounterCheck: (enabled: boolean) => void
+  /**
+   * v2.0 : « Télécharger les photos de profil trouvées » (Paramètres, Réseau). Actif par
+   * défaut ; décoché, AUCUNE photo n'est demandée (les fiches gardent leurs initiales) et
+   * les téléchargements en cours de cette fenêtre sont interrompus. Sans effet en « 100 %
+   * local », qui ne télécharge jamais rien. Réglage persisté, donc commun aux fenêtres.
+   */
+  profilePhotos: boolean
+  setProfilePhotos: (enabled: boolean) => void
+  /** v2.0 : format choisi pour la fenêtre des résultats (liste ou cartes), par poste. */
+  resultsView: ResultsViewMode
+  setResultsView: (mode: ResultsViewMode) => void
+  /**
+   * v2.0 : rappel « adresse IP / VPN » avant une recherche en ligne. Version du texte pour
+   * laquelle « Ne plus afficher » a été coché (0 = jamais) : comparée à
+   * OPSEC_NOTICE_VERSION, le rappel revient donc si le texte change sur le fond.
+   */
+  opsecNoticeHiddenVersion: number
+  /**
+   * v2.0 : instant (ms) de la dernière acceptation du rappel (0 = jamais). Réglage
+   * persisté, donc commun à toutes les fenêtres : une acceptation vaut 12 heures partout.
+   */
+  opsecNoticeAckAt: number
+  setOpsecNoticeHiddenVersion: (version: number) => void
+  setOpsecNoticeAckAt: (at: number) => void
+  /**
+   * Rappel accepté : enregistre l'instant et, si `dontShow`, masque la version actuelle du
+   * texte — en UNE écriture (les autres fenêtres ne voient jamais un état intermédiaire).
+   */
+  acknowledgeOpsecNotice: (at: number, dontShow: boolean) => void
+  /**
+   * Case « Avertir avant une recherche en ligne » des Paramètres. Réactiver efface aussi
+   * la dernière acceptation (le rappel revient dès la prochaine recherche) ; sans effet
+   * si le réglage est déjà dans l'état demandé.
+   */
+  setOpsecNoticeEnabled: (enabled: boolean) => void
+  /**
+   * v2.0 (T-0018) : version du texte de la phrase d'information du journal des recherches
+   * déjà lue sur ce poste (0 = jamais). Comparée à LOOKUP_LOG_NOTICE_VERSION
+   * (lib/lookupLog.ts) : le bandeau du panneau et le toast de la première recherche inscrite
+   * reviennent si le texte change sur le fond. Champ ajouté sans changer `version` (11).
+   */
+  lookupLogNoticeSeen: number
+  setLookupLogNoticeSeen: (version: number) => void
   setProfile: (profile: UserProfile) => void
   setTheme: (theme: Theme) => void
   setToolbarPosition: (position: ToolbarPosition) => void
@@ -130,6 +220,8 @@ interface SettingsState {
   removeLinkPreset: (id: string) => void
   /** §7 v1.9 : remplace toute la liste (réordonner, dupliquer…) — re-nettoyée. */
   setLinkPresets: (presets: LinkPresetDef[]) => void
+  /** v2.0 : active / désactive un module (préférence locale, non partagée). */
+  setModuleEnabled: (slug: string, enabled: boolean) => void
 }
 
 /**
@@ -180,6 +272,34 @@ export const useSettings = create<SettingsState>()(
       entitySort: 'category',
       customPlatforms: [],
       linkPresets: [],
+      disabledModules: [],
+      addonCounterCheck: true,
+      setAddonCounterCheck: (addonCounterCheck) => set({ addonCounterCheck: addonCounterCheck !== false }),
+      profilePhotos: true,
+      setProfilePhotos: (profilePhotos) => set({ profilePhotos: profilePhotos !== false }),
+      resultsView: DEFAULT_RESULTS_VIEW,
+      setResultsView: (resultsView) => set({ resultsView: sanitizeResultsViewMode(resultsView) }),
+      opsecNoticeHiddenVersion: 0,
+      opsecNoticeAckAt: 0,
+      setOpsecNoticeHiddenVersion: (version) =>
+        set({ opsecNoticeHiddenVersion: sanitizeOpsecHiddenVersion(version) }),
+      // L'horloge est celle de l'appelant (injectable) : ici seule la forme est contrôlée ;
+      // une date dans le futur est écartée à la LECTURE (merge) et par shouldAskOpsec.
+      setOpsecNoticeAckAt: (at) =>
+        set({ opsecNoticeAckAt: sanitizeOpsecAckAt(at, Number.MAX_SAFE_INTEGER) }),
+      acknowledgeOpsecNotice: (at, dontShow) =>
+        set({
+          opsecNoticeAckAt: sanitizeOpsecAckAt(at, Number.MAX_SAFE_INTEGER),
+          ...(dontShow === true ? { opsecNoticeHiddenVersion: OPSEC_NOTICE_VERSION } : {})
+        }),
+      setOpsecNoticeEnabled: (enabled) =>
+        set((state) => {
+          const hidden = isOpsecNoticeHidden(state.opsecNoticeHiddenVersion)
+          if (enabled) return hidden ? { opsecNoticeHiddenVersion: 0, opsecNoticeAckAt: 0 } : {}
+          return hidden ? {} : { opsecNoticeHiddenVersion: OPSEC_NOTICE_VERSION }
+        }),
+      lookupLogNoticeSeen: 0,
+      setLookupLogNoticeSeen: (version) => set({ lookupLogNoticeSeen: sanitizeLookupLogNoticeSeen(version) }),
       setProfile: (profile) => set({ profile: normalizeProfile(profile) }),
       setTheme: (theme) => set({ theme }),
       setToolbarPosition: (toolbarPosition) => set({ toolbarPosition }),
@@ -235,16 +355,27 @@ export const useSettings = create<SettingsState>()(
         set((state) => ({
           linkPresets: state.linkPresets.filter((p) => p.id !== id)
         })),
-      setLinkPresets: (presets) => set({ linkPresets: sanitizeLinkPresets(presets) })
+      setLinkPresets: (presets) => set({ linkPresets: sanitizeLinkPresets(presets) }),
+      setModuleEnabled: (slug, enabled) =>
+        set((state) => ({
+          disabledModules: sanitizeDisabledModules(
+            enabled
+              ? state.disabledModules.filter((s) => s !== slug)
+              : [...state.disabledModules.filter((s) => s !== slug), slug]
+          )
+        }))
     }),
     {
       name: 'cosint:settings',
-      version: 9,
+      version: 11,
       // Migration des profils v1 (sans avatar/rôle/statut) + prefs §6bis + §2 v1.5
       // + réglages réseau v1.7.1 (mode, ICE, mise à jour) + langue & mise à jour locale v1.8.6
-      // + jeton d'accès & marque d'organisation v1.8.7 + découverte du serveur v1.8.9.
-      migrate: (persisted) => {
-        const state = persisted as Partial<SettingsState>
+      // + jeton d'accès & marque d'organisation v1.8.7 + découverte du serveur v1.8.9
+      // + modules désactivés v2.0 (version 10) + rappel OPSEC v2.0 (version 11).
+      migrate: (persisted, version) => {
+        const state = (
+          typeof persisted === 'object' && persisted !== null ? persisted : {}
+        ) as Partial<SettingsState>
         return {
           ...state,
           profile: normalizeProfile(state.profile ?? null),
@@ -278,7 +409,24 @@ export const useSettings = create<SettingsState>()(
             state.toolbarPosition === 'bottom'
               ? state.toolbarPosition
               : 'left',
-          linkPresets: sanitizeLinkPresets(state.linkPresets)
+          linkPresets: sanitizeLinkPresets(state.linkPresets),
+          // v2.0 : absent avant la version 10 → aucun module désactivé.
+          disabledModules: sanitizeDisabledModules(state.disabledModules),
+          // v2.0 : absent des réglages antérieurs → actif ; seul un refus explicite compte.
+          addonCounterCheck: state.addonCounterCheck !== false,
+          // v2.0 : photos de profil — absent des réglages antérieurs → actif ; seul un refus
+          // explicite (false) compte.
+          profilePhotos: state.profilePhotos !== false,
+          // v2.0 : absent des réglages antérieurs ou invalide → format par défaut.
+          resultsView: sanitizeResultsViewMode(state.resultsView),
+          // v2.0 (version 11) : rappel OPSEC — inconnu des versions antérieures → jamais
+          // masqué, jamais accepté (le rappel s'affiche à la première recherche en ligne).
+          opsecNoticeHiddenVersion:
+            version < 11 ? 0 : sanitizeOpsecHiddenVersion(state.opsecNoticeHiddenVersion),
+          opsecNoticeAckAt: version < 11 ? 0 : sanitizeOpsecAckAt(state.opsecNoticeAckAt, Date.now()),
+          // v2.0 (T-0018) : phrase d'information du journal — champ neuf, sans changer de
+          // version (absent → 0 : le bandeau s'affiche à la première ouverture du panneau).
+          lookupLogNoticeSeen: sanitizeLookupLogNoticeSeen(state.lookupLogNoticeSeen)
         } as SettingsState
       },
       // §7 v1.9 : les préréglages de lien sont RE-NETTOYÉS à CHAQUE chargement, pas
@@ -290,7 +438,22 @@ export const useSettings = create<SettingsState>()(
           typeof persisted === 'object' && persisted !== null
             ? (persisted as Partial<SettingsState>)
             : {}
-        return { ...current, ...state, linkPresets: sanitizeLinkPresets(state.linkPresets) }
+        return {
+          ...current,
+          ...state,
+          linkPresets: sanitizeLinkPresets(state.linkPresets),
+          disabledModules: sanitizeDisabledModules(state.disabledModules),
+          addonCounterCheck: state.addonCounterCheck !== false,
+          // Photos de profil : relu à chaque chargement (une autre fenêtre a pu le décocher).
+          profilePhotos: state.profilePhotos !== false,
+          resultsView: sanitizeResultsViewMode(state.resultsView),
+          // Rappel OPSEC : relu à CHAQUE chargement (y compris quand une autre fenêtre
+          // enregistre) — entier ≥ 0 ; une acceptation datée du futur vaut « jamais ».
+          opsecNoticeHiddenVersion: sanitizeOpsecHiddenVersion(state.opsecNoticeHiddenVersion),
+          opsecNoticeAckAt: sanitizeOpsecAckAt(state.opsecNoticeAckAt, Date.now()),
+          // Journal des recherches : relu à chaque chargement (une autre fenêtre a pu le valider).
+          lookupLogNoticeSeen: sanitizeLookupLogNoticeSeen(state.lookupLogNoticeSeen)
+        }
       }
     }
   )
@@ -416,10 +579,10 @@ export function effectiveNetworkConfig(settings: NetworkSettingsInput): Effectiv
   const customIce = parseIceServers(settings.customIceServers).servers
   if (settings.networkMode === 'local') {
     // GARANTIE du mode 100 % local : seules les adresses saisies sont utilisées pour la
-    // mise en relation (jamais les défauts publics). §5 v1.8.6 : la vérification de mise à
-    // jour reste COUPÉE par défaut, mais l'utilisateur peut l'activer explicitement
-    // (case « garder les mises à jour ») — c'est alors le SEUL service public contacté,
-    // et le récapitulatif le signale honnêtement.
+    // mise en relation (jamais les défauts publics). La vérification de mise à jour est
+    // ACTIVE par défaut depuis la v1.8.8 (`localUpdateCheck`, case « Garder les mises à
+    // jour activées ») — c'est alors le SEUL service public contacté, et le récapitulatif
+    // le signale honnêtement.
     const localUpdate = settings.localUpdateCheck === true
     return {
       mode: 'local',

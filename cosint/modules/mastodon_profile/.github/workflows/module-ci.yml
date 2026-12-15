@@ -1,0 +1,78 @@
+name: module-ci — mastodon_profile
+
+on:
+  push:
+    paths:
+      - "modules/mastodon_profile/**"
+      - ".github/workflows/module-ci.yml"
+  pull_request:
+    paths:
+      - "modules/mastodon_profile/**"
+      - ".github/workflows/module-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: module-ci-mastodon_profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-probe:
+    name: lint + probe sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: true
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install universal-lookup
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Guard — pas de yaml.load unsafe
+        run: |
+          set -euo pipefail
+          if grep -rEn 'yaml\.load\s*\(' core/ modules/ \
+             | grep -v 'yaml\.load\s*\([^,]*,[^)]*SafeLoader' ; then
+            echo "::error::yaml.load unsafe detected"
+            exit 1
+          fi
+      - name: Phase 1+2 — manifest + AST denylist
+        run: python -I -m core.linter modules/mastodon_profile
+      - name: Phase 3 — signature check
+        run: universal-lookup module check modules/mastodon_profile --no-live-probe
+        env:
+          UNIVERSAL_LOOKUP_MIN_TRUST_TIER: community
+      - name: Phase 4 — probe sandbox
+        run: universal-lookup module check modules/mastodon_profile
+        env:
+          UNIVERSAL_LOOKUP_SANDBOX_STRICT: "1"
+          VCR_RECORD_MODE: none
+          UNIVERSAL_LOOKUP_NET_DENY: "1"
+      - name: Tests obligatoires + additionnels
+        run: pytest -q modules/mastodon_profile/tests
+        env:
+          VCR_RECORD_MODE: none
+          UNIVERSAL_LOOKUP_NET_DENY: "1"
+      - name: Audit secrets (detect-secrets)
+        run: |
+          python -m pip install detect-secrets
+          detect-secrets scan modules/mastodon_profile \
+            --exclude-files 'modules/mastodon_profile/tests/cassettes/.*' \
+            | python -c "import json,sys; d=json.load(sys.stdin); assert not d.get('results',{}), d['results']"
+      - name: Upload artefact probe si echec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-logs-${{ matrix.python-version }}
+          path: |
+            .universal-lookup/probe/*.log
+            .universal-lookup/probe/*.json

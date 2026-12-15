@@ -82,7 +82,7 @@ export function DiagnosticsPanel({
         ) : (
           <Globe size={13} aria-hidden="true" />
         )}
-        <span>{networkMode === 'local' ? t('diag.modeLocal') : t('diag.modeStandard')}</span>
+        <span>{networkMode === 'local' ? t('diag.modeLocal2') : t('diag.modeStandard')}</span>
       </p>
       {staleServers.length > 0 && (
         <p className="bd-diag-netmode bd-diag-netmode--warn" role="alert">
@@ -93,7 +93,7 @@ export function DiagnosticsPanel({
 
       {/* Serveurs de signalisation */}
       <h3 className="bd-diag-section">{t('diag.signalingTitle')}</h3>
-      <p className="cm-hint">{t('diag.signalingHint')}</p>
+      <p className="cm-hint">{t('diag.signalingHint2')}</p>
       {connection.signaling.length === 0 ? (
         <p className="bd-diag-empty">{t('diag.noSignaling')}</p>
       ) : (

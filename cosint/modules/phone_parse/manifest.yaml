@@ -1,0 +1,148 @@
+# modules/phone_parse/manifest.yaml
+# Rapport HORS LIGNE sur un numero de telephone : bibliotheque libre
+# libphonenumber (portage Python `phonenumbers`, Apache-2.0) et, pour le plan
+# francais, donnees ARCEP embarquees dans data/ (Licence Ouverte).
+# Aucune requete reseau (`offline: true`) : scope.domains ne contient qu'un
+# hote substitut exige par le schema (jamais contacte).
+# Nom affiche : « Rapport sur un numéro de téléphone (hors ligne) » /
+# "Phone number report (offline)".
+
+api_version: "1.0.0"
+slug: phone_parse
+kind: phone
+version: "1.1.0"
+trust_tier: bundled
+name: "Phone number report (offline)"
+description: "Rapport sur un numéro de téléphone (hors ligne) : formats, validité, pays, type de ligne, fuseau horaire et, pour la France, attributaire d'origine de la tranche (données ARCEP embarquées) et catégorie d'usage (résumé rédigé par COSINT)."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - phone
+
+scope:
+  domains:
+    - github.com
+  auth: none
+  reads_only: true
+
+# Le module n'envoie rien : pas d'avertissement OPSEC, et le linter refuse
+# toute reference au client HTTP (A070).
+offline: true
+
+rate:
+  per_domain_rps: 2.0
+  burst: 5
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Hors ligne : aucune requête ne quitte votre poste, votre adresse IP
+    n'est vue par personne. Le module déduit du seul numéro son format, son
+    pays, sa zone, son type de ligne et son fuseau horaire grâce à la
+    bibliothèque libre libphonenumber (Apache-2.0). Pour un numéro du plan
+    français, il ajoute ce que publie l'ARCEP (fichiers embarqués, Licence
+    Ouverte) : l'attributaire d'origine de la tranche et la date
+    d'attribution. La catégorie d'usage de la tranche n'est pas un fichier
+    de l'ARCEP : c'est un résumé rédigé par COSINT d'après le site de
+    l'ARCEP. Ces informations décrivent une tranche de numéros, jamais une
+    personne ; la portabilité n'est pas visible, l'opérateur actuel peut
+    donc être différent. Aucun service tiers, aucun annuaire inversé. Base
+    légale : intérêt légitime (RGPD art. 6.1.f) ; métadonnées publiques du
+    plan de numérotation.
+  en: |
+    Offline: no request leaves your computer, nobody sees your IP address.
+    From the number alone the module derives its format, country, area,
+    line type and time zone using the open-source libphonenumber library
+    (Apache-2.0). For a number of the French numbering plan it adds what
+    ARCEP publishes (bundled files, Licence Ouverte / Open Licence): the
+    original holder of the range and the allocation date. The usage
+    category of the range is not an ARCEP file: it is a summary written by
+    COSINT from ARCEP's website. These facts describe a range of numbers,
+    never a person; number porting is not visible, so the current operator
+    may differ. No third-party service, no reverse directory. Legal basis:
+    legitimate interest (GDPR art. 6.1.f); public numbering-plan metadata.
+
+legal:
+  tos_url: "https://github.com/daviddrysdale/python-phonenumbers/blob/dev/LICENSE"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://github.com/daviddrysdale/python-phonenumbers"
+  - "https://github.com/google/libphonenumber"
+  - "https://www.data.gouv.fr/datasets/ressources-en-numerotation-telephonique"
+  - "https://www.data.gouv.fr/datasets/identifiants-de-communications-electroniques"
+
+# Donnees tierces embarquees (data/NOTICE.md) ; `license` reste celle du code.
+# Les deux fichiers et leurs dates sont ceux de data/dataset.lock.json (tranches :
+# MAJNUM.csv ; noms d'attributaires : identifiants_CE.csv) : un test les compare.
+data_license: "Licence Ouverte 1.0 (Etalab)"
+data_attribution:
+  fr: "Source : ARCEP, fichier du 2026-11-06 (MAJNUM.csv) et fichier du 2026-11-13 (identifiants_CE.csv), Licence Ouverte. Données réduites par COSINT : préfixe, code et nom de l'attributaire, territoire, date d'attribution."
+  en: "Source: ARCEP, files dated 2026-11-06 (MAJNUM.csv) and 2026-11-13 (identifiants_CE.csv), Licence Ouverte (Open Licence). Data reduced by COSINT: prefix, holder code and name, territory, allocation date."
+  pl: "Źródło: ARCEP, pliki z dnia 2026-11-06 (MAJNUM.csv) i 2026-11-13 (identifiants_CE.csv), Licence Ouverte (Otwarta Licencja). Dane ograniczone przez COSINT: prefiks, kod i nazwa posiadacza, terytorium, data przydziału."
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - phone
+  - international_format
+  - valid
+  - country
+  - country_code
+  - location
+  - carrier
+  - line_type
+  - timezone
+  - national_format
+  - invalid_reason
+  - shared_calling_code
+  - portability
+  - number_scope
+  - short_number
+  - range_operator
+  - range_allocated_on
+  - range_territory
+  - range_status
+  - usage_category
+  - data_date
+
+config_schema:
+  - default_region
+
+log_fields:
+  - event
+  - status
+  - target_hash
+
+dependencies:
+  - "phonenumbers>=9.0.43"
+python_requires: ">=3.11"
+
+tags:
+  - phone
+  - libphonenumber
+  - arcep
+  - offline

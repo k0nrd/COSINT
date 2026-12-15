@@ -1,7 +1,7 @@
 /** Barre supérieure du tableau : retour, titre éditable, recherche, annuler/rétablir,
  * état de connexion, présence, partage, export, paramètres. */
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Download, Home, Redo2, Search, Settings, Share2, Undo2 } from 'lucide-react'
+import { ChevronRight, Download, Home, Redo2, ScrollText, Search, Settings, Share2, Undo2 } from 'lucide-react'
 import type { AccessMode, PresenceAvatar, PresenceState, UserStatus } from '@/types'
 import type { ConnectionDiagnostics } from '@/sync/network'
 import { t } from '@/i18n'
@@ -42,6 +42,11 @@ interface TopBarProps {
   onRedo: () => void
   canUndo: boolean
   canRedo: boolean
+  /**
+   * v2.0 (T-0018) — ouvre le journal des recherches. Facultatif : sans elle, pas de bouton
+   * (BoardView ne la donne qu'aux éditeurs et à l'admin ; un visiteur ne voit pas le journal).
+   */
+  onOpenLookupLog?: () => void
 }
 
 export function TopBar({
@@ -69,7 +74,8 @@ export function TopBar({
   onUndo,
   onRedo,
   canUndo,
-  canRedo
+  canRedo,
+  onOpenLookupLog
 }: TopBarProps): JSX.Element {
   // Brouillon local du titre : le CRDT n'est écrit qu'au blur/Entrée.
   const [draft, setDraft] = useState(title)
@@ -178,6 +184,19 @@ export function TopBar({
             </button>
           </div>
         )}
+        {/* v2.0 (T-0018) — journal des recherches : dans les deux vues (tableau et
+            chronologie), éditeurs et admin seulement (prop absente pour un visiteur). */}
+        {onOpenLookupLog && (
+          <button
+            type="button"
+            className="cm-btn cm-btn--ghost cm-btn--icon"
+            onClick={onOpenLookupLog}
+            title={t('journal.toolbar')}
+            aria-label={t('journal.toolbar')}
+          >
+            <ScrollText size={16} />
+          </button>
+        )}
         <StatusBar
           connection={connection}
           onOpenDiagnostics={onOpenDiagnostics}
@@ -186,14 +205,17 @@ export function TopBar({
         />
         <PresenceList others={others} self={self} />
         {!solo && <AccessIndicator mode={accessMode} onClick={onShare} />}
+        {/* T-0038 — sur fenêtre étroite (fort zoom), le libellé disparaît (board.css) et le
+            bouton reste une icône : le nom accessible est donc posé à part, identique au libellé. */}
         <button
-          className="cm-btn cm-btn--primary"
+          className="cm-btn cm-btn--primary bd-topbar__share"
           onClick={onShare}
           title={t('share.title')}
+          aria-label={t('toolbar.share')}
           data-tut="share"
         >
           <Share2 size={15} />
-          {t('toolbar.share')}
+          <span className="bd-topbar__share-label">{t('toolbar.share')}</span>
         </button>
         <div className="bd-menu-wrap" ref={menuRef}>
           <button

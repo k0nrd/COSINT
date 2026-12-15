@@ -1,0 +1,21 @@
+{
+  "comment": "email_footprint — fournisseurs dont la documentation officielle dit que plusieurs ecritures menent a la meme boite. Ecrit par COSINT, licence MIT. Une regle sans doc_url (page du fournisseur lui-meme) n'est pas appliquee. Seuls les domaines listes sont concernes : un domaine d'organisation heberge chez le meme fournisseur ne l'est pas.",
+  "providers": [
+    {
+      "provider": "Gmail",
+      "domains": ["gmail.com"],
+      "rules": [
+        {
+          "kind": "ignore_dots",
+          "doc_url": "https://support.google.com/mail/answer/7436150",
+          "read_on": "2026-11-22"
+        },
+        {
+          "kind": "plus_tag",
+          "doc_url": "https://support.google.com/a/users/answer/9282734",
+          "read_on": "2026-11-22"
+        }
+      ]
+    }
+  ]
+}

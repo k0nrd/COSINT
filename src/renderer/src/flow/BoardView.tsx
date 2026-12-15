@@ -95,6 +95,9 @@ import {
   serializeTrace
 } from '@/lib/serialization'
 import { buildSourceReport } from '@/lib/sourceReport'
+// v2.0 (T-0018, L10) : journal des recherches (purges surveillées, exports, case du .trace).
+import { readLookupLogState, watchLookupLogPurge, type LookupLogView } from '@/lib/lookupLog'
+import { buildLookupLogMarkdown, exportLookupLogCsv } from '@/lib/lookupLogExport'
 import { renderBoardToPng } from '@/lib/exportPng'
 import type { BoardHandle } from '@/sync/BoardDoc'
 import {
@@ -154,12 +157,20 @@ import {
   updateEdge,
   updateNode,
   // §7 v1.9 : application d'un préréglage de lien (lot, une transaction).
-  applyEdgePreset
+  applyEdgePreset,
+  // v2.0 (résultats regroupés) : sortie de lignes d'une fiche de résultats.
+  applyResultPromotion
 } from '@/sync/boardOps'
+import { readAllEdges as readDocEdges, readAllNodes as readDocNodes, readMeta } from '@/sync/model'
+import { promoteResultItems } from '@/lib/resultLists'
+import { RESULT_PROMOTE_MAX_NODES, resultListFileRefs } from '@/lib/resultListModel'
+import { ResultsDialog } from '@/components/modules/results/ResultsDialog'
+import { LookupLogPanel } from '@/components/modules/LookupLogPanel'
+import { OpsecNoticeDialog } from '@/components/modules/OpsecNoticeDialog'
 import { useBoards } from '@/store/boards'
 import { useToasts } from '@/store/toasts'
-import { useShortcuts, bindingToActionMap } from '@/store/shortcuts'
-import { bindingFromEvent } from '@/lib/shortcuts'
+import { useShortcuts, bindingToActionMap, effectiveBinding } from '@/store/shortcuts'
+import { bindingFromEvent, formatBinding } from '@/lib/shortcuts'
 import { logSync } from '@/store/syncLog'
 import { nodeTypes } from '@/components/nodes'
 import { edgeTypes } from '@/components/edges'
@@ -167,6 +178,7 @@ import { TopBar } from '@/components/board/TopBar'
 import { Toolbar } from '@/components/board/Toolbar'
 import { BoardFooter } from '@/components/board/BoardFooter'
 import { DiagnosticsPanel } from '@/components/board/DiagnosticsPanel'
+import { TraceExportDialog } from '@/components/board/TraceExportDialog'
 import { ShareDialog } from '@/components/board/ShareDialog'
 import { SearchBar } from '@/components/board/SearchBar'
 import { FilterBar } from '@/components/board/FilterBar'
@@ -192,9 +204,32 @@ import { SelectionContextMenu } from './SelectionContextMenu'
 import { attachEntityImageFiles, entityIdAtPoint, pickAndAttachEntityImages } from './entityImageActions'
 import { entityImageFileRefs, isInlineImageRef, pruneUnavailableImages } from '@/lib/entityImages'
 import { EntityLightbox } from '@/components/board/EntityLightbox'
+// v2.0 : menu d'une image d'entité (clic droit : ouvrir, copier, enregistrer, « Afficher comme »).
+import { copyEntityImage, saveEntityImage } from './entityImageActions'
+import { entityImageDisplayOf } from '@/lib/entityImages'
+import { entityImageSaveName } from '@/components/board/EntityGallery'
+import { useEntityLightbox } from '@/store/entityLightbox'
+import { EntityImageMenu } from './EntityImageMenu'
 // §5 v1.9 (aperçu) : aperçu des fichiers (taille initiale selon le type, visionneuse).
 import { detectPreviewKind, fileGridPosition, initialFileNodeSize } from '@/lib/filePreview'
 import { FileViewer } from '@/components/board/FileViewer'
+// v2.0 : modules OSINT (clic droit, exécution ; gestion dans le Market) et rangement automatique.
+import { useMarket } from '@/store/market'
+import { ModuleRunsIndicator } from '@/components/modules/ModuleRunsIndicator'
+import { useModuleRuns } from './useModuleRuns'
+import { useAutoArrange } from './useAutoArrange'
+import {
+  canUndoOrClosePreview,
+  countArrangeCandidates,
+  keepSearchFocus,
+  shortcutBlockedByFocus,
+  undoOrClosePreview,
+  type SearchFocus
+} from './arrangeRun'
+import { reinjectedMeasure } from './nodeMeasure'
+import { ArrangeConfirmDialog } from '@/components/board/ArrangeConfirmDialog'
+import { ArrangePreviewBar, ArrangePreviewLayer } from '@/components/board/ArrangePreview'
+import type { ArrangeModeId } from '@shared/arrangeModes'
 import './canvas.css'
 
 /**
@@ -252,6 +287,8 @@ export function profileToPresence(profile: UserProfile): PresenceUser {
 export type BoardMenuSignal =
   | { action: 'export-trace' | 'export-png' | 'export-csv'; seq: number }
   | { action: 'import-csv'; seq: number; csvText: string; encoding?: string }
+  /** Menu Affichage → Ranger → <mode>. */
+  | { action: 'auto-arrange'; seq: number; mode: ArrangeModeId }
 
 export interface BoardViewProps {
   handle: BoardHandle
@@ -312,6 +349,17 @@ function distanceToSegment(
 function toFileName(title: string, extension: string): string {
   const base = title.trim().replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'tableau'
   return `${base}.${extension}`
+}
+
+/**
+ * v2.0 (T-0018, L10) — nom proposé des exports du journal des recherches :
+ * `journal-AAAA-MM-JJ` (date locale), SANS le titre du tableau : il nomme souvent la personne
+ * visée, et Windows garde les noms de fichier en historique (Q10).
+ */
+function lookupLogFileName(extension: string, now: number = Date.now()): string {
+  const date = new Date(now)
+  const pad = (value: number): string => String(value).padStart(2, '0')
+  return `journal-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.${extension}`
 }
 
 function BoardCanvas({
@@ -383,18 +431,38 @@ function BoardCanvas({
   }, [others, roles, meta.adminId, profile])
 
   // Filtre de réception (§6) : révoque les modifications distantes non autorisées.
-  // Installé uniquement quand le tableau est connecté (provider présent).
-  useEffect(() => installRoleGuard(handle), [handle])
+  // Installé uniquement quand le tableau est connecté (provider présent). v2.0 (T-0018) :
+  // l'identifiant local dit si CE poste peut restaurer une entrée du journal supprimée à tort.
+  useEffect(() => installRoleGuard(handle, profile.userId), [handle, profile.userId])
+  // v2.0 (T-0018) : purges du journal des recherches — compaction de la base locale quand
+  // l'époque monte ; sur le poste de l'admin, suppression des entrées d'époque ancienne.
+  useEffect(() => watchLookupLogPurge(handle, profile.userId), [handle, profile.userId])
+  // v2.0 (T-0018) : un tableau SOLO sans admin déclaré (`adminId` vide) devient celui de son
+  // seul utilisateur, comme generateShare le fait avant le premier partage. Sinon il reste
+  // éditeur : ses recherches sont inscrites au journal, mais il n'a jamais « Purger… ».
+  // Pile du Ctrl+Z vidée aussitôt : un Ctrl+Z rendrait `adminId` vide. Elle ne contient rien
+  // à ce moment (montage, chargement IndexedDB non suivi) ; aux montages suivants, `adminId`
+  // n'est plus vide et rien n'est fait. Jamais pour un tableau connecté (`solo` faux).
+  useEffect(() => {
+    if (!solo || profile.userId === '' || readMeta(handle.doc).adminId !== '') return
+    transferAdmin(handle, profile.userId)
+    handle.undo.clear()
+  }, [handle, profile.userId, solo])
 
   // Notification discrète du changement de rôle à chaud (§6). Le premier rôle
   // observé ne déclenche rien (montage) ; seuls les changements le font.
+  // v2.0 (T-0018) : sur un tableau solo, seul ce poste peut se rendre admin (effet ci-dessus,
+  // ou generateShare) : ce passage-là n'est pas annoncé. Jugé ici, et non en avançant
+  // `previousRole` dans l'effet ci-dessus : sous StrictMode, cet effet est rejoué avec l'ancien
+  // rôle et annoncerait « Éditeur », puis « Admin ».
   const previousRole = useRef(role)
   useEffect(() => {
     if (previousRole.current !== role) {
       previousRole.current = role
+      if (solo && role === 'admin') return
       pushToast(t('role.changed', { role: t(`role.${role}`) }), 'info')
     }
-  }, [role, pushToast])
+  }, [role, pushToast, solo])
 
   // ——— États éphémères locaux ———
   const [selectedNodeIds, setSelectedNodeIds] = useState<ReadonlySet<string>>(new Set())
@@ -418,6 +486,12 @@ function BoardCanvas({
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
   const [sourcesOpen, setSourcesOpen] = useState(false)
   const [legendOpen, setLegendOpen] = useState(false)
+  // Market : monté par App, hors du tableau — le rôle lui est publié ici (un visiteur n'y
+  // installe ni ne supprime rien) et rendu à « éditeur » en quittant le tableau.
+  useEffect(() => {
+    useMarket.getState().setCanEdit(canEdit)
+    return () => useMarket.getState().setCanEdit(true)
+  }, [canEdit])
   const [connecting, setConnecting] = useState(false)
   // Position (coordonnées canvas) où créer l'entité choisie dans le sélecteur ;
   // null = sélecteur fermé.
@@ -464,6 +538,15 @@ function BoardCanvas({
     /** §1 v1.9 (copie d'image) : nœud image visé par un clic droit (Copier / Enregistrer). */
     imageNodeId?: string
   } | null>(null)
+  // v2.0 : menu d'une image d'entité (clic droit sur la photo de profil, la bannière, la
+  // couverture ou une vignette du panneau Détails) ; null = fermé.
+  const [imageMenu, setImageMenu] = useState<{
+    nodeId: string
+    hash: string
+    screenX: number
+    screenY: number
+  } | null>(null)
+  const closeImageMenu = useCallback(() => setImageMenu(null), [])
   // Presse-style de la pipette (§4) : style copié en attente d'application.
   const [copiedStyle, setCopiedStyle] = useState<EntityStyle | null>(null)
   // §1 v1.7 : texte CSV à importer (assistant ouvert) ; null = fermé.
@@ -474,6 +557,16 @@ function BoardCanvas({
     | { kind: 'edges'; columns: Array<CsvColumn<BoardEdgeData>> }
     | null
   >(null)
+  // v2.0 (T-0018, L10) : journal des recherches, et fenêtre de l'export .trace avec la case
+  // « Inclure le journal » (null = fermée). Éditeurs et admin seulement : un visiteur ne voit
+  // que le tableau et la chronologie. Rôle perdu en direct → les deux se ferment.
+  const [lookupLogOpen, setLookupLogOpen] = useState(false)
+  const [traceExport, setTraceExport] = useState<{ count: number; omitted: number } | null>(null)
+  useEffect(() => {
+    if (canEdit) return
+    setLookupLogOpen(false)
+    setTraceExport(null)
+  }, [canEdit])
   // §4 v1.7 : vue courante — canvas ou chronologie (frise).
   const [view, setView] = useState<'canvas' | 'timeline'>('canvas')
 
@@ -783,7 +876,10 @@ function BoardCanvas({
       // Métadonnées de type/source : libellé traduit du type d'entité ; type,
       // fiabilité et crédibilité d'une source (nom de la source = title/content déjà).
       let extra = ''
-      if (node.kind === 'entity' && node.entityType) extra = resolveTypeLabel(node.entityType, customTypeMapValue)
+      if (node.kind === 'entity' && node.results) {
+        // v2.0 — fiche de résultats : ses lignes sont cherchées (« github » la fait ressortir).
+        extra = node.results.items.map((item) => `${item.site} ${item.title}`).join(' ')
+      } else if (node.kind === 'entity' && node.entityType) extra = resolveTypeLabel(node.entityType, customTypeMapValue)
       else if (node.kind === 'source') {
         extra = `${t(`sourceType.${node.sourceType}` as never)} ${node.reliability ?? ''} ${node.credibility ?? ''}`
       }
@@ -914,7 +1010,12 @@ function BoardCanvas({
         // On lit la mesure sur le nœud INTERNE (`getInternalNode`) : `getNode`
         // renverrait le userNode qu'on a nous-mêmes passé (sans `measured` en mode
         // contrôlé) — le report serait alors un no-op.
-        const measured = reactFlow.getInternalNode(board.id)?.measured
+        //
+        // Zone (Q5 (a), constat U-2) : on reporte sa taille STOCKÉE, pas la mesure
+        // interne, périmée après un agrandissement venu d'ailleurs (pair, Ctrl+Y) :
+        // sinon la zone n'est pas montée quand la vue ne montre que la partie
+        // ajoutée, et l'export PNG la rogne. Voir `reinjectedMeasure`.
+        const measured = reinjectedMeasure(board, reactFlow.getInternalNode(board.id)?.measured)
         return {
           id: board.id,
           type: board.kind,
@@ -1639,6 +1740,21 @@ function BoardCanvas({
           }
         }
       }
+      // v2.0 — photos de profil des lignes des fiches de résultats : APRÈS toutes les
+      // pièces jointes et galeries, avec le budget restant. Décoratives (la fenêtre retombe
+      // sur les initiales), elles ne sont jamais annoncées comme « images non copiées ».
+      for (const node of nodes) {
+        if (!node.results) continue
+        for (const hash of resultListFileRefs(node.results)) {
+          if (seenHashes.has(hash)) continue
+          const status = readFileStatus(handle.doc, hash)
+          if (status.status === 'complete' && status.dataUrl.length <= budget) {
+            files.push({ hash, dataUrl: status.dataUrl })
+            seenHashes.add(hash)
+            budget -= status.dataUrl.length
+          }
+        }
+      }
       lastClipSkippedImages = skippedImages.size
       return buildClip(nodes, edges, files, newId())
     }
@@ -1955,8 +2071,13 @@ function BoardCanvas({
       const flow = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY })
       // §2 v1.9 (galerie) : des images déposées SUR une entité s'attachent à sa galerie
       // (au lieu de créer des nœuds image) ; sur le fond du canvas, rien ne change.
-      const dropEntityId =
+      const dropTargetId =
         canEdit && images.length > 0 ? entityIdAtPoint(event.clientX, event.clientY) : null
+      // v2.0 — une fiche de résultats n'a pas de galerie : dépôt traité comme sur le fond.
+      const dropEntityId =
+        dropTargetId !== null && boardNodesRef.current.some((node) => node.id === dropTargetId && node.results)
+          ? null
+          : dropTargetId
       if (dropEntityId) void attachEntityImageFiles(handle, dropEntityId, images, author)
       // Plusieurs fichiers déposés d'un coup : disposés en grille (sinon empilés).
       const placed = dropEntityId ? others : [...images, ...others]
@@ -2136,6 +2257,122 @@ function BoardCanvas({
     [handle, imageBytesUnavailable]
   )
 
+  // ——— v2.0 : rangement automatique « Ranger ▾ » (7 modes, un seul Ctrl+Z). ———
+  // T-0019 : aperçu avant d'appliquer (fantômes + barre Appliquer / Annuler, plus bas).
+  const { arrange, pendingConfirm, resolveConfirm, preview: arrangePreview, applyPreview, cancelPreview } =
+    useAutoArrange({
+      handle,
+      author,
+      canEdit,
+      blocked: routeDraw !== null || view === 'timeline',
+      getNodes: () => boardNodesRef.current,
+      getEdges: () => boardEdgesRef.current,
+      // Taille du canevas (le conteneur de React Flow) pour cadrer l'aperçu.
+      getViewportSize: () => {
+        const wrapper = wrapperRef.current
+        return wrapper ? { width: wrapper.clientWidth, height: wrapper.clientHeight } : null
+      },
+      hiddenIds,
+      hiddenEdgeIds
+    })
+
+  // T-0037 : pendant un aperçu de rangement, « Annuler » (Ctrl+Z ou bouton du haut) ferme
+  // l'aperçu au lieu de défaire la dernière vraie modification (les fantômes n'écrivent rien).
+  const arrangePreviewOpen = arrangePreview !== null
+  const undoBoard = useCallback(
+    () => void undoOrClosePreview(arrangePreviewOpen, { undo, cancelPreview }),
+    [arrangePreviewOpen, undo, cancelPreview]
+  )
+
+  // Sous-menu natif « Affichage ▸ Ranger ▸ » : visible seulement dans une fenêtre qui a un
+  // tableau ouvert en édition (le menu applicatif est commun à toutes les fenêtres).
+  useEffect(() => {
+    const api = typeof window.cosint === 'undefined' ? null : window.cosint
+    void api?.setArrangeMenuAllowed(canEdit)
+    return () => void api?.setArrangeMenuAllowed(false)
+  }, [canEdit])
+
+  // ——— v2.0 : modules OSINT lancés depuis le tableau (résultats en une transaction). ———
+  /** Résultats sélectionnés au dernier recadrage automatique. */
+  const moduleFocusRef = useRef<ReadonlySet<string>>(new Set())
+  // T-0041 : recherche dont les résultats sont ENCORE exactement la sélection. « Ranger »
+  // range alors aussi sa fiche de départ, sans la sélectionner (`withSearchSeed`). Oubliée
+  // au premier changement de sélection.
+  const searchFocusRef = useRef<SearchFocus | null>(null)
+  useEffect(() => {
+    searchFocusRef.current = keepSearchFocus(searchFocusRef.current, selectedNodeIds, selectedEdgeIds.size)
+  }, [selectedNodeIds, selectedEdgeIds])
+  const moduleRuns = useModuleRuns({
+    handle,
+    author,
+    canEdit,
+    getNodes: () => boardNodesRef.current,
+    getEdges: () => boardEdgesRef.current,
+    onResults: (seedId, newIds) => {
+      if (newIds.length === 0) return
+      // Sélection + recadrage seulement si l'utilisateur n'a pas changé de contexte :
+      // sélection vide, réduite à la graine ou aux résultats déjà montrés. Pendant un
+      // lancement sur plusieurs entités (sélection multiple) ou si l'utilisateur
+      // travaille ailleurs, la vue ne saute pas : le message de résumé suffit.
+      const current = selectedNodeIdsRef.current
+      const lastShown = moduleFocusRef.current
+      const untouched = [...current].every((id) => id === seedId || lastShown.has(id))
+      if (!untouched) return
+      moduleFocusRef.current = new Set(newIds)
+      searchFocusRef.current = { seedId, ids: moduleFocusRef.current }
+      setSelectedEdgeIds(new Set())
+      setSelectedNodeIds(new Set(newIds))
+      const ids = [seedId, ...newIds]
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          void reactFlow.fitView({ nodes: ids.map((id) => ({ id })), padding: 0.25, duration: 400, maxZoom: FIT_MAX_ZOOM })
+        )
+      )
+    }
+  })
+  const { runOnEntities: runModulesOnEntities, runFileAddon: runModulesFileAddon } = moduleRuns
+
+  // v2.0 — « Analyser un fichier… » (ExifTool sur le fichier ORIGINAL, choisi dans un
+  // dialogue natif du main) : le fichier n'est JAMAIS ajouté au tableau (ses
+  // métadonnées, GPS compris, seraient sinon synchronisées aux pairs) ; seuls les
+  // résultats y sont écrits. Graine : l'entité visée (clic droit), sinon l'entité seule
+  // sélectionnée, sinon une nouvelle entité « Fichier » titrée du nom du fichier, au
+  // centre de la vue — créée seulement APRÈS le choix du fichier.
+  const runAddonOnFile = useCallback(
+    (addonId: string, targetId?: string) => {
+      if (!canEdit) return
+      runModulesFileAddon(addonId, (fileName) => {
+        const nodes = boardNodesRef.current
+        const isEntity = (id: string): boolean => nodes.some((node) => node.id === id && node.kind === 'entity')
+        if (targetId !== undefined) return isEntity(targetId) ? targetId : null
+        const selected = [...selectedNodeIdsRef.current]
+        if (selected.length === 1 && isEntity(selected[0])) return selected[0]
+        const center = canvasCenterFlow()
+        const size = DEFAULT_SIZES.entity
+        const id = createEntity(
+          handle,
+          'file',
+          { x: center.x - size.width / 2, y: center.y - size.height / 2 },
+          author,
+          fileName
+        )
+        justCreatedId.current = id
+        setSelectedEdgeIds(new Set())
+        setSelectedNodeIds(new Set([id]))
+        return id
+      })
+    },
+    [canEdit, runModulesFileAddon, canvasCenterFlow, handle, author]
+  )
+
+  // Le Market (monté par App, hors du tableau) propose « Analyser un fichier… » sur la fiche
+  // d'un add-on : l'action de CE tableau lui est publiée — jamais pour un visiteur — et
+  // retirée en le quittant (bouton alors désactivé, avec la raison).
+  useEffect(() => {
+    useMarket.getState().setFileRunner(canEdit ? (addonId) => runAddonOnFile(addonId) : null)
+    return () => useMarket.getState().setFileRunner(null)
+  }, [canEdit, runAddonOnFile])
+
   // Clic droit sur un nœud / une sélection → menu « Supprimer N élément(s) ».
   const onNodeContextMenu = useCallback(
     (event: React.MouseEvent, node: CosintFlowNode) => {
@@ -2152,7 +2389,9 @@ function BoardCanvas({
       }
       const rect = wrapperRef.current!.getBoundingClientRect()
       // §2 v1.9 (galerie) : clic droit sur une entité seule → entrée « Ajouter une image… ».
-      const entityId = count === 1 && node.data.board.kind === 'entity' ? node.id : undefined
+      // (v2.0 : jamais sur une fiche de résultats — ni image, ni module à y lancer.)
+      const entityId =
+        count === 1 && node.data.board.kind === 'entity' && !node.data.board.results ? node.id : undefined
       // §1 v1.9 (copie d'image) : clic droit sur une image seule → Copier / Enregistrer.
       const imageNodeId = count === 1 && isImage ? node.id : undefined
       setSelectionMenu({
@@ -2174,7 +2413,7 @@ function BoardCanvas({
   useEffect(() => {
     const bindingMap = bindingToActionMap(shortcutOverrides)
     const handlers: Record<string, () => void> = {
-      undo,
+      undo: undoBoard,
       redo,
       duplicate: duplicateSelection,
       delete: deleteSelection,
@@ -2193,7 +2432,12 @@ function BoardCanvas({
         const center = canvasCenterFlow()
         addSourceAt(center.x, center.y)
       },
-      newEntity: () => openEntityPicker()
+      newEntity: () => openEntityPicker(),
+      // v2.0 : Ranger — toujours le mode Intelligent (sélection ≥ 2, sinon tout le tableau)
+      // — et Market. L'action garde l'identifiant « toggleModules » de l'ancien panneau
+      // Modules : les combinaisons déjà choisies par l'utilisateur restent valables.
+      autoArrange: () => arrange(selectedNodeIdsRef.current, 'smart', searchFocusRef.current),
+      toggleModules: () => useMarket.getState().openMarket()
     }
     // Actions d'édition/création : réservées aux éditeurs/admin (§6).
     const editActions = new Set([
@@ -2204,7 +2448,8 @@ function BoardCanvas({
       'newGroup',
       'newCode',
       'newSource',
-      'newEntity'
+      'newEntity',
+      'autoArrange'
     ])
     const onKey = (event: KeyboardEvent): void => {
       // §1 v1.7.1 — mode dessin de tracé : Échap annule (rien n'est écrit),
@@ -2240,14 +2485,10 @@ function BoardCanvas({
       const target = event.target as HTMLElement
       // Ne jamais déclencher les raccourcis quand le focus est dans un champ ou un
       // panneau d'édition (détails, barres contextuelles) : sinon presser Suppr sur
-      // un <select> du panneau supprimerait le nœud édité.
-      if (
-        target.closest(
-          'input, textarea, select, button, [contenteditable="true"], .bd-side, .et-bar, .cm-modal-overlay'
-        )
-      ) {
-        return
-      }
+      // un <select> du panneau supprimerait le nœud édité. Un bouton garde ses touches,
+      // sauf un bouton des barres resté focalisé après un clic, qui laisse passer les
+      // combinaisons avec modificateur (« Ctrl + Z pour annuler » du toast après Ranger).
+      if (shortcutBlockedByFocus(target, event)) return
       const binding = bindingFromEvent(event)
       if (!binding) return
       const actionId = bindingMap.get(binding)
@@ -2262,7 +2503,7 @@ function BoardCanvas({
     return () => window.removeEventListener('keydown', onKey)
   }, [
     shortcutOverrides,
-    undo,
+    undoBoard,
     redo,
     duplicateSelection,
     deleteSelection,
@@ -2274,15 +2515,17 @@ function BoardCanvas({
     openEntityPicker,
     canvasCenterFlow,
     cancelRouteDraw,
-    finishRouteDraw
+    finishRouteDraw,
+    arrange
   ])
 
   // ——— Exports (§7) ———
-  const doExportTrace = useCallback(async () => {
+  // v2.0 (T-0018) : le journal des recherches n'entre dans le .trace que si la case est cochée.
+  const writeTrace = useCallback(async (includeLookupLog: boolean) => {
     try {
       // §2 v1.9 — images d'entité pas encore reçues : absentes du fichier, on le dit.
       const notExported = countUnexportableEntityImages(handle.doc)
-      const json = serializeTrace(exportBoardData(handle.doc))
+      const json = serializeTrace(exportBoardData(handle.doc, Date.now(), { includeLookupLog }))
       const result = await window.cosint.saveTrace(toFileName(meta.title, 'trace'), json)
       if (result.saved) {
         pushToast(t('export.traceDone'), 'success')
@@ -2295,6 +2538,51 @@ function BoardCanvas({
       pushToast(t('export.error', { message: String(error) }), 'error')
     }
   }, [handle, meta.title, pushToast])
+
+  // Menu natif et barre du haut. Un éditeur ou l'admin dont le journal n'est pas vide choisit
+  // d'abord (case décochée) ; sinon (visiteur, journal vide) export direct, sans journal.
+  const doExportTrace = useCallback(async () => {
+    try {
+      const log = canEdit ? readLookupLogState(handle.doc) : null
+      if (log && log.entries.length > 0) {
+        setTraceExport({ count: log.entries.length, omitted: log.omitted })
+        return
+      }
+    } catch (error) {
+      pushToast(t('export.error', { message: String(error) }), 'error')
+      return
+    }
+    await writeTrace(false)
+  }, [canEdit, handle, writeTrace, pushToast])
+
+  // v2.0 (T-0018) : exports du journal des recherches — les lignes AFFICHÉES par le panneau
+  // (déjà nettoyées par readLookupLogState), neutralisées par lookupLogExport.
+  const doExportLookupLogCsv = useCallback(
+    async (entries: LookupLogView[]) => {
+      if (!canEdit) return
+      try {
+        const result = await window.cosint.saveCsv(lookupLogFileName('csv'), exportLookupLogCsv(entries))
+        if (result.saved) pushToast(t('journal.export.csvDone'), 'success')
+        else if (result.error) pushToast(t('export.failed'), 'error')
+      } catch (error) {
+        pushToast(t('export.error', { message: String(error) }), 'error')
+      }
+    },
+    [canEdit, pushToast]
+  )
+  const doExportLookupLogMd = useCallback(
+    async (entries: LookupLogView[]) => {
+      if (!canEdit) return
+      try {
+        const result = await window.cosint.saveReport(lookupLogFileName('md'), buildLookupLogMarkdown(entries))
+        if (result.saved) pushToast(t('journal.export.mdDone'), 'success')
+        else if (result.error) pushToast(t('export.failed'), 'error')
+      } catch (error) {
+        pushToast(t('export.error', { message: String(error) }), 'error')
+      }
+    },
+    [canEdit, pushToast]
+  )
 
   const doExportPng = useCallback(async () => {
     const visibleNodes = flowNodes.filter((node) => !node.hidden)
@@ -2456,6 +2744,58 @@ function BoardCanvas({
     },
     [reactFlow]
   )
+  // Même geste depuis la frise ou le journal des recherches (T-0018) : repasse au canevas, puis
+  // centre une image plus tard. En vue Chronologie, React Flow reste monté SOUS la frise opaque :
+  // centrer sans changer de vue ne montrerait rien.
+  const locateOnCanvas = useCallback(
+    (nodeId: string) => {
+      setView('canvas')
+      requestAnimationFrame(() => locateNode(nodeId))
+    },
+    [locateNode]
+  )
+
+  // v2.0 (T-0018) : panneau du journal des recherches. Les fiches présentes ne sont indexées
+  // que panneau ouvert (bouton « Montrer la fiche » de chaque recherche).
+  const openLookupLog = useCallback(() => setLookupLogOpen(true), [])
+  const boardNodeIds = useMemo(
+    () => (lookupLogOpen ? new Set(boardNodes.map((node) => node.id)) : null),
+    [lookupLogOpen, boardNodes]
+  )
+  const hasBoardNode = useCallback((id: string) => boardNodeIds?.has(id) ?? false, [boardNodeIds])
+
+  // ——— v2.0 (résultats regroupés) : sortie de lignes d'une fiche de résultats. ———
+  // Le plan est calculé sur le DOCUMENT (pas l'état React, en retard d'un rendu) et écrit
+  // dans le même tour d'exécution : une ligne ne peut pas être sortie deux fois. Une
+  // seule transaction → un seul Ctrl+Z. La fenêtre reste ouverte, la vue ne bouge pas.
+  const promoteResults = useCallback(
+    (cardId: string, itemIds: string[]) => {
+      if (!canEdit) return
+      const docNodes = readDocNodes(handle.doc)
+      const card = docNodes.find((node) => node.id === cardId)
+      if (!card || !card.results) {
+        pushToast(t('modules.results.gone'), 'info')
+        return
+      }
+      const plan = promoteResultItems(
+        card,
+        itemIds,
+        docNodes,
+        readDocEdges(handle.doc).map((edge) => ({ source: edge.source, target: edge.target })),
+        author
+      )
+      applyResultPromotion(handle, plan)
+      const parts: string[] = []
+      if (plan.promoted > 0) parts.push(t('modules.results.promoted', { count: plan.promoted }))
+      if (plan.alreadyOnBoard > 0) parts.push(t('modules.results.promotedLinked', { count: plan.alreadyOnBoard }))
+      if (plan.capped > 0) {
+        parts.push(t('modules.results.promoteCapped', { max: RESULT_PROMOTE_MAX_NODES, count: plan.capped }))
+      }
+      if (plan.seedMissing && plan.promoted > 0) parts.push(t('modules.results.seedGone'))
+      if (parts.length > 0) pushToast(parts.join(' '), plan.promoted > 0 ? 'success' : 'info')
+    },
+    [canEdit, handle, author, pushToast]
+  )
 
   // Actions de menu applicatif relayées par App. La ref est initialisée à la
   // valeur du signal présent au montage : un signal déjà consommé par un tableau
@@ -2469,8 +2809,10 @@ function BoardCanvas({
     else if (menuSignal.action === 'export-csv') void doExportCsvEntities()
     else if (menuSignal.action === 'import-csv') {
       setCsvImport({ text: menuSignal.csvText, encoding: menuSignal.encoding })
+    } else if (menuSignal.action === 'auto-arrange') {
+      arrange(selectedNodeIdsRef.current, menuSignal.mode, searchFocusRef.current)
     }
-  }, [menuSignal, doExportTrace, doExportPng, doExportCsvEntities])
+  }, [menuSignal, doExportTrace, doExportPng, doExportCsvEntities, arrange])
 
   // ——— Contexte fourni aux nœuds et panneaux ———
   // Les opérations d'écriture sont neutralisées pour un visiteur (§6) : défense
@@ -2493,6 +2835,16 @@ function BoardCanvas({
         canEdit && void attachEntityImageFiles(handle, id, files, author),
       pickEntityImages: (id) => canEdit && pickAndAttachEntityImages(handle, id, author),
       editEntityImages: (id, action) => canEdit && editEntityImages(handle, id, action, author),
+      // v2.0 : menu d'une image d'entité — permis au visiteur (il n'y voit que ouvrir /
+      // copier / enregistrer). Un seul menu à la fois : les autres menus se ferment.
+      openEntityImageMenu: ({ nodeId, hash, clientX, clientY }) => {
+        const rect = wrapperRef.current?.getBoundingClientRect()
+        if (!rect) return
+        setSelectionMenu(null)
+        setEdgeMenu(null)
+        setAddMenu(null)
+        setImageMenu({ nodeId, hash, screenX: clientX - rect.left, screenY: clientY - rect.top })
+      },
       deleteNodes: (ids) => canEdit && deleteNodes(handle, ids),
       duplicateNodes: (ids) => canEdit && void duplicateNodes(handle, ids, author),
       updateEdgeData: (id, patch) => canEdit && updateEdge(handle, id, patch, author),
@@ -2512,6 +2864,7 @@ function BoardCanvas({
       // de re-création du contexte à chaque changement de nœud.
       findValueMatches: (value, excludeNodeId) =>
         findValueMatches(boardNodesRef.current, value, excludeNodeId),
+      getBoardNodes: () => boardNodesRef.current,
       createRelation: (sourceId, targetId, label) => {
         if (!canEdit || sourceId === targetId) return
         const already = boardEdgesRef.current.some(
@@ -2529,6 +2882,20 @@ function BoardCanvas({
     }),
     [handle, profile, author, role, canEdit, canManageSharing, customTypes, customTypeMapValue, pushToast]
   )
+
+  // ——— v2.0 : cible du menu d'image (relue en direct : un pair peut retirer l'image) ———
+  const imageMenuTarget = useMemo(() => {
+    if (!imageMenu) return null
+    const node = boardNodes.find((candidate) => candidate.id === imageMenu.nodeId)
+    if (!node || node.kind !== 'entity') return null
+    const images = node.images ?? []
+    const index = images.findIndex((image) => image.hash === imageMenu.hash)
+    return index < 0 ? null : { node, index, image: images[index] }
+  }, [imageMenu, boardNodes])
+  useEffect(() => {
+    // Nœud supprimé ou image retirée (annulation, pair) : le menu se ferme.
+    if (imageMenu && !imageMenuTarget) setImageMenu(null)
+  }, [imageMenu, imageMenuTarget])
 
   // ——— Sélection unique pour le panneau latéral ———
   const selectedNode =
@@ -2590,10 +2957,11 @@ function BoardCanvas({
           onToggleSearch={() => setSearchOpen((open) => !open)}
           searchActive={searchOpen}
           searchAvailable={view === 'canvas'}
-          onUndo={undo}
+          onUndo={undoBoard}
           onRedo={redo}
-          canUndo={canUndo}
+          canUndo={canUndoOrClosePreview(canUndo, arrangePreviewOpen)}
           canRedo={canRedo}
+          onOpenLookupLog={canEdit ? openLookupLog : undefined}
         />
         <div
           className={`fl-canvas-wrap${routeDraw ? ' fl-route-drawing' : ''}`}
@@ -2632,6 +3000,8 @@ function BoardCanvas({
             onReconnect={onReconnect}
             onReconnectEnd={onReconnectEnd}
             onNodeContextMenu={onNodeContextMenu}
+            // v2.0 : le menu d'image suit son image — il se ferme dès que la vue bouge.
+            onMoveStart={closeImageMenu}
             onSelectionContextMenu={(event) => {
               // §1 v1.9 (copie d'image) : sélection (rectangle) réduite à UNE image →
               // Copier / Enregistrer l'image, visiteur inclus (comme le clic droit sur le nœud).
@@ -2719,6 +3089,8 @@ function BoardCanvas({
                   />
                 )
               })()}
+            {/* T-0019 : fantômes de l'aperçu du rangement (jamais dans le PNG exporté). */}
+            {arrangePreview && !exporting && <ArrangePreviewLayer ghosts={arrangePreview.ghosts} />}
           </ReactFlow>
 
           {/* §4 v1.7 : vue Chronologie (frise) — overlay au-dessus du canvas (React
@@ -2728,10 +3100,7 @@ function BoardCanvas({
               nodes={boardNodes}
               boardTitle={meta.title}
               canEdit={canEdit}
-              onLocate={(nodeId) => {
-                setView('canvas')
-                requestAnimationFrame(() => locateNode(nodeId))
-              }}
+              onLocate={locateOnCanvas}
               onAddDated={addDatedFromTimeline}
               onClose={() => setView('canvas')}
             />
@@ -2837,7 +3206,26 @@ function BoardCanvas({
             sourcesActive={sourcesOpen}
             legendActive={legendOpen}
             timelineActive={false}
+            onArrange={(mode) => arrange(selectedNodeIds, mode, searchFocusRef.current)}
+            onOpenMarket={() => useMarket.getState().openMarket()}
           />
+          )}
+
+          {/* T-0019 : barre Appliquer / Annuler de l'aperçu du rangement, en bas du canevas.
+              Sans `key` : un aperçu qui en remplace un autre garde la barre montée (et la cible
+              de retour du focus) ; `seq` lui fait reprendre le focus sur « Appliquer ». Placée
+              APRÈS la barre d'outils et AVANT ModuleRunsIndicator : l'ancrage CSS la pose
+              au-dessus de la barre d'outils du bas, et les recherches en cours au-dessus d'elle. */}
+          {arrangePreview && (
+            <ArrangePreviewBar
+              mode={arrangePreview.mode}
+              count={arrangePreview.apply.moves.length}
+              zones={arrangePreview.apply.zoneSizes?.length ?? 0}
+              seq={arrangePreview.seq}
+              returnFocus={arrangePreview.returnFocus}
+              onApply={applyPreview}
+              onCancel={cancelPreview}
+            />
           )}
 
           {/* §5 v1.9 : dialogue de fichier natif (barre d'outils / menu d'ajout). */}
@@ -3052,8 +3440,70 @@ function BoardCanvas({
                     }
                   : undefined
               }
+              // v2.0 : « Modules ▸ » (entité seule ou plusieurs entités) — éditeurs.
+              modules={(() => {
+                if (!canEdit) return undefined
+                const ids = selectionMenu.entityId
+                  ? [selectionMenu.entityId]
+                  : [...selectedNodeIds].filter((id) => {
+                      const node = boardNodesRef.current.find((candidate) => candidate.id === id)
+                      // Une fiche de résultats n'est jamais une cible de recherche.
+                      return node?.kind === 'entity' && !node.results
+                    })
+                if (ids.length === 0) return undefined
+                const single =
+                  ids.length === 1 ? boardNodesRef.current.find((node) => node.id === ids[0]) : undefined
+                return {
+                  entityType: ids.length === 1 ? (single?.entityType ?? '') : null,
+                  entityCount: ids.length,
+                  onRun: (slugs?: string[]) => runModulesOnEntities(ids, slugs),
+                  onRunFile: ids.length === 1 ? (addonId: string) => runAddonOnFile(addonId, ids[0]) : undefined
+                }
+              })()}
+              // v2.0 : « Ranger la sélection ▸ » (≥ 2 éléments rangeables — ni zone ni
+              // masqué —, vue canvas, hors tracé) : une zone + une fiche ne rangent pas tout.
+              // T-0041 : la sélection SEULE, jamais la fiche de départ d'une recherche.
+              onArrange={
+                canEdit &&
+                countArrangeCandidates(selectedNodeIds, boardNodes, hiddenIds) >= 2 &&
+                view === 'canvas' &&
+                !routeDraw
+                  ? (mode) => arrange(selectedNodeIds, mode)
+                  : undefined
+              }
               readOnly={!canEdit}
               onClose={() => setSelectionMenu(null)}
+            />
+          )}
+
+          {/* v2.0 : menu d'une image d'entité (photo de profil, bannière, couverture,
+              vignette du panneau Détails) — « Afficher comme » et « Retirer » : éditeurs. */}
+          {imageMenu && imageMenuTarget && (
+            <EntityImageMenu
+              // Nouveau clic droit = nouveau menu (focus de nouveau sur la 1re entrée).
+              key={`${imageMenu.nodeId}:${imageMenu.hash}:${imageMenu.screenX}:${imageMenu.screenY}`}
+              screenX={imageMenu.screenX}
+              screenY={imageMenu.screenY}
+              imageRef={imageMenu.hash}
+              display={entityImageDisplayOf(imageMenuTarget.image)}
+              canEdit={canEdit}
+              onOpen={() => useEntityLightbox.getState().open(imageMenu.nodeId, imageMenuTarget.index)}
+              onCopy={() => void copyEntityImage(handle, imageMenu.hash)}
+              onSave={() =>
+                void saveEntityImage(
+                  handle,
+                  imageMenu.hash,
+                  entityImageSaveName(imageMenuTarget.node, imageMenuTarget.index)
+                )
+              }
+              onDisplay={(display) =>
+                contextValue.editEntityImages(imageMenu.nodeId, { type: 'display', hash: imageMenu.hash, display })
+              }
+              onRemove={() => {
+                contextValue.editEntityImages(imageMenu.nodeId, { type: 'remove', hash: imageMenu.hash })
+                pushToast(t('entity.imageRemoved'), 'info')
+              }}
+              onClose={closeImageMenu}
             />
           )}
 
@@ -3075,6 +3525,14 @@ function BoardCanvas({
               onClose={() => setLegendOpen(false)}
             />
           )}
+
+          {/* v2.0 : recherches de modules en cours (non bloquant, annulables). */}
+          <ModuleRunsIndicator
+            runs={moduleRuns.runs}
+            onCancel={moduleRuns.cancelRun}
+            onCancelAll={moduleRuns.cancelAll}
+            onOpenLog={canEdit ? openLookupLog : undefined}
+          />
 
           {/* Barre contextuelle du lien sélectionné (§1) — éditeurs/admin (§6). */}
           {selectedEdge && canEdit && !routeDraw && (
@@ -3105,6 +3563,11 @@ function BoardCanvas({
           {/* §5 v1.9 (aperçu) : visionneuse d'un fichier (double-clic sur un nœud
               fichier, bouton « Aperçu » du nœud ou du panneau Détails). */}
           <FileViewer />
+
+          {/* v2.0 (résultats regroupés) : liste d'une fiche de résultats (recherche, tri,
+              sortie de lignes sur le tableau ; lecture seule pour un visiteur). */}
+          <ResultsDialog nodes={boardNodes} onPromote={promoteResults} onLocate={locateNode} />
+          <OpsecNoticeDialog />
 
           {(selectedNode || selectedEdge) && (
             <SidePanel
@@ -3169,6 +3632,21 @@ function BoardCanvas({
           />
         )}
 
+        {/* v2.0 (T-0018, L10) : journal des recherches — éditeurs et admin seulement (la purge,
+            réservée à l'admin, est faite par le panneau). */}
+        {lookupLogOpen && canEdit && (
+          <LookupLogPanel
+            handle={handle}
+            canManageSharing={canManageSharing}
+            author={author}
+            hasNode={hasBoardNode}
+            onLocate={locateOnCanvas}
+            onExportCsv={(entries) => void doExportLookupLogCsv(entries)}
+            onExportMarkdown={(entries) => void doExportLookupLogMd(entries)}
+            onClose={() => setLookupLogOpen(false)}
+          />
+        )}
+
         {entityPickerAt && (
           <EntityPicker onPick={pickEntityType} onClose={() => setEntityPickerAt(null)} />
         )}
@@ -3200,8 +3678,36 @@ function BoardCanvas({
           />
         )}
 
+        {/* v2.0 (T-0018) : export .trace d'un tableau qui a un journal des recherches — case
+            « Inclure le journal », décochée par défaut. */}
+        {traceExport && canEdit && (
+          <TraceExportDialog
+            count={traceExport.count}
+            omitted={traceExport.omitted}
+            onConfirm={(includeLookupLog) => {
+              setTraceExport(null)
+              void writeTrace(includeLookupLog && canEdit)
+            }}
+            onClose={() => setTraceExport(null)}
+          />
+        )}
+
         {/* §7 v1.9 : fenêtre des préréglages de lien (gérer / créer, appliquer). */}
         <LinkPresetDialog />
+
+        {/* v2.0 : Ranger — confirmation avant de déplacer des éléments sans lien (tout le
+            tableau). Rien n'est écrit avant la réponse, qui recalcule sur l'état courant. */}
+        {pendingConfirm && (
+          <ArrangeConfirmDialog
+            unlinkedCount={pendingConfirm.unlinkedIds.length}
+            offerLinkedOnly={pendingConfirm.offerLinkedOnly}
+            undoLabel={(() => {
+              const undo = effectiveBinding('undo', shortcutOverrides)
+              return undo ? formatBinding(undo) : null
+            })()}
+            onChoose={resolveConfirm}
+          />
+        )}
       </div>
     </BoardContext.Provider>
   )

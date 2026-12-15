@@ -1,0 +1,10 @@
+{
+  "_comment": "Module HORS LIGNE : le harness sert ce fichier en HTTP mais le module ne fait aucune requete. Ces cas sont les entrees/sorties attendues rejouees par tests/test_disposable_email.py contre la liste embarquee (data/).",
+  "cases": [
+    {"target": "someone@mailinator.com", "kind": "email", "domain": "mailinator.com", "disposable": "true"},
+    {"target": "Someone@MAILINATOR.COM", "kind": "email", "domain": "mailinator.com", "disposable": "true"},
+    {"target": "x@a.b.mailinator.com", "kind": "email", "domain": "a.b.mailinator.com", "disposable": "true"},
+    {"target": "https://www.mailinator.com/v4/public/inboxes.jsp", "kind": "domain", "domain": "mailinator.com", "disposable": "true"},
+    {"target": "0-mail.com", "kind": "domain", "domain": "0-mail.com", "disposable": "true"}
+  ]
+}

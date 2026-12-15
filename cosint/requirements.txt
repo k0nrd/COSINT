@@ -1,0 +1,9 @@
+# Runtime cosint 0.4.1 — strict minimum pour engine + registry + linter + harness.
+httpx>=0.27
+pydantic[email]>=2.5
+pyyaml>=6.0
+beautifulsoup4>=4.12
+phonenumbers>=9.0.43,<10 # Apache-2.0, pur Python (modules phone)
+
+# Dev / tests (optionnel : groupe `dev` dans pyproject)
+# pytest>=7.4

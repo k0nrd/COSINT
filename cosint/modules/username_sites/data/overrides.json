@@ -1,0 +1,1153 @@
+{
+  "license": "CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ — this file names entries of data/wmn-data.json (WhatsMyName); see NOTICE.md",
+  "comment": "Selection COSINT. 'disabled' : entrees jamais interrogees, avec la raison. 'verified' : entrees qui ont passe la validation en ligne (scripts/username-sites/validate_live.py). 'priority' : ordre de passage des sites les plus connus. Tant que 'provisional' est vrai, 'verified' est l ensemble de structure NON valide en ligne : ne pas publier.",
+  "provisional": false,
+  "dataset_sha256": "a8b8385bee4b4c79f1fcdd458749ec89ba9d8dab94230353d09020b90b436324",
+  "verified_on": "2026-11-22",
+  "priority": [
+    "TikTok",
+    "Telegram",
+    "Steam",
+    "SoundCloud",
+    "Docker Hub (User)",
+    "Kaggle",
+    "HuggingFace",
+    "Hacker News",
+    "DeviantArt",
+    "tumblr",
+    "Dribbble",
+    "ArtStation",
+    "Bandcamp",
+    "Letterboxd",
+    "MyAnimeList",
+    "Substack",
+    "Codeforces",
+    "itch.io",
+    "ok.ru",
+    "PayPal.Me"
+  ],
+  "disabled": {
+    "7dach": {
+      "reason": "robots"
+    },
+    "ADVFN": {
+      "reason": "robots_unclear"
+    },
+    "alik": {
+      "reason": "sensitive",
+      "note": "relecture S13 du lot F1, avant la validation en ligne : jamais contacte"
+    },
+    "Alura": {
+      "reason": "known_not_found"
+    },
+    "Ameblo": {
+      "reason": "known_not_found"
+    },
+    "Aparat": {
+      "reason": "robots"
+    },
+    "ArmorGames": {
+      "reason": "robots"
+    },
+    "BabyPips": {
+      "reason": "robots_unclear"
+    },
+    "Behance": {
+      "reason": "blocked"
+    },
+    "BiggerPockets": {
+      "reason": "known_not_found"
+    },
+    "BIGO Live": {
+      "reason": "known_not_found"
+    },
+    "biolink": {
+      "reason": "random_unclear"
+    },
+    "Bluesky Domain as User": {
+      "reason": "native_module"
+    },
+    "Bluesky Username": {
+      "reason": "native_module"
+    },
+    "BoardGameGeek": {
+      "reason": "signup_endpoint"
+    },
+    "Brickset": {
+      "reason": "robots"
+    },
+    "Cameo": {
+      "reason": "robots"
+    },
+    "cda.pl": {
+      "reason": "robots"
+    },
+    "championat": {
+      "reason": "robots"
+    },
+    "Chamsko": {
+      "reason": "robots_unclear"
+    },
+    "Choko.Link": {
+      "reason": "random_unclear"
+    },
+    "Cloudflare": {
+      "reason": "known_not_found"
+    },
+    "Coda": {
+      "reason": "random_unclear"
+    },
+    "Codeberg": {
+      "reason": "robots"
+    },
+    "Codecademy": {
+      "reason": "robots"
+    },
+    "Coderwall": {
+      "reason": "known_not_found"
+    },
+    "CodeSandbox": {
+      "reason": "robots_unclear"
+    },
+    "Community Adobe": {
+      "reason": "known_not_found"
+    },
+    "coroflot": {
+      "reason": "blocked"
+    },
+    "Coub": {
+      "reason": "robots"
+    },
+    "Cropty": {
+      "reason": "signup_endpoint"
+    },
+    "Crowdin": {
+      "reason": "known_not_found"
+    },
+    "Cults3D": {
+      "reason": "robots_unclear"
+    },
+    "Daily Kos": {
+      "reason": "sensitive"
+    },
+    "Dailymotion": {
+      "reason": "robots"
+    },
+    "darudar": {
+      "reason": "known_not_found"
+    },
+    "Demotywatory": {
+      "reason": "blocked"
+    },
+    "depop": {
+      "reason": "robots_unclear"
+    },
+    "Designspriation": {
+      "reason": "random_unclear"
+    },
+    "devRant": {
+      "reason": "embedded_key",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : l adresse porte un identifiant d application (regle S16)"
+    },
+    "DIBIZ": {
+      "reason": "error"
+    },
+    "Digitalspy": {
+      "reason": "robots"
+    },
+    "diigo": {
+      "reason": "robots"
+    },
+    "Discogs": {
+      "reason": "robots"
+    },
+    "Discord (Invite)": {
+      "reason": "not_a_profile"
+    },
+    "Dojoverse": {
+      "reason": "random_unclear"
+    },
+    "DonationPay": {
+      "reason": "sensitive",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : page de don d un projet d un fonds, pas un compte ; fonds lie a des causes politiques ; retrait confirme par le proprietaire le 2026-12-09 (relecture de SITES.md)"
+    },
+    "Dota2.ru": {
+      "reason": "robots"
+    },
+    "DOTAFire": {
+      "reason": "robots"
+    },
+    "Droners": {
+      "reason": "known_not_found"
+    },
+    "Duolingo": {
+      "reason": "random_unclear"
+    },
+    "easyen": {
+      "reason": "robots"
+    },
+    "ebay_stores": {
+      "reason": "known_not_found"
+    },
+    "Etsy": {
+      "reason": "blocked"
+    },
+    "Facebook": {
+      "reason": "robots"
+    },
+    "FACEIT": {
+      "reason": "known_not_found"
+    },
+    "Faktopedia": {
+      "reason": "robots_unclear"
+    },
+    "Fandom": {
+      "reason": "random_unclear"
+    },
+    "Federated.press (Mastodon Instance)": {
+      "reason": "known_not_found"
+    },
+    "fine_art_america": {
+      "reason": "random_unclear"
+    },
+    "Flipboard": {
+      "reason": "random_unclear"
+    },
+    "Fodors Forum": {
+      "reason": "robots_unclear"
+    },
+    "Fortnite Tracker": {
+      "reason": "robots"
+    },
+    "fotka": {
+      "reason": "signup_endpoint"
+    },
+    "Freelance.RU": {
+      "reason": "known_not_found"
+    },
+    "Fur Affinity": {
+      "reason": "sensitive"
+    },
+    "Gamer DVR": {
+      "reason": "robots"
+    },
+    "GDBrowser": {
+      "reason": "blocked"
+    },
+    "Gettr": {
+      "reason": "sensitive"
+    },
+    "Gitea": {
+      "reason": "robots"
+    },
+    "Gitee": {
+      "reason": "known_not_found"
+    },
+    "GitLab": {
+      "reason": "robots"
+    },
+    "gloria.tv": {
+      "reason": "sensitive"
+    },
+    "GOG": {
+      "reason": "random_unclear"
+    },
+    "Goodgame_Russia": {
+      "reason": "known_not_found"
+    },
+    "gpodder.net": {
+      "reason": "robots"
+    },
+    "grandprof": {
+      "reason": "robots_unclear"
+    },
+    "Gravatar": {
+      "reason": "native_module"
+    },
+    "Greasy Fork": {
+      "reason": "blocked"
+    },
+    "GTAinside.com": {
+      "reason": "known_not_found"
+    },
+    "Habbo.com": {
+      "reason": "robots"
+    },
+    "Habbo.com.br": {
+      "reason": "robots"
+    },
+    "Habbo.com.tr": {
+      "reason": "robots"
+    },
+    "Habbo.de": {
+      "reason": "robots"
+    },
+    "Habbo.es": {
+      "reason": "robots"
+    },
+    "Habbo.fi": {
+      "reason": "robots"
+    },
+    "Habbo.fr": {
+      "reason": "robots"
+    },
+    "Habbo.it": {
+      "reason": "robots"
+    },
+    "Habbo.nl": {
+      "reason": "robots"
+    },
+    "HackAdvisor": {
+      "reason": "robots"
+    },
+    "hackerearth": {
+      "reason": "known_not_found"
+    },
+    "Hackernoon": {
+      "reason": "robots"
+    },
+    "Heylink": {
+      "reason": "random_unclear"
+    },
+    "HiHello": {
+      "reason": "random_unclear"
+    },
+    "Home Design 3D": {
+      "reason": "known_not_found"
+    },
+    "hoo.be": {
+      "reason": "random_unclear"
+    },
+    "Hostux.social (Mastodon Instance)": {
+      "reason": "random_unclear"
+    },
+    "Houzz": {
+      "reason": "robots"
+    },
+    "HubPages": {
+      "reason": "error"
+    },
+    "HudsonRock": {
+      "reason": "not_a_profile"
+    },
+    "IFTTT": {
+      "reason": "robots_unclear"
+    },
+    "ifunny": {
+      "reason": "blocked"
+    },
+    "ILGM Growers Forum": {
+      "reason": "sensitive"
+    },
+    "Immunefi": {
+      "reason": "blocked"
+    },
+    "inaturalist": {
+      "reason": "robots"
+    },
+    "Instagram": {
+      "reason": "robots"
+    },
+    "Instagram_archives": {
+      "reason": "wayback"
+    },
+    "Instructables": {
+      "reason": "signup_endpoint",
+      "note": "forme d une verification d existence de nom ; a confirmer par une relecture humaine"
+    },
+    "Internet Archive User Contribution Search": {
+      "reason": "wayback"
+    },
+    "Internet Archive Username Mentions": {
+      "reason": "wayback"
+    },
+    "JapanDict": {
+      "reason": "robots"
+    },
+    "jeja.pl": {
+      "reason": "random_unclear"
+    },
+    "Jeuxvideo": {
+      "reason": "robots"
+    },
+    "Joe Monster": {
+      "reason": "robots_unclear"
+    },
+    "Keybase": {
+      "reason": "native_module"
+    },
+    "Kickstarter": {
+      "reason": "robots"
+    },
+    "kik": {
+      "reason": "robots"
+    },
+    "KnowYourMeme": {
+      "reason": "robots"
+    },
+    "Kongregate": {
+      "reason": "robots"
+    },
+    "Kwai": {
+      "reason": "random_unclear"
+    },
+    "Last.fm": {
+      "reason": "known_not_found"
+    },
+    "Lemon8": {
+      "reason": "robots_unclear"
+    },
+    "lichess.org": {
+      "reason": "robots"
+    },
+    "Linktree": {
+      "reason": "robots_unclear"
+    },
+    "lobste.rs": {
+      "reason": "robots"
+    },
+    "LoLProfile": {
+      "reason": "robots"
+    },
+    "Lor.sh (Mastodon Instance)": {
+      "reason": "known_not_found"
+    },
+    "Magix": {
+      "reason": "known_not_found"
+    },
+    "Magnific": {
+      "reason": "robots"
+    },
+    "Malpedia Actors": {
+      "reason": "not_a_profile"
+    },
+    "Maroc_nl": {
+      "reason": "sensitive"
+    },
+    "Marshmallow": {
+      "reason": "robots_unclear"
+    },
+    "Mastodon API": {
+      "reason": "native_module"
+    },
+    "Mastodon-mastodon": {
+      "reason": "native_module"
+    },
+    "Mastodon-meow.social": {
+      "reason": "sensitive"
+    },
+    "Mastodon-mstdn.io": {
+      "reason": "known_not_found"
+    },
+    "Mastodon-rigcz.club": {
+      "reason": "random_unclear"
+    },
+    "Mastodon-social_tchncs": {
+      "reason": "robots"
+    },
+    "Mastodon-Toot.Community": {
+      "reason": "known_not_found"
+    },
+    "Mastodon.online": {
+      "reason": "known_not_found"
+    },
+    "Mastodonbooks.net (Mastodon Instance)": {
+      "reason": "robots_unclear"
+    },
+    "MAX": {
+      "reason": "random_unclear"
+    },
+    "MCUUID (Minecraft)": {
+      "reason": "robots"
+    },
+    "Medium": {
+      "reason": "known_not_found"
+    },
+    "metacritic": {
+      "reason": "robots"
+    },
+    "Minds": {
+      "reason": "signup_endpoint"
+    },
+    "Minecraft List": {
+      "reason": "robots"
+    },
+    "mintme": {
+      "reason": "not_a_profile",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : page d un jeton, pas un compte"
+    },
+    "Mistrzowie": {
+      "reason": "robots_unclear"
+    },
+    "Mix": {
+      "reason": "known_not_found"
+    },
+    "Mixcloud": {
+      "reason": "robots"
+    },
+    "Mixi": {
+      "reason": "not_a_profile",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : communaute designee par son numero, pas un compte"
+    },
+    "Mmorpg": {
+      "reason": "blocked"
+    },
+    "MobileGTA.net": {
+      "reason": "known_not_found"
+    },
+    "Mod DB": {
+      "reason": "signup_endpoint",
+      "note": "forme d une verification d existence de nom ; a confirmer par une relecture humaine"
+    },
+    "MODX.im": {
+      "reason": "robots_unclear"
+    },
+    "Moto Trip": {
+      "reason": "blocked"
+    },
+    "Motokiller": {
+      "reason": "blocked"
+    },
+    "Moxfield": {
+      "reason": "robots"
+    },
+    "Muck Rack": {
+      "reason": "blocked"
+    },
+    "Musician.social (Mastodon Instance)": {
+      "reason": "known_not_found"
+    },
+    "musictraveler": {
+      "reason": "robots_unclear"
+    },
+    "my_instants": {
+      "reason": "blocked"
+    },
+    "MyBuilder": {
+      "reason": "random_unclear"
+    },
+    "MyLot": {
+      "reason": "error"
+    },
+    "MYM": {
+      "reason": "sensitive"
+    },
+    "MyNickname": {
+      "reason": "known_not_found"
+    },
+    "nairaland": {
+      "reason": "robots_unclear"
+    },
+    "Naver": {
+      "reason": "random_unclear"
+    },
+    "Nifty Gateway": {
+      "reason": "known_not_found"
+    },
+    "Nih Buat Jajan": {
+      "reason": "robots_unclear"
+    },
+    "NotABug": {
+      "reason": "known_not_found"
+    },
+    "Note": {
+      "reason": "robots"
+    },
+    "npm": {
+      "reason": "blocked"
+    },
+    "okidoki": {
+      "reason": "blocked"
+    },
+    "omg.lol": {
+      "reason": "random_unclear"
+    },
+    "OP.GG": {
+      "reason": "robots_unclear"
+    },
+    "Opencollective": {
+      "reason": "random_unclear"
+    },
+    "OpenSource": {
+      "reason": "known_not_found"
+    },
+    "OpenStreetMap Wiki": {
+      "reason": "robots"
+    },
+    "Oper.ru": {
+      "reason": "sensitive"
+    },
+    "Origins.Habbo.com": {
+      "reason": "robots"
+    },
+    "Origins.Habbo.com.br": {
+      "reason": "robots"
+    },
+    "Origins.Habbo.es": {
+      "reason": "robots"
+    },
+    "palnet": {
+      "reason": "robots_unclear"
+    },
+    "Parler": {
+      "reason": "sensitive"
+    },
+    "patch": {
+      "reason": "known_not_found"
+    },
+    "Patreon": {
+      "reason": "blocked"
+    },
+    "Patronite": {
+      "reason": "random_unclear"
+    },
+    "PCPartPicker": {
+      "reason": "robots"
+    },
+    "Peing": {
+      "reason": "random_unclear"
+    },
+    "Periscope": {
+      "reason": "known_not_found"
+    },
+    "Pewex": {
+      "reason": "blocked"
+    },
+    "Piekielni": {
+      "reason": "blocked"
+    },
+    "Pillowfort": {
+      "reason": "sensitive",
+      "note": "relecture S13 du lot F1, avant la validation en ligne : jamais contacte"
+    },
+    "Pinterest": {
+      "reason": "robots"
+    },
+    "Planoly": {
+      "reason": "random_unclear"
+    },
+    "Playstation Network": {
+      "reason": "robots"
+    },
+    "Plink": {
+      "reason": "robots"
+    },
+    "Plurk": {
+      "reason": "known_not_found"
+    },
+    "Poe.com": {
+      "reason": "robots"
+    },
+    "Pokec": {
+      "reason": "sensitive",
+      "note": "relecture S13 du lot F1, avant la validation en ligne : jamais contacte"
+    },
+    "pokemonshowdown": {
+      "reason": "known_not_found"
+    },
+    "Polarsteps": {
+      "reason": "known_not_found"
+    },
+    "Polchat.pl": {
+      "reason": "known_not_found"
+    },
+    "Poll Everywhere": {
+      "reason": "robots_unclear"
+    },
+    "polygon": {
+      "reason": "known_not_found"
+    },
+    "popl": {
+      "reason": "known_not_found"
+    },
+    "Poshmark": {
+      "reason": "known_not_found"
+    },
+    "postcrossing": {
+      "reason": "random_unclear"
+    },
+    "Poweredbygay.social (Mastodon Instance)": {
+      "reason": "sensitive"
+    },
+    "Pravda.me": {
+      "reason": "sensitive"
+    },
+    "Producthunt": {
+      "reason": "blocked"
+    },
+    "Pronouns.page": {
+      "reason": "sensitive"
+    },
+    "Pronouny": {
+      "reason": "sensitive"
+    },
+    "Prose": {
+      "reason": "robots_unclear"
+    },
+    "prv.pl": {
+      "reason": "random_unclear"
+    },
+    "pypi": {
+      "reason": "known_not_found"
+    },
+    "QUEER PL": {
+      "reason": "sensitive"
+    },
+    "Raddle.me": {
+      "reason": "sensitive"
+    },
+    "Rant.li": {
+      "reason": "random_unclear"
+    },
+    "Rarible": {
+      "reason": "robots_unclear"
+    },
+    "redbubble": {
+      "reason": "random_unclear"
+    },
+    "Refsheet": {
+      "reason": "sensitive"
+    },
+    "Replit": {
+      "reason": "known_not_found"
+    },
+    "Researchgate": {
+      "reason": "blocked"
+    },
+    "Revolut": {
+      "reason": "robots"
+    },
+    "Roblox": {
+      "reason": "signup_endpoint"
+    },
+    "RoutineHub": {
+      "reason": "known_not_found"
+    },
+    "ru_123rf": {
+      "reason": "robots_unclear"
+    },
+    "RuneScape": {
+      "reason": "error"
+    },
+    "RuTracker.org": {
+      "reason": "sensitive"
+    },
+    "Salon24": {
+      "reason": "sensitive"
+    },
+    "Scammer.info": {
+      "reason": "robots"
+    },
+    "Scored": {
+      "reason": "sensitive"
+    },
+    "ScoutWiki": {
+      "reason": "random_unclear"
+    },
+    "Scratch": {
+      "reason": "signup_endpoint"
+    },
+    "Scribd (Document)": {
+      "reason": "not_a_profile"
+    },
+    "SEOClerks": {
+      "reason": "random_unclear"
+    },
+    "Sepia Search (PeerTube)": {
+      "reason": "not_a_profile",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : recherche plein texte, pas un compte"
+    },
+    "setlist.fm": {
+      "reason": "known_not_found"
+    },
+    "Shikimori": {
+      "reason": "random_unclear"
+    },
+    "shutterstock": {
+      "reason": "blocked"
+    },
+    "SimplePlanes": {
+      "reason": "random_unclear"
+    },
+    "skeb": {
+      "reason": "known_not_found"
+    },
+    "Slant": {
+      "reason": "robots_unclear"
+    },
+    "Slideshare": {
+      "reason": "known_not_found"
+    },
+    "smule": {
+      "reason": "random_unclear"
+    },
+    "Snapchat": {
+      "reason": "known_not_found"
+    },
+    "soc.citizen4.eu": {
+      "reason": "known_not_found"
+    },
+    "Soup": {
+      "reason": "random_unclear"
+    },
+    "speedrun": {
+      "reason": "known_not_found"
+    },
+    "SPOJ": {
+      "reason": "blocked"
+    },
+    "sporcle": {
+      "reason": "robots"
+    },
+    "steller": {
+      "reason": "known_not_found"
+    },
+    "StoryCorps": {
+      "reason": "blocked"
+    },
+    "StreamLabs": {
+      "reason": "robots"
+    },
+    "Suzuri": {
+      "reason": "known_not_found"
+    },
+    "szmer.info": {
+      "reason": "sensitive"
+    },
+    "TamTam": {
+      "reason": "random_unclear"
+    },
+    "TAPiTAG": {
+      "reason": "random_unclear"
+    },
+    "Tappy": {
+      "reason": "known_not_found"
+    },
+    "Teamtreehouse": {
+      "reason": "known_not_found"
+    },
+    "Teespring": {
+      "reason": "robots_unclear"
+    },
+    "Teknik": {
+      "reason": "known_not_found"
+    },
+    "themeforest": {
+      "reason": "random_unclear"
+    },
+    "Thetattooforum": {
+      "reason": "known_not_found"
+    },
+    "thoughts": {
+      "reason": "known_not_found"
+    },
+    "Topcoder": {
+      "reason": "known_not_found"
+    },
+    "TradingView": {
+      "reason": "random_unclear"
+    },
+    "trakt": {
+      "reason": "known_not_found"
+    },
+    "tripadvisor": {
+      "reason": "robots"
+    },
+    "TruckersMP": {
+      "reason": "robots"
+    },
+    "TruckersMP.Ru": {
+      "reason": "error"
+    },
+    "Truth Social": {
+      "reason": "sensitive"
+    },
+    "TryHackMe": {
+      "reason": "signup_endpoint",
+      "note": "forme d une verification d existence de nom ; a confirmer par une relecture humaine"
+    },
+    "tunefind": {
+      "reason": "robots"
+    },
+    "Twitcast": {
+      "reason": "robots_unclear"
+    },
+    "Twitch": {
+      "reason": "third_party"
+    },
+    "unsplash": {
+      "reason": "random_unclear"
+    },
+    "Untappd": {
+      "reason": "random_unclear"
+    },
+    "USA Life": {
+      "reason": "sensitive"
+    },
+    "utip.io": {
+      "reason": "robots_unclear"
+    },
+    "Uwumarket": {
+      "reason": "not_a_profile",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : collection d une boutique, pas un compte"
+    },
+    "vapenews": {
+      "reason": "sensitive",
+      "note": "relecture S13 du lot F1, avant la validation en ligne : jamais contacte"
+    },
+    "Venmo": {
+      "reason": "random_unclear"
+    },
+    "Vero": {
+      "reason": "random_unclear"
+    },
+    "Vimeo": {
+      "reason": "random_unclear"
+    },
+    "visnesscard": {
+      "reason": "random_unclear"
+    },
+    "Vkl.world (Mastodon Instance)": {
+      "reason": "sensitive",
+      "note": "relecture S13 du lot F1, avant la validation en ligne : jamais contacte"
+    },
+    "Vmst.io (Mastodon Instance)": {
+      "reason": "error"
+    },
+    "Voice123": {
+      "reason": "known_not_found"
+    },
+    "Voices.com": {
+      "reason": "blocked"
+    },
+    "VseTop": {
+      "reason": "robots"
+    },
+    "W3Schools": {
+      "reason": "robots_unclear"
+    },
+    "Wakatime": {
+      "reason": "robots"
+    },
+    "waytohey": {
+      "reason": "sensitive"
+    },
+    "Weasyl": {
+      "reason": "sensitive"
+    },
+    "Weblate": {
+      "reason": "robots"
+    },
+    "weheartit": {
+      "reason": "robots_unclear"
+    },
+    "Weibo": {
+      "reason": "robots"
+    },
+    "Wikimapia": {
+      "reason": "signup_endpoint"
+    },
+    "Wishlistr": {
+      "reason": "signup_endpoint"
+    },
+    "wordnik": {
+      "reason": "random_unclear"
+    },
+    "WordPress.com (Public)": {
+      "reason": "robots"
+    },
+    "WordPress.org (Forums)": {
+      "reason": "signup_endpoint"
+    },
+    "WordPress.org (Profiles)": {
+      "reason": "signup_endpoint"
+    },
+    "X": {
+      "reason": "signup_endpoint"
+    },
+    "Xakep.ru": {
+      "reason": "robots"
+    },
+    "Xbox Gamertag": {
+      "reason": "third_party",
+      "note": "revue finale du 2026-11-22, apres la validation en ligne : site tiers de suivi, pas le service lui-meme (meme cas que l entree deja ecartee pour cette raison)"
+    },
+    "Xing": {
+      "reason": "known_not_found"
+    },
+    "Yahoo! JAPAN Auction": {
+      "reason": "robots_unclear"
+    },
+    "yapishu": {
+      "reason": "known_not_found"
+    },
+    "YouTube User": {
+      "reason": "known_not_found"
+    },
+    "Zenn": {
+      "reason": "known_not_found"
+    },
+    "zhihu": {
+      "reason": "robots"
+    },
+    "Военное обозрение": {
+      "reason": "sensitive"
+    },
+    "Чатовка.net": {
+      "reason": "sensitive"
+    }
+  },
+  "verified": [
+    "TikTok",
+    "Telegram",
+    "Steam",
+    "SoundCloud",
+    "Docker Hub (User)",
+    "Kaggle",
+    "HuggingFace",
+    "Hacker News",
+    "DeviantArt",
+    "tumblr",
+    "Dribbble",
+    "ArtStation",
+    "Bandcamp",
+    "Letterboxd",
+    "MyAnimeList",
+    "Substack",
+    "Codeforces",
+    "itch.io",
+    "ok.ru",
+    "PayPal.Me",
+    "about.me",
+    "Bio Site",
+    "Boosty",
+    "Bunpro",
+    "BuzzFeed",
+    "Cent",
+    "Clubhouse",
+    "DOU",
+    "Expressional.social (Mastodon Instance)",
+    "flowcode",
+    "Fosstodon.org (Mastodon Instance)",
+    "Freelance.ua",
+    "Geocaching",
+    "Graphics.social (Mastodon Instance)",
+    "Habr (User)",
+    "Hcommons.social (Mastodon Instance)",
+    "Hometech.social (Mastodon Instance)",
+    "HulkShare",
+    "icq-chat",
+    "komi",
+    "Libretooth.gr (Mastodon Instance)",
+    "LINE",
+    "Mapstodon.space (Mastodon Instance)",
+    "masto.ai",
+    "Masto.nyc (Mastodon Instance)",
+    "Mastodon-101010.pl",
+    "Mastodon-C.IM",
+    "Mastodon-Chaos.social",
+    "Mastodon-Defcon",
+    "MySpace",
+    "Neocities",
+    "Nightbot",
+    "Nitecrew (Mastodon Instance)",
+    "OpenStreetMap",
+    "pixelfed.social",
+    "resumes_actorsaccess",
+    "slides",
+    "social.bund.de",
+    "solo.to",
+    "Speaker Deck",
+    "Tilde.zone (Mastodon Instance)",
+    "Tooting.ch (Mastodon Instance)",
+    "Tweetapus",
+    "twpro",
+    "Wikidot",
+    "Wykop",
+    "Zepeto",
+    "ACF",
+    "asciinema",
+    "AtCoder",
+    "codementor",
+    "Codewars",
+    "GeeksForGeeks",
+    "GNOME (Shell Extensions)",
+    "Habr (Q&A)",
+    "Hackster",
+    "Monkeytype",
+    "RubyGems.org",
+    "cfx.re",
+    "Cytoid",
+    "Diablo",
+    "Game Jolt",
+    "Habtium",
+    "lowcygier.pl",
+    "Roberts Space Industries",
+    "TETR.IO",
+    "Warmerise",
+    "Wowhead",
+    "Arduino (Forum)",
+    "Arduino (Project Hub)",
+    "Bimpos",
+    "Bugcrowd",
+    "Chocolatey",
+    "Commudle",
+    "discuss.elastic.co",
+    "Intigriti",
+    "linux.org.ru",
+    "Pastebin",
+    "Privacy Guides",
+    "ruVoIP.net",
+    "YesWeHack",
+    "JBZD",
+    "kwejk.pl",
+    "Tenor",
+    "Vine",
+    "Audiojungle",
+    "Bandlab",
+    "freesound",
+    "Mixlr",
+    "stats.fm",
+    "TRAKTRAIN",
+    "blogi.pl",
+    "Teletype",
+    "Artbreeder",
+    "Picsart",
+    "WeTransfer",
+    "CHEEZburger",
+    "cnet",
+    "theguardian",
+    "Career.habr",
+    "dot.cards",
+    "Freelancer",
+    "Martech",
+    "UEF CONNECT",
+    "Donatello",
+    "Donation Alerts",
+    "hamaha",
+    "StreamElements",
+    "TipeeeStream",
+    "myWishBoard",
+    "oglaszamy24h.pl",
+    "Vivino",
+    "Booknode",
+    "Hackaday.io",
+    "LibraryThing",
+    "PinkBike",
+    "risk.ru",
+    "Searchengines",
+    "Tanuki.pl",
+    "toyhou.se",
+    "Ultimate Guitar",
+    "VIEWBUG",
+    "warriorforum",
+    "youpic",
+    "au.ru",
+    "Calendy",
+    "Chomikuj.pl",
+    "Discourse",
+    "Flightradar24",
+    "tabletoptournament",
+    "vibilagare"
+  ]
+}

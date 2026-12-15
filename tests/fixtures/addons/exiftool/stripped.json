@@ -1,0 +1,10 @@
+[{
+  "SourceFile": "/tmp/cosint-addon-y/in/input.png",
+  "ExifTool:ExifToolVersion": 13.61,
+  "System:FileName": "input.png",
+  "File:FileType": "PNG",
+  "File:MIMEType": "image/png",
+  "PNG:ImageWidth": 640,
+  "PNG:ImageHeight": 480,
+  "Composite:ImageSize": "640 480"
+}]

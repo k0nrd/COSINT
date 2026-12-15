@@ -7,3 +7,33 @@
 *.icns binary
 *.exe binary
 *.7z binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.gz binary
+
+# Fichiers dont les OCTETS sont hachés ou comparés tels quels : jamais de conversion
+# de fins de ligne (sinon `core.autocrlf=true`, défaut de Git pour Windows et des
+# runners windows-latest, les extrait en CRLF et change leur empreinte).
+#  - données embarquées des modules (ex. disposable_email : le SHA-256 de la liste est
+#    publié dans le README du module, vérifié par test_bundled_list_integrity, et sert
+#    d'identifiant de liste dans les résultats) ;
+#  - fixtures rejouées octet pour octet par les tests Python et vitest.
+cosint/modules/*/data/** -text
+cosint/modules/*/fixtures/** -text
+tests/fixtures/** -text
+
+# Verrous pip des add-ons : toujours LF (l'empreinte `lockSha256` est déjà calculée sur
+# le texte normalisé, mais des octets identiques partout évitent toute surprise).
+addons/locks/*.txt text eol=lf
+addons/locks/*.in text eol=lf
+
+# Modules du Market : market/index.json publie le SHA-256 de chaque fichier installable,
+# vérifié à l'installation et par tests/moduleMarketIndex.test.ts → toujours LF. Les
+# fixtures sont rejouées octet pour octet : aucune conversion. L'ORDRE compte (la
+# dernière règle qui correspond l'emporte).
+cosint/market/** text eol=lf
+cosint/market/*/fixtures/** -text

@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "RDAP — titulaire d’une adresse IP",
+    "en": "RDAP — IP address holder",
+    "pl": "RDAP — właściciel adresu IP"
+  },
+  "description": {
+    "fr": "Identifie le réseau, l’organisation titulaire, le pays et le contact d’abus du bloc d’adresses d’une IP ou d’un domaine via les registres Internet régionaux.",
+    "en": "Identifies the network, holding organisation, country and abuse contact of the address block of an IP or a domain through the regional Internet registries.",
+    "pl": "Wskazuje sieć, organizację będącą właścicielem, kraj i kontakt do zgłaszania nadużyć dla bloku adresów IP lub domeny, korzystając z regionalnych rejestrów internetowych."
+  },
+  "notice": {
+    "fr": "Source : protocole RDAP (successeur du WHOIS) via rdap.org et les cinq registres Internet régionaux (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) et le registre brésilien Registro.br ; un nom d’hôte est d’abord résolu par Google Public DNS. Conditions des registres (citées de mémoire, non relues ; voir LEGAL.md) : consultation à la demande autorisée, collecte en masse et usage marketing interdits. Le module émet le réseau, l’organisation titulaire, le pays, les dates et la boîte de rôle « abuse » ; il n’émet jamais le nom, l’e-mail, le téléphone ni l’adresse d’une personne physique.",
+    "en": "Source: the RDAP protocol (WHOIS successor) through rdap.org and the five regional Internet registries (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) and the Brazilian registry Registro.br; a host name is first resolved through Google Public DNS. Registry terms (quoted from memory, not re-read; see LEGAL.md): on-demand lookups allowed, bulk harvesting and marketing use forbidden. The module returns the network, the holding organisation, the country, the dates and the “abuse” role mailbox; it never returns the name, e-mail, phone or address of a natural person.",
+    "pl": "Źródło: protokół RDAP (następca WHOIS) przez rdap.org i pięć regionalnych rejestrów internetowych (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) oraz brazylijski rejestr Registro.br; nazwa hosta jest najpierw rozwiązywana przez Google Public DNS. Warunki rejestrów: pojedyncze zapytania są dozwolone, masowe pobieranie i użycie marketingowe są zabronione. Moduł zwraca sieć, organizację będącą właścicielem, kraj, daty i skrzynkę funkcyjną „abuse”; nigdy nie zwraca nazwiska, adresu e-mail, telefonu ani adresu osoby fizycznej. Warunki źródła nie zostały ponownie przeczytane podczas pisania modułu (zob. LEGAL.md)."
+  },
+  "entityTypes": ["ip", "domain_name"]
+}

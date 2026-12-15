@@ -13,10 +13,97 @@ copyright: © COSINT — outil OSINT collaboratif pair-à-pair
 directories:
   output: release
   buildResources: build
+# Contenu de app.asar : les trois bundles d'electron-vite, et rien d'autre (C6).
+# `out/types-node` et `out/types-web` (sorties du typecheck) n'ont rien à y faire.
+# electron-builder ajoute de lui-même package.json et les node_modules de production :
+# electron-updater y est chargé à l'exécution (electron.vite.config.ts, `external`).
 files:
-  - 'out/**'
+  - 'out/main/**'
+  - 'out/preload/**'
+  - 'out/renderer/**'
 asar: true
 npmRebuild: false
+# v2.0 : moteur Python des modules OSINT, copié HORS de l'archive asar
+# (resources/cosint) pour qu'un interpréteur Python puisse le lire. Les
+# caches, environnements virtuels, tests et fixtures ne sont jamais embarqués. Les
+# modules créés par l'utilisateur vivent dans %APPDATA%/COSINT/cosint-modules.
+extraResources:
+  - from: cosint
+    to: cosint
+    filter:
+      - '**/*'
+      - '!**/__pycache__{,/**}'
+      - '!**/.venv{,/**}'
+      - '!**/venv{,/**}'
+      - '!**/*.pyc'
+      - '!**/*.pyo'
+      - '!**/.pytest_cache{,/**}'
+      - '!**/.mypy_cache{,/**}'
+      - '!**/.ruff_cache{,/**}'
+      - '!**/.cache{,/**}'
+      - '!**/.tox{,/**}'
+      - '!**/.coverage{,.*}'
+      - '!**/*.egg-info{,/**}'
+      - '!build{,/**}'
+      - '!dist{,/**}'
+      - '!tests{,/**}'
+      # Modules livrés : leurs tests, leurs fixtures (pages enregistrées, dont de vrais profils
+      # publics) et leur CI (.github) restent au dépôt (I28). Aucun code de l'application ne
+      # lit les fixtures : seule la commande de développement `cosint module probe` s'en sert.
+      # module.py, manifest.yaml, data/, README.md, LEGAL.md et LICENSE restent livrés.
+      - '!modules/*/tests{,/**}'
+      - '!modules/*/fixtures{,/**}'
+      - '!modules/*/.github{,/**}'
+      # Modules optionnels du Market : seuls les fichiers installables sont livrés (liste
+      # dans market/index.json). Tests et fixtures restent au dépôt.
+      - '!market/*/tests{,/**}'
+      - '!market/*/fixtures{,/**}'
+      # Fichiers LOCAUX d'un poste de développement (mêmes motifs que cosint/.gitignore) :
+      # `config.yaml` et `.env` sont des réglages propres au poste, les autres des traces
+      # d'exécution. Un `npm run build:win` ou `npm run release` lancé depuis un arbre où
+      # le moteur a servi ne doit jamais les embarquer.
+      - '!**/config.yaml'
+      - '!**/.env{,.*}'
+      - '!**/*.log'
+      - '!**/last_blocked*.html'
+      - '!**/last_login.html'
+      - '!**/page_auth.html'
+      - '!**/.workflow_result.json'
+      - '!**/.wf_journal.jsonl'
+      - '!**/.wmn_hosts.yaml'
+      # Documents et fichiers de développement, inutiles à l'exécution (les dépendances du
+      # moteur sont installées depuis le verrou `requirements.lock.txt`, jamais depuis
+      # pyproject.toml). `requirements.lock.txt` DOIT rester livré : sans lui la préparation
+      # de l'environnement Python échoue (src/main/modules.ts). MODULE_SDK.md reste livré
+      # (les messages d'erreur du moteur y renvoient), README.md et requirements.txt aussi.
+      - '!.gitignore'
+      - '!pyproject.toml'
+      - '!config.yaml.example'
+      - '!CONTRIBUTING.md'
+      - '!COSINT_V2.md'
+      - '!CHANGELOG.md'
+  # v2.0 : verrous pip (avec empreintes) des add-ons. Les OUTILS eux-mêmes ne sont
+  # JAMAIS embarqués : ils sont installés à la demande dans %APPDATA%/COSINT/addons.
+  - from: addons/locks
+    to: addons/locks
+    filter:
+      - '*.txt'
+  # Licences des composants livrés (I7), à la racine de resources/. `to:` nomme le FICHIER
+  # d'arrivée, pas un dossier. Ces noms et cet emplacement sont ceux que vérifie le contrôle
+  # du paquet (scripts/check-packaged.mjs) : ne pas les changer sans lui.
+  # build/licenses-npm.txt est GÉNÉRÉ par scripts/collect-licenses.mjs (npm run
+  # build:licenses, appelé par build:win, build:linux et release). Une source absente ne
+  # fait pas échouer la construction : electron-builder écrit seulement « file source
+  # doesn't exist ». Les licences d'Electron et de Chromium (LICENSE.electron.txt,
+  # LICENSES.chromium.html) sont déjà posées par electron-builder à côté de l'exécutable.
+  - from: THIRD_PARTY.md
+    to: THIRD_PARTY.md
+  - from: src/renderer/src/assets/fonts/LICENSE-IBM-Plex.txt
+    to: LICENSE-IBM-Plex.txt
+  - from: build/licenses-npm.txt
+    to: licenses-npm.txt
+  - from: LICENSE
+    to: LICENSE
 win:
   target:
     - nsis
@@ -61,8 +148,12 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   runAfterFinish: true
-  # Désinstallation : build/installer.nsh propose de conserver (défaut) ou
-  # supprimer les données locales (%APPDATA%/COSINT — tableaux, profil).
+  # Désinstallation : build/installer.nsh demande, en français, anglais ou polonais, s'il
+  # faut effacer TOUT le dossier de données %APPDATA%/COSINT : tableaux, profil et
+  # paramètres, modules personnels (cosint-modules), environnement Python (python-env),
+  # add-ons installés (addons) et journaux d'erreurs (logs). « Non » (tout conserver) est
+  # le choix par défaut, y compris en mode silencieux ; la question n'est jamais posée
+  # pendant une mise à jour.
   include: build/installer.nsh
 portable:
   artifactName: 'COSINT-Portable-${version}.exe'
@@ -76,16 +167,27 @@ linux:
     - deb
   icon: build/icon.png
   category: Office
-  synopsis: Tableau collaboratif OSINT en pair-à-pair — aucune donnée sur serveur
+  synopsis: Tableau collaboratif OSINT en pair-à-pair — vos tableaux restent sur les postes des participants
   description: >-
-    COSINT — tableau collaboratif OSINT en pair-à-pair. Les données ne transitent
-    par aucun serveur : synchronisation directe entre pairs, chiffrée de bout en bout.
-  # `maintainer` est requis pour le paquet .deb (remplacez par votre contact interne).
+    COSINT — tableau collaboratif OSINT en pair-à-pair. Les tableaux circulent de poste
+    à poste, chiffrés de bout en bout ; le serveur de signalisation ne sert qu'à la mise
+    en relation.
+  # `maintainer` est obligatoire pour le paquet .deb. C'est un contact GÉNÉRIQUE, voulu
+  # (D24) : cette adresse fictive ne reçoit aucun courrier. Le support passe par la page
+  # du projet (`homepage` de package.json : https://github.com/k0nrd/COSINT).
   maintainer: COSINT <cosint@interne.local>
 appImage:
   artifactName: 'COSINT-${version}-x86_64.AppImage'
 deb:
   artifactName: 'COSINT-${version}-amd64.deb'
+  # Recommandés, pas exigés : l'application démarre sans Python, seuls les modules en ont
+  # besoin. Sans python3-venv, Debian et Ubuntu ne savent pas créer l'environnement du
+  # moteur (I17). Cette liste REMPLACE celle d'electron-builder : libappindicator3-1 est
+  # sa valeur par défaut, gardée ici.
+  recommends:
+    - libappindicator3-1
+    - python3
+    - python3-venv
 # Mises à jour automatiques via GitHub Releases (§5) : renseignez votre compte
 # et votre dépôt, puis publiez avec `npm run release` (voir README).
 # electron-updater lit cette configuration (app-update.yml embarqué au build).

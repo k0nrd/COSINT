@@ -4,12 +4,28 @@
  * l'ajout de rôles en v2 (il suffira d'y brancher un mode lecture seule).
  */
 import { createContext, useContext } from 'react'
-import type { BoardRole, CustomEntityType, EdgeAnchor, ElementStatus, UserProfile } from '@/types'
+import type {
+  BoardNodeData,
+  BoardRole,
+  CustomEntityType,
+  EdgeAnchor,
+  ElementStatus,
+  UserProfile
+} from '@/types'
 import type { BoardHandle } from '@/sync/BoardDoc'
 import type { EdgePatch, NodePatch } from '@/sync/boardOps'
 import type { CustomTypeMap } from '@/lib/entityTypes'
 import type { ValueMatch } from '@/lib/matching'
 import type { EntityImageAction } from '@/lib/entityImages'
+
+/** v2.0 — demande d'ouverture du menu d'une image d'entité (coordonnées écran du clic). */
+export interface EntityImageMenuRequest {
+  nodeId: string
+  /** Référence de l'image dans la galerie (hash de fichier ou data-URL avant migration). */
+  hash: string
+  clientX: number
+  clientY: number
+}
 
 export interface BoardContextValue {
   handle: BoardHandle
@@ -33,8 +49,16 @@ export interface BoardContextValue {
   attachEntityImages: (id: string, files: Blob[]) => void
   /** Ouvre le sélecteur de fichiers (plusieurs images) puis les attache à l'entité. */
   pickEntityImages: (id: string) => void
-  /** Retire / déplace / passe en couverture une image de la galerie (un pas d'annulation). */
+  /** Retire / déplace / passe en couverture une image de la galerie, ou change son mode
+   *  d'affichage (un pas d'annulation). */
   editEntityImages: (id: string, action: EntityImageAction) => void
+  /**
+   * v2.0 — ouvre le menu d'une image d'entité (clic droit sur la photo de profil, la
+   * bannière ou la couverture du nœud, ou sur une vignette du panneau Détails) : ouvrir,
+   * copier, enregistrer ; « Afficher comme » et « Retirer l'image » pour un éditeur.
+   * Permis au visiteur (le menu ne lui montre que les trois premières actions).
+   */
+  openEntityImageMenu: (request: EntityImageMenuRequest) => void
   deleteNodes: (ids: string[]) => void
   duplicateNodes: (ids: string[]) => void
   updateEdgeData: (id: string, patch: EdgePatch) => void
@@ -64,6 +88,11 @@ export interface BoardContextValue {
    * (ex. l'information partagée). Sans effet s'ils sont déjà reliés (toast informatif).
    */
   createRelation: (sourceId: string, targetId: string, label?: string) => void
+  /**
+   * v2.0 (résultats regroupés) : nœuds COURANTS du tableau (identité stable de la
+   * fonction). Une fiche de résultats y compte ses lignes déjà sur le tableau.
+   */
+  getBoardNodes: () => BoardNodeData[]
 }
 
 export const BoardContext = createContext<BoardContextValue | null>(null)

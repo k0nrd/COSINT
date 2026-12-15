@@ -1,7 +1,7 @@
 {
   "name": "cosint",
-  "version": "1.9.2",
-  "description": "Tableau collaboratif OSINT en pair-à-pair — aucune donnée sur serveur",
+  "version": "2.0.0",
+  "description": "Tableau collaboratif OSINT en pair-à-pair — vos tableaux restent sur les postes des participants",
   "main": "./out/main/index.js",
   "author": "COSINT",
   "homepage": "https://github.com/k0nrd/COSINT",
@@ -24,9 +24,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:icon": "node scripts/generate-icon.mjs",
-    "build:win": "npm run build:icon && npm run build && electron-builder --win --x64",
-    "build:linux": "npm run build && electron-builder --linux --x64",
-    "release": "npm run build:icon && npm run build && electron-builder --win --linux --x64 --publish always"
+    "build:licenses": "node scripts/collect-licenses.mjs",
+    "market:index": "cd cosint && python -m cli.cosint market index",
+    "build:win": "npm run build:icon && npm run build:licenses && npm run build && electron-builder --win --x64",
+    "build:linux": "npm run build:licenses && npm run build && electron-builder --linux --x64",
+    "release": "npm run build:icon && npm run build:licenses && npm run build && electron-builder --win --linux --x64 --publish always"
   },
   "dependencies": {
     "@xyflow/react": "^12.4.2",
@@ -48,12 +50,17 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
-    "electron": "^43.7.7",
-    "electron-builder": "^26.15.3",
+    "electron": "^43.8.7",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^5.0.0",
     "pdfjs-dist": "4.10.38",
     "typescript": "^5.7.2",
-    "vite": "^6.2.0",
+    "vite": "^6.4.6",
     "vitest": "^5.0.3"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "electron-winstaller": true,
+    "electron": true
   }
 }

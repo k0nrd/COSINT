@@ -6,6 +6,24 @@
  * couleurs libres, mode d'accès). Les fichiers v1 (version 1) restent importables :
  * `parseTrace` les migre au vol (couleurs nommées → hex, champs manquants →
  * valeurs par défaut, nœuds anciens conservés comme nœuds libres).
+ *
+ * v2.0 (résultats regroupés) : une entité peut porter un champ OPTIONNEL `results` (la
+ * liste d'une fiche de résultats). La version du format ne change PAS : un fichier écrit
+ * ici reste lisible par v1.9.2, qui ignore ce champ.
+ *
+ * v2.0 (photos de profil) : les lignes d'une liste désignent leurs photos par hash ; le
+ * `.trace` embarque ces fichiers dans un tableau de premier niveau OPTIONNEL `resultFiles`
+ * (ignoré par v1.9.2). Seuls les fichiers COMPLETS sont exportés ; la ligne dont la photo
+ * est incomplète perd ce hash dans la copie exportée (jamais de référence pendante). À
+ * l'import, chaque fichier est revérifié (hash recalculé, sync/files registerVerifiedFiles).
+ *
+ * v2.0 (T-0018, journal des recherches) : « journal de travail, indicatif, non probant ».
+ * Le `.trace` peut porter un tableau de premier niveau OPTIONNEL `lookupLog` (ignoré par
+ * v1.9.2, qui ne lit que les clés qu'elle connaît : la version du format reste 7). Il est
+ * ABSENT par défaut (D14) : le journal n'est même pas lu tant que l'utilisateur n'a pas coché
+ * la case de l'export (`includeLookupLog`), et absent aussi quand le journal est vide. Les
+ * entrées voyagent sans l'époque du tableau d'origine. À l'import, elles sont reprises dans
+ * la même transaction, marquées « importées », à l'époque du tableau d'arrivée.
  */
 import * as Y from 'yjs'
 import type {
@@ -14,7 +32,8 @@ import type {
   BoardEdgeData,
   BoardMeta,
   BoardNodeData,
-  CustomEntityType
+  CustomEntityType,
+  ModuleResultList
 } from '@/types'
 import { DEFAULT_PARTICIPANT_LIMIT } from '@/types'
 import { colorHex, DEFAULT_EDGE_COLOR, DEFAULT_NODE_COLOR } from '@/lib/colors'
@@ -23,6 +42,14 @@ import { sanitizeEventMarks } from '@/lib/timeline'
 import { asStatus, hasStatusBadge } from '@/lib/status'
 import { readFileStatus } from '@/sync/files'
 import { inlineEntityImages, readEntityImages } from '@/lib/entityImages'
+import { cloneResultList, resultListFileRefs, sanitizeResultList } from '@/lib/resultListModel'
+import {
+  importLookupLogEntries,
+  readLookupLogForTrace,
+  sanitizeTraceLookupLog,
+  type TraceLookupLogEntry
+} from '@/lib/lookupLog'
+import { sniffImageMime } from '@shared/imageData'
 import {
   asEdgeAnchor,
   edgeToYMap,
@@ -70,6 +97,96 @@ export interface TraceFile {
   comments: BoardComment[]
   /** Types d'entité personnalisés du tableau (§2 v1.8). Absent = aucun. */
   customTypes?: CustomEntityType[]
+  /**
+   * v2.0 — photos de profil des fiches de résultats (lignes `avatarHash` / `bannerHash`),
+   * en data-URL, une par hash. Absent = aucune. Revérifiées à l'import.
+   */
+  resultFiles?: TraceResultFile[]
+  /**
+   * v2.0 (T-0018) — journal des recherches, « journal de travail, indicatif, non probant ».
+   * Absent par défaut : seulement si l'utilisateur coche la case de l'export, et si le
+   * journal n'est pas vide. Sans époque. Ignoré par v1.9.2. Les valeurs cherchées sont
+   * souvent des données personnelles.
+   */
+  lookupLog?: TraceLookupLogEntry[]
+}
+
+/** Options de l'export `.trace`. */
+export interface ExportBoardOptions {
+  /** Inclure le journal des recherches (case de l'export, décochée par défaut). */
+  includeLookupLog?: boolean
+}
+
+/** Fichier (photo de profil) embarqué dans un `.trace`. */
+export interface TraceResultFile {
+  hash: string
+  dataUrl: string
+}
+
+/** Fichiers `resultFiles` relus au plus. */
+export const TRACE_RESULT_FILES_MAX = 2000
+/** Taille maximale (caractères) d'une data-URL de `resultFiles` (1 Mio). */
+export const TRACE_RESULT_FILE_MAX_CHARS = 1024 * 1024
+/** Hash d'un fichier du tableau (même règle que sync/files isFileHash). */
+const FILE_HASH_RE = /^[A-Za-z0-9_-]{16,64}$/
+/**
+ * Photo de profil acceptée : PNG ou JPEG (formats du téléchargement), ou WebP (le renderer
+ * réencode la photo en PNG, ou en WebP quand c'est plus petit — décision 8).
+ */
+const RESULT_FILE_DATA_URL_RE = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/
+
+/**
+ * Photo de profil embarquable / relisible : data-URL PNG, JPEG ou WebP en base64 dont la
+ * SIGNATURE binaire (premiers octets) est bien celle du type déclaré — un « PNG » qui n'en
+ * est pas un (SVG, HTML, autre fichier) n'entre jamais dans le tableau.
+ */
+function isResultFileDataUrl(dataUrl: string): boolean {
+  const match = RESULT_FILE_DATA_URL_RE.exec(dataUrl)
+  if (!match) return false
+  try {
+    const head = atob(match[2].slice(0, 16))
+    const bytes = Uint8Array.from(head, (ch) => ch.charCodeAt(0))
+    return sniffImageMime(bytes) === match[1]
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Liste exportée : chaque ligne ne garde un hash de photo que si `keep(hash)` (fichier
+ * complet, embarqué) ; sinon le hash est retiré de la copie. La liste du document n'est
+ * jamais modifiée.
+ */
+function exportableResultList(list: ModuleResultList, keep: (hash: string) => boolean): ModuleResultList {
+  if (resultListFileRefs(list).every(keep)) return list
+  const copy = cloneResultList(list)
+  for (const item of copy.items) {
+    if (item.avatarHash !== undefined && !keep(item.avatarHash)) delete item.avatarHash
+    if (item.bannerHash !== undefined && !keep(item.bannerHash)) delete item.bannerHash
+  }
+  return copy
+}
+
+/**
+ * Assainit `resultFiles` d'un `.trace` : ≤ 2000 entrées, hash valide, data-URL image
+ * PNG/JPEG/WebP ≤ 1 Mio dont la signature binaire confirme le type, sans doublon.
+ */
+export function sanitizeTraceResultFiles(raw: unknown): TraceResultFile[] {
+  if (!Array.isArray(raw)) return []
+  const out: TraceResultFile[] = []
+  const seen = new Set<string>()
+  for (const entry of raw.slice(0, TRACE_RESULT_FILES_MAX)) {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) continue
+    const record = entry as Record<string, unknown>
+    const hash = Object.hasOwn(record, 'hash') ? record.hash : undefined
+    const dataUrl = Object.hasOwn(record, 'dataUrl') ? record.dataUrl : undefined
+    if (typeof hash !== 'string' || !FILE_HASH_RE.test(hash) || seen.has(hash)) continue
+    if (typeof dataUrl !== 'string' || dataUrl.length > TRACE_RESULT_FILE_MAX_CHARS) continue
+    if (!isResultFileDataUrl(dataUrl)) continue
+    seen.add(hash)
+    out.push({ hash, dataUrl })
+  }
+  return out
 }
 
 /**
@@ -97,7 +214,33 @@ export function countUnexportableEntityImages(doc: Y.Doc): number {
   return missing
 }
 
-export function exportBoardData(doc: Y.Doc, exportedAt: number = Date.now()): TraceFile {
+export function exportBoardData(
+  doc: Y.Doc,
+  exportedAt: number = Date.now(),
+  options: ExportBoardOptions = {}
+): TraceFile {
+  // v2.0 (T-0018) — journal des recherches : lu SEULEMENT si la case est cochée (sinon il
+  // n'entre même pas en mémoire dans l'objet exporté). Ce qu'affiche le panneau
+  // (`readLookupLog`), sans époque ni marque de conflit ; jamais le contenu brut du document.
+  const lookupLog = options.includeLookupLog === true ? readLookupLogForTrace(doc) : []
+  // v2.0 — photos de profil des listes : un fichier embarqué par hash, s'il est complet et
+  // relisible à l'import (mêmes règles que sanitizeTraceResultFiles) ; sinon le hash est
+  // retiré de la ligne exportée.
+  const resultFiles: TraceResultFile[] = []
+  const resultFileKept = new Map<string, boolean>()
+  const keepResultFile = (hash: string): boolean => {
+    const known = resultFileKept.get(hash)
+    if (known !== undefined) return known
+    const file = readFileStatus(doc, hash)
+    const ok =
+      file.status === 'complete' &&
+      resultFiles.length < TRACE_RESULT_FILES_MAX &&
+      file.dataUrl.length <= TRACE_RESULT_FILE_MAX_CHARS &&
+      isResultFileDataUrl(file.dataUrl)
+    resultFileKept.set(hash, ok)
+    if (ok && file.status === 'complete') resultFiles.push({ hash, dataUrl: file.dataUrl })
+    return ok
+  }
   const nodes = readAllNodes(doc).map((node) => {
     let out = node
     // §1 v1.4 / §5 v1.9 : les nœuds image ET fichier référencent un hash → on
@@ -120,6 +263,10 @@ export function exportBoardData(doc: Y.Doc, exportedAt: number = Date.now()): Tr
       })
       out = { ...out, images: images.length > 0 ? images : undefined }
     }
+    if (out.results) {
+      const results = exportableResultList(out.results, keepResultFile)
+      if (results !== out.results) out = { ...out, results }
+    }
     return out
   })
   const customTypes = readCustomTypes(doc)
@@ -131,7 +278,9 @@ export function exportBoardData(doc: Y.Doc, exportedAt: number = Date.now()): Tr
     nodes,
     edges: readAllEdges(doc),
     comments: readAllComments(doc),
-    ...(customTypes.length > 0 ? { customTypes } : {})
+    ...(customTypes.length > 0 ? { customTypes } : {}),
+    ...(resultFiles.length > 0 ? { resultFiles } : {}),
+    ...(lookupLog.length > 0 ? { lookupLog } : {})
   }
 }
 
@@ -212,6 +361,10 @@ export function sanitizeNode(raw: unknown): BoardNodeData | null {
     // `imageHash`) est relu comme première image de la galerie.
     const images = readEntityImages(record)
     if (images.length > 0) node.images = images
+    // v2.0 — fiche de résultats (champ optionnel `results`) : liste assainie ; illisible
+    // → le nœud reste une entité ordinaire.
+    const results = sanitizeResultList(record.results)
+    if (results) node.results = results
   }
   // Badge de statut (§3 v1.5).
   const status = asStatus(record.status)
@@ -356,6 +509,14 @@ export function parseTrace(json: string): TraceFile {
     })
     .filter((type): type is CustomEntityType => type !== null)
 
+  // v2.0 — photos de profil des listes (absentes avant v2.0) : assainies ici, revérifiées
+  // (hash recalculé) à l'enregistrement dans le document.
+  const resultFiles = sanitizeTraceResultFiles(record.resultFiles)
+
+  // v2.0 (T-0018) — journal des recherches (absent par défaut) : relu par le même lecteur
+  // que le document (bornes, codes, copies identiques écartées, époque ignorée).
+  const lookupLog = sanitizeTraceLookupLog(record.lookupLog)
+
   const metaRaw = (
     typeof record.meta === 'object' && record.meta !== null ? record.meta : {}
   ) as Record<string, unknown>
@@ -387,12 +548,20 @@ export function parseTrace(json: string): TraceFile {
     nodes,
     edges,
     comments,
-    ...(customTypes.length > 0 ? { customTypes } : {})
+    ...(customTypes.length > 0 ? { customTypes } : {}),
+    ...(resultFiles.length > 0 ? { resultFiles } : {}),
+    ...(lookupLog.length > 0 ? { lookupLog } : {})
   }
 }
 
 /**
  * Recrée le contenu d'un .trace dans un document Yjs (idéalement vierge).
+ * Les photos `resultFiles` ne sont PAS écrites ici : l'appelant les enregistre ensuite
+ * (sync/files registerVerifiedFiles, écriture en morceaux, hash revérifié).
+ * v2.0 (T-0018) : le journal des recherches (`lookupLog`), s'il est présent, est repris dans
+ * la MÊME transaction, chaque entrée marquée « importée », à l'époque du tableau d'arrivée
+ * (lue après `writeMeta`), dans la limite du plafond du journal. Il reste hors du Ctrl+Z :
+ * sa racine n'est pas suivie par le gestionnaire d'annulation (sync/BoardDoc.ts).
  * L'appelant fournit l'origine de transaction (pour l'undo et la traçabilité).
  */
 export function importTraceIntoDoc(trace: TraceFile, doc: Y.Doc, origin?: unknown): void {
@@ -410,5 +579,6 @@ export function importTraceIntoDoc(trace: TraceFile, doc: Y.Doc, origin?: unknow
       for (const type of trace.customTypes) customTypes.set(type.id, { ...type })
     }
     writeMeta(doc, trace.meta)
+    if (trace.lookupLog && trace.lookupLog.length > 0) importLookupLogEntries(doc, trace.lookupLog)
   }, origin)
 }

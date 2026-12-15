@@ -1,0 +1,168 @@
+/* v2.0 (T-0017, L9) — assistant des outils de recherche : cadre, pied, écrans 1 et 5.
+   Préfixe ob-. Les écrans 2 à 4 ont leurs propres feuilles (onboardingPacks.css,
+   onboardingAddons.css…) ; `.ob-callout` peut y servir tel quel.
+
+   Tenue à 680 × 430 px CSS (zoom, mise à l'échelle de Windows) : marges de la modale à 8 px,
+   cadre d'au plus 640 × 414 px. Hauteur FIXE (le pied ne saute pas d'un écran à l'autre) et
+   corps qui défile ; sous 520 px de haut, en-tête, corps et pied se resserrent (environ 300 px
+   de corps). Rien n'est masqué, à aucune taille. */
+
+.ob-modal {
+  height: min(560px, calc(100vh - 2 * var(--cm-modal-gy, 36px)));
+}
+.ob-modal .cm-modal__heading {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.ob-modal .cm-modal__kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ob-modal .cm-modal__body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Titre de l'écran : reçoit le focus à chaque écran (lecteur d'écran), sans cadre visible. */
+.ob-steptitle {
+  outline: none;
+}
+
+/* Lu par les lecteurs d'écran seulement (annonce « Étape x sur n : titre »). */
+.ob-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ob-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.ob-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.ob-lead {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.ob-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* Encadré : portée du choix, rappel OPSEC. Variante --warn : mode « 100 % local ». */
+.ob-callout {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ob-callout--warn {
+  border-left-color: var(--warn-strong);
+  background: var(--warn-soft);
+}
+
+/* Écran 5 : récapitulatif. */
+.ob-recap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.ob-recap li {
+  padding-left: var(--sp-3);
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.ob-recap li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.65em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+.ob-tip {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* Pied : « Plus tard » (ou « Ouvrir le Market ») à gauche, navigation à droite. */
+.ob-footer {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.ob-footer__left {
+  margin-right: auto;
+}
+
+/* Fenêtre basse (zoom, ~680 × 430) : tout se resserre, rien ne disparaît. */
+@media (max-height: 520px) {
+  .ob-modal .cm-modal__header {
+    padding: 10px 12px 4px;
+  }
+  .ob-modal .cm-modal__body {
+    padding: 4px 12px 10px;
+  }
+  .ob-modal .cm-modal__footer {
+    padding: 8px 12px;
+  }
+  .ob-root,
+  .ob-screen {
+    gap: var(--sp-2);
+  }
+}
+
+/* Fenêtre étroite : marges de côté réduites ; le pied passe à la ligne s'il le faut. */
+@media (max-width: 760px) {
+  .ob-modal .cm-modal__header,
+  .ob-modal .cm-modal__body,
+  .ob-modal .cm-modal__footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .ob-footer {
+    row-gap: var(--sp-1);
+  }
+}

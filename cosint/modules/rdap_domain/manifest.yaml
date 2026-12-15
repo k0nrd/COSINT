@@ -1,0 +1,133 @@
+# modules/rdap_domain/manifest.yaml
+# Module par defaut "domain" : donnees d'enregistrement via RDAP (RFC 9083).
+# Requete unique GET https://rdap.org/domain/<domaine enregistrable>, redirigee
+# (302) vers le serveur RDAP officiel du registre. Chaque saut repasse par le
+# gate scope + robots.txt du ScopedHttpClient. Les liens rel=related (RDAP du
+# bureau d'enregistrement) ne sont jamais suivis.
+
+api_version: "1.0.0"
+slug: rdap_domain
+kind: domain
+version: "1.0.0"
+trust_tier: bundled
+name: "RDAP Domain Registration"
+description: "Données d'enregistrement d'un domaine via RDAP (successeur standard du WHOIS) : bureau d'enregistrement, dates de création et d'expiration, statut, serveurs de noms."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - domain
+
+scope:
+  domains:
+    - rdap.org
+    - rdap.verisign.com
+    - rdap.publicinterestregistry.org
+    - rdap.nic.fr
+    - pubapi.registry.google
+    - rdap.nominet.uk
+    - rdap.identitydigital.services
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.2
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 20
+
+legal_notice:
+  fr: |
+    Ce module interroge le protocole RDAP (RFC 9083), successeur standard du
+    WHOIS conçu pour les requêtes automatisées, via le service public rdap.org
+    et les serveurs RDAP officiels des registres. Les données de titulaires
+    masquées au titre du RGPD restent masquées. Base légale : intérêt légitime
+    (RGPD art. 6.1.f) sur des données d'enregistrement publiques. Respect des
+    CGU des registres et de robots.txt, débit très prudent.
+  en: |
+    This module queries RDAP (RFC 9083), the standard WHOIS successor designed
+    for automated queries, through the public rdap.org service and the
+    registries' official RDAP servers. Registrant data redacted under GDPR
+    stays redacted. Legal basis: legitimate interest (GDPR art. 6.1.f) on
+    public registration data. It respects the registries' terms and
+    robots.txt and uses a very conservative rate.
+
+legal:
+  tos_url: "https://about.rdap.org/"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - domain_registration
+    - technical_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://about.rdap.org/"
+  - "https://www.rfc-editor.org/rfc/rfc9083"
+  - "https://rdap.verisign.com/com/v1/help"
+  - "https://rdap.publicinterestregistry.org/rdap/help"
+  - "https://rdap.nic.fr/help"
+  - "https://pubapi.registry.google/rdap/help"
+  - "https://rdap.nominet.uk/uk/help"
+  - "https://rdap.identitydigital.services/rdap/help"
+  - "https://rdap.org/"
+
+# Donnee tierce embarquee : un extrait de la Public Suffix List, recopie dans
+# `_PUBLIC_SUFFIXES` (module.py), sans dossier data/. `license` reste celle du code.
+data_license: "MPL-2.0"
+data_attribution:
+  fr: "Source : Public Suffix List (https://publicsuffix.org/), licence MPL 2.0 (https://www.mozilla.org/MPL/2.0/). Un extrait de la liste est recopié dans le code du module (module.py) : cet extrait reste sous MPL 2.0, le reste du code est sous MIT."
+  en: "Source: Public Suffix List (https://publicsuffix.org/), licence MPL 2.0 (https://www.mozilla.org/MPL/2.0/). An extract of the list is copied into the module's code (module.py): that extract stays under MPL 2.0, the rest of the code is under MIT."
+  pl: "Źródło: Public Suffix List (https://publicsuffix.org/), licencja MPL 2.0 (https://www.mozilla.org/MPL/2.0/). Fragment listy jest skopiowany do kodu modułu (module.py): ten fragment pozostaje na licencji MPL 2.0, reszta kodu jest na licencji MIT."
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - domain
+  - registrar
+  - registrar_iana_id
+  - website
+  - email
+  - company
+  - country
+  - registered_at
+  - expires_at
+  - updated_at
+  - domain_status
+  - nameserver
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - rdap
+  - whois
+  - domain
+  - registrar

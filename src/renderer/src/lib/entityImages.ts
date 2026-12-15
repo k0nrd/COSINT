@@ -16,9 +16,15 @@
  * première écriture de galerie matérialise la liste et retire ces clés héritées.
  * Un pair 1.8.9 ignore simplement la clé `images` (inconnue) sans erreur.
  *
+ * v2.0 — modes d'affichage : une entrée peut porter `display: 'avatar' | 'banner'`
+ * (photo de profil ronde, bannière en haut de la fiche) ; sans clé, c'est une image
+ * « dans la fiche » et la première de celles-ci sert de couverture
+ * (`entityNodeImages`). Un pair 1.9.2 lit ces entrées comme des images ordinaires et
+ * retire la clé quand il réécrit la galerie (limite connue, DECISIONS.md).
+ *
  * Module PUR (ni DOM ni Yjs) → testable sous Node (tests/entityImages.test.ts).
  */
-import type { BoardNodeData, EntityImage } from '@/types'
+import type { BoardNodeData, EntityImage, EntityImageDisplay } from '@/types'
 import type { ImageProfile } from '@/lib/image'
 
 /** Nombre maximal d'images par entité (garde le document et la synchro P2P sains). */
@@ -87,6 +93,9 @@ export function sanitizeEntityImage(raw: unknown): EntityImage | null {
   if (width !== undefined) image.width = width
   const height = dimension(record.height)
   if (height !== undefined) image.height = height
+  // v2.0 — mode d'affichage : seuls « avatar » et « banner » sont stockés ; « inline »
+  // (ou toute autre valeur) revient à l'absence de clé = image dans la fiche.
+  if (record.display === 'avatar' || record.display === 'banner') image.display = record.display
   return image
 }
 
@@ -173,13 +182,25 @@ export function appendEntityImages(current: EntityImage[], additions: EntityImag
   return { images, added, duplicates, overflow }
 }
 
-/** Action d'édition d'une galerie (panneau Détails / visionneuse). */
+/** Action d'édition d'une galerie (panneau Détails / visionneuse / clic droit sur l'image). */
 export type EntityImageAction =
   | { type: 'remove'; hash: string }
   /** Déplace d'un cran (delta −1 = vers la gauche/le début, +1 = vers la droite). */
   | { type: 'move'; hash: string; delta: number }
-  /** Place l'image en tête : elle devient la couverture du nœud. */
+  /** Place l'image en tête ET la remet « dans la fiche » : elle devient la couverture du nœud. */
   | { type: 'cover'; hash: string }
+  /**
+   * v2.0 — « Afficher comme » : photo de profil, bannière ou image dans la fiche. Il y a
+   * au plus UNE photo de profil et UNE bannière : l'image qui portait déjà ce mode
+   * revient « dans la fiche ». L'ordre de la galerie ne change pas.
+   */
+  | { type: 'display'; hash: string; display: EntityImageDisplay }
+
+/** Pose un mode d'affichage sur une entrée (« inline » = clé absente, jamais stockée). */
+function setImageDisplay(image: EntityImage, display: EntityImageDisplay): void {
+  if (display === 'avatar' || display === 'banner') image.display = display
+  else delete image.display
+}
 
 /** Applique une action à une galerie (pur, ne mute pas l'entrée). Hash inconnu = inchangé. */
 export function applyEntityImageAction(current: EntityImage[], action: EntityImageAction): EntityImage[] {
@@ -190,6 +211,17 @@ export function applyEntityImageAction(current: EntityImage[], action: EntityIma
     images.splice(index, 1)
     return images
   }
+  if (action.type === 'display') {
+    const display: EntityImageDisplay =
+      action.display === 'avatar' || action.display === 'banner' ? action.display : 'inline'
+    if (display !== 'inline') {
+      for (const image of images) if (image.display === display) delete image.display
+    }
+    setImageDisplay(images[index], display)
+    return images
+  }
+  // « Couverture » : l'image redevient une image dans la fiche, même si elle est déjà en tête.
+  if (action.type === 'cover') setImageDisplay(images[index], 'inline')
   const target =
     action.type === 'cover'
       ? 0
@@ -200,7 +232,42 @@ export function applyEntityImageAction(current: EntityImage[], action: EntityIma
   return images
 }
 
-/** Couverture (première image) d'une galerie, ou null. */
+/** Mode d'affichage EFFECTIF d'une entrée de galerie (absence de clé = « inline »). */
+export function entityImageDisplayOf(image: Pick<EntityImage, 'display'> | null | undefined): EntityImageDisplay {
+  return image?.display === 'avatar' || image?.display === 'banner' ? image.display : 'inline'
+}
+
+/** Ce que le nœud du tableau montre d'une galerie (v2.0, modes d'affichage). */
+export interface EntityNodeImages {
+  /** Photo de profil : première image en mode « avatar », ou null. */
+  avatar: EntityImage | null
+  /** Bannière : première image en mode « banner », ou null. */
+  banner: EntityImage | null
+  /** Couverture : première image SANS mode (« dans la fiche »), ou null. */
+  cover: EntityImage | null
+  /** Images de la galerie que le nœud ne montre pas (badge « +N » ; 0 = pas de badge). */
+  hidden: number
+  /** Index de la première image non montrée (−1 s'il n'y en a pas) : cible du badge « +N ». */
+  firstHiddenIndex: number
+}
+
+/**
+ * v2.0 — répartit une galerie entre photo de profil, bannière et couverture. Les entrées
+ * renvoyées sont celles de la liste (mêmes objets, non copiés) : `images.indexOf(x)` donne
+ * leur rang réel (ouverture de la visionneuse sur la bonne image).
+ */
+export function entityNodeImages(images: EntityImage[] | undefined): EntityNodeImages {
+  const list = images ?? []
+  const avatar = list.find((image) => image.display === 'avatar') ?? null
+  const banner = list.find((image) => image.display === 'banner') ?? null
+  const cover = list.find((image) => entityImageDisplayOf(image) === 'inline') ?? null
+  const shown = [avatar, banner, cover].filter((image) => image !== null).length
+  const firstHiddenIndex = list.findIndex((image) => image !== avatar && image !== banner && image !== cover)
+  return { avatar, banner, cover, hidden: list.length - shown, firstHiddenIndex }
+}
+
+/** Couverture (première image) d'une galerie, ou null. Sens inchangé (ExifTool, visionneuse) :
+ *  la couverture AFFICHÉE par le nœud est `entityNodeImages(images).cover`. */
 export function entityCover(images: EntityImage[] | undefined): EntityImage | null {
   return images && images.length > 0 ? images[0] : null
 }
@@ -243,7 +310,8 @@ export function entityImageProgress(file: {
   return Math.max(0, Math.min(100, Math.floor((received / total) * 100)))
 }
 
-/** Nombre d'images EN PLUS de la couverture (badge « +N » du nœud ; 0 = pas de badge). */
+/** Nombre d'images EN PLUS de la première. Le badge « +N » du nœud utilise désormais
+ *  `entityNodeImages(images).hidden` (photo de profil et bannière sont montrées). */
 export function extraImageCount(images: EntityImage[] | undefined): number {
   return images && images.length > 1 ? images.length - 1 : 0
 }

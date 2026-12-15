@@ -152,6 +152,165 @@
   color: var(--text-mute);
 }
 
+/* ——— v2.0 : modes d'affichage des images (photo de profil, bannière) ——— */
+/* Bannière : bande pleine largeur en haut de la fiche. Marges négatives = padding du
+   corps + barre d'accent masquée (2 px) : la bande touche les bords et le haut ; les
+   coins arrondis viennent de .nd-clip (overflow hidden). */
+.nd-entity-banner {
+  position: relative;
+  flex: 0 0 auto;
+  height: 72px;
+  margin: calc(-1 * var(--sp-2) - 2px) calc(-1 * var(--sp-2)) 0;
+  overflow: hidden;
+  /* Même fond que la couverture : le texte d'attente (--text-mute) y fait 5,04:1 en
+     thème clair (4,64:1 sur --panel-3 depuis T-0013 ; 4,44:1 avant). */
+  background: var(--panel-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+.nd-entity-banner__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Photo de profil : ronde. 36 px à la place de la pastille d'icône (22 px)… */
+.nd-entity-avatar {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--panel-3);
+  color: var(--text-mute);
+  cursor: zoom-in;
+}
+.nd-entity-avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nd-entity-avatar--failed {
+  color: var(--danger);
+}
+/* … ou 44 px avec un anneau de la couleur du fond de la fiche, à cheval sur la bannière
+   (22 px au-dessus du bas de la bande ; 6 px = écart entre les blocs de la fiche). */
+.nd-entity-avatar--lg {
+  width: 44px;
+  height: 44px;
+  margin-top: -28px;
+  box-shadow: 0 0 0 3px var(--nd-fill, var(--node-bg));
+}
+/* En-tête empilé (bannière + photo) : photo, puis étiquette et titre. */
+.nd-entity-head--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.nd-entity-head--stacked > .nd-entity-head-text {
+  align-self: stretch;
+}
+/* Images focalisables (menu au clavier) : anneau de focus visible, dans les deux thèmes. */
+.nd-entity-avatar:focus,
+.nd-entity-banner:focus,
+.nd-entity-image:focus {
+  outline: none;
+}
+.nd-entity-avatar:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+/* Contour intérieur (et non une ombre « inset », peinte SOUS l'image qui remplit la
+   bande ou la couverture, donc invisible) : le contour est dessiné par-dessus le contenu. */
+.nd-entity-banner:focus-visible,
+.nd-entity-image:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+/* Compte sans photo de profil : pastille ronde en pointillés (couleur du nœud, posée inline). */
+.nd-entity-ico--account {
+  border-radius: 50%;
+  border: 1px dashed;
+  background: transparent;
+}
+/* « +N » quand ni couverture ni bannière ne peuvent le porter : petite pastille d'en-tête. */
+.nd-entity-more-inline {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 30px;
+  height: 17px;
+}
+.nd-entity-more-inline > .nd-entity-image__more {
+  right: 0;
+  bottom: 1px;
+}
+
+/* ——— v2.0 : compte — « @pseudo » sous le titre, présentation en paragraphe ——— */
+.nd-entity-handle {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Présentation écrite par le site (dir="auto") : ordre de son écriture, calée à gauche
+   comme le reste de la fiche. */
+.nd-entity-bio {
+  margin: 0;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* ——— v2.0 : état d'un résultat (« Confirmé » / « À vérifier ») en pastille ——— */
+.nd-entity-pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: baseline;
+}
+/* Texte « -strong » : ≥ 4,5:1 sur le fond « -soft » dans les deux thèmes (tokens.css). */
+.nd-entity-pill--confirmed {
+  color: var(--success-strong);
+  background: var(--success-soft);
+}
+.nd-entity-pill--toCheck {
+  color: var(--warn-strong);
+  background: var(--warn-soft);
+}
+/* Lien d'un compte : adresse raccourcie sur une seule ligne (complète en infobulle). */
+.nd-entity-field-value--link {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ——— Aperçu des champs (3 premiers non vides) ——— */
 .nd-entity-fields {
   display: flex;
@@ -264,7 +423,8 @@
 
 /* §2 v1.9 (galerie) : couverture illisible (transfert en erreur / fichier non-image). */
 .nd-entity-image__ph--failed {
-  color: var(--danger);
+  /* v2.0 : teinte « forte » pour le petit texte (≥ 4,5:1 sur --panel-2 dans les deux thèmes). */
+  color: var(--danger-strong);
   text-align: center;
 }
 

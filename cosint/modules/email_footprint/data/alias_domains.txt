@@ -1,0 +1,31 @@
+# email_footprint — domaines de services d'alias ou de relais : une adresse
+# sur l'un d'eux TRANSFERE le courrier vers une boite que l'on ne connait pas.
+# Liste ecrite par COSINT, licence MIT. Format : domaine;nom du service.
+# La correspondance vaut pour le domaine et ses sous-domaines.
+privaterelay.appleid.com;Apple (Masquer mon adresse e-mail)
+duck.com;DuckDuckGo Email Protection
+mozmail.com;Firefox Relay
+users.noreply.github.com;GitHub (adresse de commit masquée)
+simplelogin.com;SimpleLogin
+simplelogin.co;SimpleLogin
+simplelogin.io;SimpleLogin
+slmail.me;SimpleLogin
+slmails.com;SimpleLogin
+aleeas.com;SimpleLogin
+8alias.com;SimpleLogin
+8shield.net;SimpleLogin
+dralias.com;SimpleLogin
+silomails.com;SimpleLogin
+passmail.net;Proton Pass
+passmail.com;Proton Pass
+passinbox.com;Proton Pass
+passfwd.com;Proton Pass
+addy.io;addy.io
+anonaddy.com;addy.io (AnonAddy)
+anonaddy.me;addy.io (AnonAddy)
+addymail.com;addy.io
+4wrd.cc;addy.io
+mailer.me;addy.io
+33mail.com;33Mail
+opayq.com;Blur (Abine)
+erine.email;erine.email

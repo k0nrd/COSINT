@@ -1,0 +1,100 @@
+{
+  "odpis": {
+    "rodzaj": "Aktualny",
+    "naglowekA": {
+      "rejestr": "RejP",
+      "numerKRS": "0000000019",
+      "dataCzasOdpisu": "17.11.2026 01:56:49",
+      "stanZDnia": "10.08.2026",
+      "dataRejestracjiWKRS": "06.04.2001",
+      "stanPozycji": 1
+    },
+    "dane": {
+      "dzial1": {
+        "danePodmiotu": {
+          "formaPrawna": "SPÓŁKA AKCYJNA",
+          "identyfikatory": {
+            "regon": "00000001900000",
+            "nip": "9990000014"
+          },
+          "nazwa": "PRZYKŁAD SPÓŁKA AKCYJNA"
+        },
+        "siedzibaIAdres": {
+          "siedziba": {
+            "kraj": "POLSKA",
+            "wojewodztwo": "MAZOWIECKIE",
+            "miejscowosc": "WARSZAWA"
+          },
+          "adres": {
+            "ulica": "PRZYKŁADOWA",
+            "nrDomu": "1",
+            "nrLokalu": "2",
+            "miejscowosc": "WARSZAWA",
+            "kodPocztowy": "00-001",
+            "poczta": "WARSZAWA",
+            "kraj": "POLSKA"
+          },
+          "adresPocztyElektronicznej": "ADRES-USUNIETY",
+          "adresStronyInternetowej": "WWW.PRZYKLAD.EXAMPLE"
+        },
+        "kapital": {
+          "wysokoscKapitaluZakladowego": {
+            "wartosc": "100000,00",
+            "waluta": "PLN"
+          }
+        }
+      },
+      "dzial2": {
+        "reprezentacja": {
+          "nazwaOrganu": "ZARZĄD",
+          "sklad": [
+            {
+              "nazwisko": {
+                "nazwiskoICzlon": "P**********"
+              },
+              "imiona": {
+                "imie": "J***",
+                "imieDrugie": "A***"
+              },
+              "identyfikator": {
+                "pesel": "7**********"
+              },
+              "funkcjaWOrganie": "PREZES ZARZĄDU",
+              "czyZawieszona": false
+            }
+          ]
+        },
+        "prokurenci": [
+          {
+            "nazwisko": {
+              "nazwiskoICzlon": "P**********"
+            },
+            "imiona": {
+              "imie": "J***",
+              "imieDrugie": "A***"
+            },
+            "identyfikator": {
+              "pesel": "7**********"
+            },
+            "rodzajProkury": "SAMOISTNA"
+          }
+        ]
+      },
+      "dzial3": {
+        "przedmiotDzialalnosci": {
+          "przedmiotPrzewazajacejDzialalnosci": [
+            {
+              "opis": "DZIAŁALNOŚĆ ZWIĄZANA Z OPROGRAMOWANIEM",
+              "kodDzial": "62",
+              "kodKlasa": "01",
+              "kodPodklasa": "Z"
+            }
+          ]
+        }
+      },
+      "dzial4": {},
+      "dzial5": {},
+      "dzial6": {}
+    }
+  }
+}

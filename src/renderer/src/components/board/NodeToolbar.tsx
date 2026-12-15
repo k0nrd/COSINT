@@ -184,7 +184,7 @@ export function NodeToolbar({ node, copiedStyle, onCopyStyle, onClose }: NodeToo
       />
 
       {/* §2 v1.9 (galerie) : attacher des images à l'entité (sélecteur multiple). */}
-      {node.kind === 'entity' && (
+      {node.kind === 'entity' && !node.results && (
         <>
           <span className="et-sep" />
           <button

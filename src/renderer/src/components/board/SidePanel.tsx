@@ -12,6 +12,7 @@ import {
   EyeOff,
   GripVertical,
   Link as LinkIcon,
+  ListChecks,
   Plus,
   Route,
   Trash2,
@@ -25,6 +26,7 @@ import type {
   EdgeStyle,
   EntityField,
   FieldKind,
+  ModuleResultList,
   NodeKind
 } from '@/types'
 import { useBoardContext } from '@/flow/BoardContext'
@@ -43,6 +45,10 @@ import {
 import { resolveNodeIcon, visibleNodeFields } from '@/lib/entities'
 import { IconPicker } from '@/components/board/IconPicker'
 import { EntityGallery } from '@/components/board/EntityGallery'
+import { resultListNotices } from '@/components/modules/results/ResultsCardBody'
+import { countOnBoard } from '@/lib/resultLists'
+import { resultsCardSummary } from '@/lib/resultsView'
+import { useResultsDialog } from '@/store/resultsDialog'
 import { datationMode, type DatationMode } from '@/lib/timeline'
 import {
   buildSocialUrl,
@@ -68,7 +74,7 @@ import { entityTypeLabelKey } from '@/components/nodes/EntityNode'
 import { useToasts } from '@/store/toasts'
 // §5 v1.9 (aperçu) : ouverture de la visionneuse de fichier depuis le panneau Détails.
 import { useFilePreview } from '@/store/filePreview'
-import { t, formatDateTime, type MessageKey } from '@/i18n'
+import { t, tn, formatDateTime, type MessageKey } from '@/i18n'
 import './details.css'
 
 interface SidePanelProps {
@@ -286,7 +292,9 @@ export function NodeDetails({ node }: { node: BoardNodeData }): JSX.Element {
 
   // Refonte UI : en-tête d'identité (icône, « Catégorie · Type », titre). Pour une entité,
   // la pastille d'icône ouvre le sélecteur d'icône (replié par défaut).
-  const kicker = resolvedType
+  const kicker = node.results
+    ? `${t('modules.results.kicker')} · ${node.results.tool}`
+    : resolvedType
     ? resolvedType.categoryLabel
       ? `${resolvedType.categoryLabel} · ${resolvedType.label}`
       : resolvedType.label
@@ -628,11 +636,54 @@ function EntitySection({ node, iconOpen }: { node: BoardNodeData; iconOpen: bool
         </>
       )}
 
-      {/* §2 v1.9 (galerie) : images attachées à l'entité (la 1re = couverture du nœud). */}
-      <EntityGallery node={node} />
+      {node.results ? (
+        // v2.0 — fiche de résultats : ni galerie ni champs, la liste s'ouvre en grand.
+        <ResultsSection node={node} list={node.results} />
+      ) : (
+        <>
+          {/* §2 v1.9 (galerie) : images attachées à l'entité (la 1re = couverture du nœud). */}
+          <EntityGallery node={node} />
 
-      <FieldList node={node} />
+          <FieldList node={node} />
+        </>
+      )}
     </>
+  )
+}
+
+/**
+ * v2.0 (résultats regroupés) — bloc d'une fiche de résultats : synthèse, états
+ * (« N confirmés · N à vérifier », sans aucun pourcentage), limites de la liste et accès
+ * à la liste complète. Le bouton reste actif pour un visiteur (lecture).
+ */
+function ResultsSection({ node, list }: { node: BoardNodeData; list: ModuleResultList }): JSX.Element {
+  const { getBoardNodes } = useBoardContext()
+  const open = useResultsDialog((state) => state.open)
+  const onBoard = countOnBoard(list, getBoardNodes())
+  const { confirmed, toCheck } = resultsCardSummary(list)
+  const states = [
+    confirmed > 0 ? tn('modules.results.confirmedCount', confirmed) : '',
+    toCheck > 0 ? tn('modules.results.toCheckCount', toCheck) : ''
+  ].filter((part) => part !== '')
+  return (
+    <div className="bd-results">
+      <span>
+        {`${tn('modules.results.rowsCount', list.items.length)} · ${t('modules.results.onBoardCount', { count: onBoard })}`}
+      </span>
+      {states.length > 0 && <span>{states.join(' · ')}</span>}
+      {list.updatedAt > 0 && (
+        <span>{t('modules.results.lastUpdate', { date: formatDateTime(list.updatedAt) })}</span>
+      )}
+      {resultListNotices(list).map((notice) => (
+        <span key={notice} className="bd-results__notice">
+          {notice}
+        </span>
+      ))}
+      <button type="button" className="cm-btn cm-btn--sm" onClick={() => open(node.id)}>
+        <ListChecks size={14} aria-hidden="true" />
+        {t('modules.results.openResults')}
+      </button>
+    </div>
   )
 }
 

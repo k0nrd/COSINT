@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Adresse Bitcoin",
+    "en": "Bitcoin address",
+    "pl": "Adres Bitcoin"
+  },
+  "description": {
+    "fr": "Résume l’activité publique d’une adresse Bitcoin : solde, total reçu, total dépensé, nombre de transactions. Tout se range sur la fiche du portefeuille, sans créer de nouvelle entité.",
+    "en": "Summarises the public activity of a Bitcoin address: balance, total received, total spent, transaction count. Everything goes onto the wallet card; no new entity is created.",
+    "pl": "Podsumowuje publiczną aktywność adresu Bitcoin: saldo, suma otrzymana, suma wydana, liczba transakcji. Wszystko trafia na kartę portfela, bez tworzenia nowych obiektów."
+  },
+  "notice": {
+    "fr": "Source : explorateur de blocs public mempool.space, sans clé, une requête par recherche. Conditions d’utilisation : https://mempool.space/terms-of-service (non relues lors de l’écriture du module, voir LEGAL.md). L’adresse cherchée est envoyée à mempool.space, qui voit donc à quelle adresse vous vous intéressez. Les données de la chaîne de blocs sont publiques, mais une adresse peut être rattachée à une personne : son solde et son activité sont alors des données personnelles. Seules les adresses du réseau principal Bitcoin sont acceptées ; une adresse jamais utilisée ne donne aucun résultat. COSINT n’est ni fourni ni soutenu par le projet Mempool.",
+    "en": "Source: public block explorer mempool.space, no key, one request per lookup. Terms of service: https://mempool.space/terms-of-service (not re-read when the module was written, see LEGAL.md). The address you look up is sent to mempool.space, which therefore sees which address you are interested in. Blockchain data is public, but an address can be tied to a person: its balance and activity are then personal data. Only Bitcoin mainnet addresses are accepted; an address that was never used gives no result. COSINT is neither provided nor supported by the Mempool project.",
+    "pl": "Źródło: publiczny eksplorator bloków mempool.space, bez klucza, jedno zapytanie na wyszukiwanie. Warunki korzystania: https://mempool.space/terms-of-service (nie zostały ponownie przeczytane podczas pisania modułu, zob. LEGAL.md). Szukany adres jest wysyłany do mempool.space, który widzi więc, jakim adresem się interesujesz. Dane łańcucha bloków są publiczne, ale adres można powiązać z osobą: jego saldo i aktywność są wtedy danymi osobowymi. Akceptowane są tylko adresy głównej sieci Bitcoin; adres nigdy nieużywany nie daje żadnego wyniku. COSINT nie jest dostarczany ani wspierany przez projekt Mempool."
+  },
+  "entityTypes": ["wallet"]
+}

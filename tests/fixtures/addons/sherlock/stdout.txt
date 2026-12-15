@@ -1,0 +1,136 @@
+A problem occurred while checking for an update: 'tag_name'
+[*] Checking username torvalds on:
+
+[+] 7Cups: https://www.7cups.com/@torvalds
+[+] 9GAG: https://www.9gag.com/u/torvalds
+[+] Airliners: https://www.airliners.net/user/torvalds/profile/photos
+[+] Apple Developer: https://developer.apple.com/forums/profile/torvalds
+[+] Apple Discussions: https://discussions.apple.com/profile/torvalds
+[+] Archive.org: https://archive.org/details/@torvalds
+[+] Arduino Forum: https://forum.arduino.cc/u/torvalds/summary
+[+] Audiojungle: https://audiojungle.net/user/torvalds
+[+] BitBucket: https://bitbucket.org/torvalds/
+[+] Bluesky: https://bsky.app/profile/torvalds.bsky.social
+[+] Championat: https://www.championat.com/user/torvalds
+[+] Chatujme.cz: https://profil.chatujme.cz/torvalds
+[+] Chess: https://www.chess.com/member/torvalds
+[+] Codecademy: https://www.codecademy.com/profiles/torvalds
+[+] Codechef: https://www.codechef.com/users/torvalds
+[+] Codeforces: https://codeforces.com/profile/torvalds
+[+] Codewars: https://www.codewars.com/users/torvalds
+[+] Codolio: https://codolio.com/profile/torvalds
+[+] Cracked Forum: https://cracked.ax/torvalds
+[+] DailyMotion: https://www.dailymotion.com/torvalds
+[+] Discord: https://discord.com
+[+] Discord.bio: https://discords.com/api-v2/bio/details/torvalds
+[+] Disqus: https://disqus.com/torvalds
+[+] Docker Hub: https://hub.docker.com/u/torvalds/
+[+] Dribbble: https://dribbble.com/torvalds
+[+] Duolingo: https://www.duolingo.com/profile/torvalds
+[+] Envato Forum: https://forums.envato.com/u/torvalds
+[+] F3.cool: https://f3.cool/torvalds/
+[+] Flipboard: https://flipboard.com/@torvalds
+[+] Freelancer: https://www.freelancer.com/u/torvalds
+[+] Freesound: https://freesound.org/people/torvalds/
+[+] GaiaOnline: https://www.gaiaonline.com/profiles/torvalds
+[+] GeeksforGeeks: https://auth.geeksforgeeks.org/user/torvalds
+[+] Giphy: https://giphy.com/torvalds
+[+] GitHub: https://www.github.com/torvalds
+[+] Gitea: https://gitea.com/torvalds
+[+] Gitee: https://gitee.com/torvalds
+[+] Hackaday: https://hackaday.io/torvalds
+[+] HackerNews: https://news.ycombinator.com/user?id=torvalds
+[+] HackerRank: https://hackerrank.com/torvalds
+[+] Hashnode: https://hashnode.com/@torvalds
+[+] Houzz: https://houzz.com/user/torvalds
+[+] Hubski: https://hubski.com/user/torvalds
+[+] HudsonRock: https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-username?username=torvalds
+[+] Hugging Face: https://huggingface.co/torvalds
+[+] IFTTT: https://www.ifttt.com/p/torvalds
+[+] Imgur: https://imgur.com/user/torvalds
+[+] Instapaper: https://www.instapaper.com/p/torvalds
+[+] kaskus: https://www.kaskus.co.id/@torvalds
+[+] Keybase: https://keybase.io/torvalds
+[+] Kick: https://kick.com/torvalds
+[+] Launchpad: https://launchpad.net/~torvalds
+[+] LiveJournal: https://torvalds.livejournal.com
+[+] Medium: https://medium.com/@torvalds
+[+] Memrise: https://www.memrise.com/user/torvalds/
+[+] Minecraft: https://api.mojang.com/users/profiles/minecraft/torvalds
+[+] MixCloud: https://www.mixcloud.com/torvalds/
+[+] Naver: https://blog.naver.com/torvalds
+[+] Odysee: https://odysee.com/@torvalds
+[+] PCGamer: https://forums.pcgamer.com/members/?username=torvalds
+[+] Pastebin: https://pastebin.com/u/torvalds
+[+] pixelfed.social: https://pixelfed.social/torvalds/
+[+] Plurk: https://www.plurk.com/torvalds
+[+] Pokemon Showdown: https://pokemonshowdown.com/users/torvalds
+[+] Rarible: https://rarible.com/marketplace/api/v4/urls/torvalds
+[+] Redbubble: https://www.redbubble.com/people/torvalds
+[+] Reddit: https://www.reddit.com/user/torvalds
+[+] Realmeye: https://www.realmeye.com/player/torvalds
+[+] Replit.com: https://replit.com/@torvalds
+[+] ReverbNation: https://www.reverbnation.com/torvalds
+[+] RubyGems: https://rubygems.org/profiles/torvalds
+[+] RuneScape: https://apps.runescape.com/runemetrics/app/overview/player/torvalds
+[+] Scratch: https://scratch.mit.edu/users/torvalds
+[+] Scribd: https://www.scribd.com/torvalds
+[+] Shelf: https://www.shelf.im/torvalds
+[+] SlideShare: https://slideshare.net/torvalds
+[+] Snapchat: https://www.snapchat.com/add/torvalds
+[+] SoundCloud: https://soundcloud.com/torvalds
+[+] Splice: https://splice.com/torvalds
+[+] Spotify: https://open.spotify.com/user/torvalds
+[+] Star Citizen: https://robertsspaceindustries.com/citizens/torvalds
+[+] Steam Community (User): https://steamcommunity.com/id/torvalds/
+[+] Substack: https://torvalds.substack.com/
+[+] TETR.IO: https://ch.tetr.io/u/torvalds
+[+] TheMovieDB: https://www.themoviedb.org/u/torvalds
+[+] TikTok: https://www.tiktok.com/@torvalds
+[+] Telegram: https://t.me/torvalds
+[+] ThemeForest: https://themeforest.net/user/torvalds
+[+] TradingView: https://www.tradingview.com/u/torvalds/
+[+] Trakt: https://www.trakt.tv/users/torvalds
+[+] Trello: https://trello.com/torvalds
+[+] TryHackMe: https://tryhackme.com/p/torvalds
+[+] Twitch: https://www.twitch.tv/torvalds
+[+] Ultimate-Guitar: https://ultimate-guitar.com/u/torvalds
+[+] Untappd: https://untappd.com/user/torvalds
+[+] VK: https://vk.com/torvalds
+[+] Velomania: https://forum.velomania.ru/member.php?username=torvalds
+[+] Vero: https://vero.co/torvalds
+[+] VirusTotal: https://www.virustotal.com/gui/user/torvalds
+[+] Wikipedia: https://en.wikipedia.org/wiki/Special:CentralAuth/torvalds?uselang=qqx
+[+] WordPress: https://torvalds.wordpress.com/
+[+] Wykop: https://www.wykop.pl/ludzie/torvalds
+[+] Xbox Gamertag: https://xboxgamertag.com/search/torvalds
+[+] YandexMusic: https://music.yandex/users/torvalds/playlists
+[+] YouTube: https://www.youtube.com/@torvalds
+[+] authorSTREAM: http://www.authorstream.com/torvalds/
+[+] couchsurfing: https://www.couchsurfing.com/people/torvalds
+[+] dailykos: https://www.dailykos.com/user/torvalds
+[+] devRant: https://devrant.com/users/torvalds
+[+] drive2: https://www.drive2.ru/users/torvalds
+[+] fixya: https://www.fixya.com/users/torvalds
+[+] fl: https://www.fl.ru/users/torvalds
+[+] geocaching: https://www.geocaching.com/p/default.aspx?u=torvalds
+[+] habr: https://habr.com/ru/users/torvalds
+[+] hunting: https://www.hunting.ru/forum/members/?username=torvalds
+[+] igromania: http://forum.igromania.ru/member.php?username=torvalds
+[+] interpals: https://www.interpals.net/torvalds
+[+] jbzd.com.pl: https://jbzd.com.pl/uzytkownik/torvalds
+[+] livelib: https://www.livelib.ru/reader/torvalds
+[+] mercadolivre: https://www.mercadolivre.com.br/perfil/torvalds
+[+] opennet: https://www.opennet.ru/~torvalds
+[+] osu!: https://osu.ppy.sh/users/torvalds
+[+] phpRU: https://php.ru/forum/members/?username=torvalds
+[+] pikabu: https://pikabu.ru/@torvalds
+[+] Pinterest: https://www.pinterest.com/torvalds/
+[+] social.tchncs.de: https://social.tchncs.de/@torvalds
+[+] threads: https://www.threads.net/@torvalds
+[+] Wowhead: https://wowhead.com/user=torvalds
+
+[*] Search completed with 128 results
+
+Go deeper than a username. Explore public profiles and export your findings.
+Try OSINTSearch: ]8;;https://osintsearch.org/go/sherlock\https://osintsearch.org]8;;\

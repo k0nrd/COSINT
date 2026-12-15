@@ -39,24 +39,28 @@ Nazwy organizacji, podtytuły i kolory z przykładów również dostosuj do sieb
 9. [Konfiguracja stanowisk](#9-konfiguracja-stanowisk)
 10. [Rozwiązywanie problemów](#10-rozwiązywanie-problemów)
 11. [Codzienna eksploatacja](#11-codzienna-eksploatacja)
+12. [Moduły w organizacji](#12-moduły-w-organizacji)
 
 ---
 
 ## 1. Co instalujesz
 
-Serwer sygnalizacyjny to **przekaźnik WebSocket o około 140 liniach**, z jedną jedyną
+Serwer sygnalizacyjny to **przekaźnik WebSocket o około 200 liniach**, z jedną jedyną
 zależnością (`ws`). Jego rolą jest wyłącznie przedstawienie uczestników sobie nawzajem.
 
 | Element | Czy przechodzi przez serwer? |
 | --- | --- |
 | Zawartość tablic (encje, połączenia, obrazy) | **Nie** — bezpośrednio peer-to-peer, szyfrowane AES-GCM |
 | Pseudonimy, kody udostępniania, sekrety sesji | **Nie** |
-| Identyfikatory pokojów | Tak, ale wyprowadzone przez HKDF — nieodwracalne |
+| Identyfikatory pokojów | Tak, wyprowadzone z kodu udostępniania szybką funkcją HKDF — bardzo zdeterminowany atakujący widzący serwer mógłby w teorii odzyskać kod przeszukaniem wyczerpującym (zob. [SECURITY.md](../SECURITY.md#share-code-strength)) |
 | Komunikaty nawiązywania połączenia | Tak, zaszyfrowane |
+| Adresy IP stanowisk i to, które są w tym samym pokoju | **Tak** |
 
-Praktyczny wniosek: **przejęcie serwera nie daje dostępu do żadnego śledztwa.** Kontrola
-dostępu opisana niżej służy temu, by osoby trzecie nie *korzystały z Twojego przekaźnika*
-i by zmniejszyć powierzchnię ataku — a nie ochronie danych, które kryptografia już chroni.
+Praktyczny wniosek: **przejęcie serwera nie daje dostępu do żadnego śledztwa**, z wyjątkiem
+teoretycznego przeszukania wyczerpującego kodu udostępniania (wiersz „Identyfikatory
+pokojów” powyżej). Kontrola dostępu opisana niżej służy temu, by osoby trzecie nie
+*korzystały z Twojego przekaźnika* i by zmniejszyć powierzchnię ataku — a nie ochronie
+danych, które kryptografia już chroni.
 
 > **To nie jest baza danych.** Żadna tablica nie jest przechowywana po stronie serwera. Dane
 > żyją w `~/.config/COSINT` (Linux) lub `%APPDATA%/COSINT` (Windows) na każdym stanowisku
@@ -487,7 +491,7 @@ nieprawidłowe pole zostawia udostępnione tablice offline, bez obejścia.
 > zaszyfrowane między stanowiskami). **W sieci naprawdę odizolowanej odznacz „Zachowaj
 > włączone aktualizacje”** — podsumowanie natychmiast wróci na zielone.
 
-Podsumowanie „z czym skontaktuje się aplikacja” jest wyliczane przez tę samą funkcję, która
+Podsumowanie „Z czym aplikacja się połączy” jest wyliczane przez tę samą funkcję, która
 faktycznie otwiera połączenia: **musi dokładnie odzwierciedlać Twoją politykę.** To Twój
 dowód izolacji — sprawdź je na każdym stanowisku.
 
@@ -582,9 +586,12 @@ Ograniczenia parsera: `cosintOrgProfile` musi wynosić `1`, `signalingUrl` musi 
 lub `wss://` (≤ 300 znaków), token ≤ 512, organizacja ≤ 60. Pole `organization` ma charakter
 orientacyjny — faktycznie wyświetlana nazwa pochodzi z serwera.
 
-**Na każdym stanowisku**: Ustawienia → Sieć → Profil organizacji → **Importuj**, sprawdź,
-zapisz. Tryb w pełni lokalny, adres i token są ustawione za jednym razem; logo i tytuł
-przychodzą z serwera przy połączeniu.
+**Na każdym stanowisku**: Ustawienia → Sieć → wybierz **W pełni lokalny (własny hosting)**
+(blok „Profil organizacji” widać tylko w tym trybie) → **Importuj profil**, sprawdź, potem
+**Zapisz**. Import tylko wypełnia formularz Ustawień: nic nie jest stosowane przed „Zapisz”. Tryb,
+adres i token są ustawione za jednym razem; logo i tytuł przychodzą z serwera przy
+połączeniu. Wyszukiwania modułów są wtedy zablokowane: zobacz
+[§12](#12-moduły-w-organizacji).
 
 > **Ten plik zawiera token jawnym tekstem.** Rozdawaj go pendrivem lub przez udział
 > wewnętrzny, nigdy e-mailem ani komunikatorem konsumenckim. Traktuj go jak sekret:
@@ -692,6 +699,46 @@ Różnica między nimi oznacza zapomniany `daemon-reload` lub `restart`.
 
 ---
 
+## 12. Moduły w organizacji
+
+Od wersji 2.0 COSINT uruchamia moduły wyszukiwania. Większość z nich odpytuje publiczne
+strony. Warto to wiedzieć, zanim zaplanujesz je dla wielu stanowisk.
+
+### W trybie w pełni lokalnym nie ma wyszukiwań
+
+Profil `.cosint-org` przełącza stanowisko w tryb w pełni lokalny po kliknięciu **Zapisz**
+(zobacz [§9](#konfiguracja-automatyczna-plik-cosint-org) i ostrzeżenie: plik zawiera token
+jawnym tekstem, to sekret). Ten tryb blokuje:
+
+- przygotowanie Pythona;
+- wyszukiwania wszystkich modułów, także tych offline;
+- instalację i uruchamianie dodatków;
+- pobieranie zdjęć profilowych.
+
+Instalacja modułu z Marketu jest nadal możliwa.
+
+Pole „Token dostępu do serwera” jest tylko w trybie w pełni lokalnym i tylko w tym trybie
+jego zawartość jest wysyłana. Wyszukiwania wymagają trybu standardowego, który domyślnie
+łączy się z usługami publicznymi: sprawdź podsumowanie „Z czym aplikacja się połączy”.
+
+### Na stanowisku, które wyszukuje
+
+- **Python od 3.11 do 3.14** na każdym stanowisku. Przycisk **Przygotuj środowisko Python**
+  pobiera z PyPI zależności zapisane w pliku blokady z sumami kontrolnymi. Bez lustra
+  wewnętrznego: `pip.ini`, `pip.conf` i zmienne `PIP_*` są ignorowane. Zmienne `HTTP_PROXY`
+  i `HTTPS_PROXY` są przekazywane do pip. Powtórz, gdy aktualizacja COSINT zmieni plik
+  blokady.
+- **Obowiązkowe proxy: wyszukiwania online modułów są niemożliwe.** Moduły i zdjęcia
+  profilowe łączą się bezpośrednio, nawet gdy na stanowisku ustawiono proxy. Moduły offline
+  (numer telefonu, jednorazowy adres e-mail) nadal działają.
+- **Wewnętrzny urząd certyfikacji** (inspekcja TLS): wyszukiwania online modułów się nie
+  udają. Silnik używa własnej listy urzędów i nie czyta ani magazynu certyfikatów Windows,
+  ani `SSL_CERT_FILE`.
+- **AppLocker / WDAC**: COSINT uruchamia programy z `%APPDATA%\COSINT` (`python-env`,
+  `addons`). Reguła, która tego zabrania, blokuje moduły i dodatki.
+
+---
+
 ## Lista kontrolna
 
 - [ ] Node ≥ 18 zainstalowany
@@ -709,7 +756,7 @@ Różnica między nimi oznacza zapomniany `daemon-reload` lub `restart`.
 - [ ] Restart zweryfikowany
 - [ ] `.cosint-org` wygenerowany i bezpiecznie rozdany
 - [ ] Polityka aktualizacji rozstrzygnięta (włączona lub odznaczona w sieci odizolowanej)
-- [ ] Podsumowanie „z czym skontaktuje się aplikacja” sprawdzone na każdym stanowisku
+- [ ] Podsumowanie „Z czym aplikacja się połączy” sprawdzone na każdym stanowisku
 
 ---
 

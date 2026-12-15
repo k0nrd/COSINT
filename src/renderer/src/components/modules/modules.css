@@ -1,0 +1,310 @@
+/* v2.0 — modules OSINT : éléments partagés par le Market (onglets Créer un module et
+   Environnement, badges, problèmes), menu « Modules ▸ », indicateur des recherches en cours. */
+
+/* ——— Avis, icône qui tourne ——— */
+.bd-modenv__buttons .cm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bd-modules__notice {
+  margin: var(--sp-3) 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.bd-modules__notice p {
+  margin: 0 0 6px;
+}
+.bd-modules__spin {
+  animation: bd-modules-spin 0.9s linear infinite;
+}
+@keyframes bd-modules-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-modules__spin {
+    animation: none;
+  }
+}
+
+/* ——— Badges et problèmes d'un module ——— */
+.bd-modbadge {
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--panel-3);
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bd-modbadge--tier-bundled,
+.bd-modbadge--tier-community_signed {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.bd-modbadge--tier-offensive,
+.bd-modbadge--state-refused {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.bd-modcard__lint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--danger);
+}
+.bd-modcard__lint--ok {
+  color: var(--success);
+}
+.bd-modissue {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.bd-modissue--error {
+  color: var(--danger);
+}
+.bd-modissue--warning {
+  color: var(--warn);
+}
+.bd-modissue__loc {
+  color: var(--text-mute);
+}
+
+/* ——— Formulaire « Créer un module » ——— */
+.bd-modform__intro {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.bd-modform__error {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--danger);
+}
+.bd-modform__targets {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+}
+.bd-modform__targets legend {
+  padding: 0;
+}
+.bd-modform__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bd-modform__preview {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+}
+.bd-modform__example {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.bd-modform__example .cm-input {
+  flex: 1;
+}
+.bd-modform__previewurl {
+  margin-top: 6px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.bd-modform__previewlabel {
+  display: block;
+  font-family: var(--font-sans, inherit);
+  color: var(--text-mute);
+  margin-bottom: 2px;
+}
+.bd-modform__success {
+  margin-top: var(--sp-3);
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--success);
+  border-radius: var(--r-md);
+  background: var(--success-soft);
+}
+.bd-modform__success p {
+  margin: 0 0 4px;
+}
+.bd-modform__success .cm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+}
+.bd-modform__path {
+  overflow-wrap: anywhere;
+}
+.bd-modform__submit {
+  margin-top: var(--sp-4);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ——— Onglet Environnement ——— */
+.bd-modenv__state {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  line-height: 1.45;
+}
+.bd-modenv__state p {
+  margin: 0;
+}
+.bd-modenv__state svg {
+  flex: none;
+  margin-top: 2px;
+}
+.bd-modenv__state--ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.bd-modenv__state--warn {
+  background: var(--panel-2);
+  border-left: 3px solid var(--warn);
+}
+.bd-modenv__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.bd-modenv__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: var(--sp-3) 0 0;
+  font-size: 11.5px;
+}
+.bd-modenv__facts dt {
+  color: var(--text-dim);
+}
+.bd-modenv__facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.bd-modenv__path {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-mute);
+  overflow-wrap: anywhere;
+}
+.bd-modenv__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--sp-3);
+}
+.bd-modenv__log {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ——— Menu contextuel « Modules ▸ » ——— */
+/* Sélecteur composé (0,2,0) : l'emporte sur `.lp-menu-sub` (linkPresets.css, max-height 260 px)
+   quel que soit l'ordre des feuilles. v2.0 (L7) : 4 entrées et un pack de 7 modules déplié
+   dépassent 260 px ; la liste défile ici, jamais dans un groupe imbriqué. */
+.lp-menu-sub.bd-modmenu {
+  max-width: 340px;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+/* Sous-menu imbriqué (pack, « Autres modules », « Outils externes ») : SANS max-height, pour
+   ne pas créer un défilement dans un autre. */
+.bd-modmenu__group {
+  padding-left: 6px;
+  border-left: 2px solid var(--border);
+  margin: 2px 0 2px 10px;
+}
+.bd-modmenu__toggle:focus-visible,
+.bd-modmenu .fl-add-menu__item:focus-visible {
+  outline: none;
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--border-focus);
+}
+
+/* ——— Recherches en cours (pastilles en bas du tableau) ——— */
+.bd-modruns {
+  position: absolute;
+  left: 50%;
+  bottom: 54px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 24;
+  pointer-events: none;
+}
+.bd-modrun {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(560px, 80vw);
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
+  pointer-events: auto;
+}
+.bd-modrun--queued {
+  opacity: 0.75;
+}
+/* « Tout annuler » : le conteneur laisse passer les clics, pas ce bouton. */
+.bd-modrun__cancelall {
+  pointer-events: auto;
+  box-shadow: var(--shadow-md);
+}
+.bd-modrun--more {
+  padding: 4px 10px;
+  color: var(--text-dim);
+}
+.bd-modrun__label {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+.bd-modrun__names {
+  min-width: 0;
+  color: var(--text-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,10 @@
+{"host":"www.example.com","input":"example.com","source":"crtsh"}
+{"host":"m.example.com","input":"example.com","source":"hackertarget"}
+{"host":"dev.example.com","input":"example.com","source":"digitorus"}
+{"host":"api.example.com","input":"example.com","source":"certspotter"}
+{"host":"mail.example.com","input":"example.com","source":"rapiddns","wildcard_certificate":true}
+{"host":"products.example.com","input":"example.com","source":"anubis"}
+{"host":"support.example.com","input":"example.com","source":"commoncrawl"}
+{"host":"www.example.com","input":"example.com","source":"hackertarget"}
+{"host":"cdn.static.example.com","input":"example.com","source":"waybackarchive"}
+{"host":"xn--bcher-kva.example.com","input":"example.com","source":"crtsh"}

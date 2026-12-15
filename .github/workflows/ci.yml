@@ -1,8 +1,24 @@
-# Intégration continue : à chaque push sur main et à chaque pull request.
-#  - verify  : typecheck + tests + build + empaquetage, sous Linux ET Windows.
+# Intégration continue : à chaque push sur main, à chaque pull request et sur lancement à la
+# main (« Run workflow »).
+#  - verify  : typecheck + tests + build + empaquetage, sous Linux ET Windows. Le paquet
+#              construit est ensuite contrôlé (contenu et empreintes) puis lancé une fois
+#              (test de démarrage, profil temporaire), avant l'envoi des artefacts.
 #              Les installeurs produits sont téléchargeables 7 jours depuis l'onglet
 #              « Actions » (pratique pour essayer une PR sans rien builder chez soi).
+#              Le test bout en bout des modules (TS → CLI Python réelle) y tourne aussi :
+#              partie hors ligne bloquante. La recherche réseau réelle (informative) ne part
+#              que sur un lancement à la main, jamais sur un push ni sur une PR (D25).
 #  - audit   : `npm audit` sur les dépendances embarquées dans l'application.
+#  - python  : tests du moteur de modules `cosint/` + lint de TOUS les modules livrés
+#              et de ceux du Market (`cosint/market`), contrôle que `market/index.json`
+#              est à jour, puis tests et contrôles des scripts de mainteneur (`scripts/`),
+#              sous Linux ET Windows, en Python 3.11 et 3.14, avec les dépendances du verrou
+#              (hors ligne, aucune recherche réseau réelle).
+#
+# npm : Node 22 embarque npm 10, qui ignore `allowScripts` et exécute les scripts
+# d'installation (téléchargement d'Electron compris) ; avec npm ≥ 12, ce champ de
+# package.json approuve electron, esbuild et electron-winstaller. electron-builder
+# télécharge de toute façon lui-même le runtime Electron qu'il empaquette.
 name: CI
 
 on:
@@ -26,20 +42,76 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux, script: 'build:linux' }
-          - { os: windows-latest, name: windows, script: 'build:win' }
+          - { os: ubuntu-latest, name: linux, script: 'build:linux', unpacked: linux-unpacked }
+          - { os: windows-latest, name: windows, script: 'build:win', unpacked: win-unpacked }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      # Python + dépendances du moteur : pour le test bout en bout des modules ci-dessous.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # Même installation que l'application (verrou à empreintes, roues seulement) : le
+      # test bout en bout tourne sur les versions que les utilisateurs installent. La
+      # cohérence verrou ↔ requirements.txt est vérifiée par `npm test` (tests/cosintCli.test.ts).
+      - run: 'python -m pip install --require-hashes --no-deps --only-binary=:all: -r cosint/requirements.lock.txt'
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Bout en bout TS → CLI Python RÉELLE (tests/modulesE2E.test.ts, ignoré par `npm test`
+      # faute de COSINT_E2E_PYTHON). Partie hors ligne, bloquante : le processus principal
+      # lance la CLI, relit la liste des modules livrés, vérifie le refus d'un slug réservé
+      # et exécute une vraie recherche sans réseau (phone_parse). Le résumé JSON sert de
+      # garde-fou : un test renommé ou ignoré ne doit pas passer pour un succès (3 attendus).
+      - name: Bout en bout modules (CLI Python réelle, hors ligne)
+        shell: bash
+        run: |
+          COSINT_E2E_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export COSINT_E2E_PYTHON
+          [ -f "$COSINT_E2E_PYTHON" ] || { echo "::error::Interpréteur Python introuvable"; exit 1; }
+          npx vitest run tests/modulesE2E.test.ts -t "liste les modules|hors ligne" --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/modules-e2e.json"
+          node -e "const r=require(process.argv[1]);if(!(r.numPassedTests>=3)||r.numFailedTests>0){console.error('::error::Tests bout en bout hors ligne : 3 attendus, '+r.numPassedTests+' réussi(s)');process.exit(1)}" "$RUNNER_TEMP/modules-e2e.json"
+      # Partie réseau (recherche réelle sur mastodon.social) : décision D25, elle ne part plus
+      # que sur un lancement à la main (« Run workflow »), jamais sur un push ni sur une PR.
+      # Informative : un site tiers indisponible ou qui filtre les runners ne doit pas casser
+      # la CI.
+      - name: Bout en bout modules (recherche réseau réelle, lancement à la main seulement)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        continue-on-error: true
+        run: |
+          COSINT_E2E_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export COSINT_E2E_PYTHON
+          npx vitest run tests/modulesE2E.test.ts
       # Build + empaquetage. `--publish never` : la CI ne publie jamais rien.
       - run: npm run ${{ matrix.script }} -- --publish never
         shell: bash
+      # Contrôle du paquet (I2) : ce qui vient d'être construit contient le moteur, son verrou,
+      # l'index du Market et chaque fichier qu'il annonce (SHA-256), les verrous des add-ons et
+      # les licences ; ni tests, ni fixtures, ni caches, ni config.yaml, ni .venv.
+      - name: Contrôle du paquet
+        shell: bash
+        run: node scripts/check-packaged.mjs "release/${{ matrix.unpacked }}/resources"
+      # Test de démarrage de l'application EMPAQUETÉE (I2). Le script lui donne un profil
+      # temporaire (COSINT_USER_DATA, accepté dans le paquet seulement avec COSINT_SMOKE=1),
+      # attend « SMOKE_OK » et vérifie que ce profil a bien servi.
+      - name: Test de démarrage du paquet
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            # Bac à sable de Chromium sur les runners Ubuntu (espaces de noms restreints par
+            # AppArmor) : on arme l'assistant SUID, comme le fait le paquet .deb à l'installation.
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+            sudo chown root:root release/linux-unpacked/chrome-sandbox
+            sudo chmod 4755 release/linux-unpacked/chrome-sandbox
+            command -v xvfb-run >/dev/null || { sudo apt-get update && sudo apt-get install -y xvfb; }
+            xvfb-run -a node scripts/smoke-packaged.mjs release/linux-unpacked
+          else
+            node scripts/smoke-packaged.mjs release/win-unpacked
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: cosint-${{ matrix.name }}
@@ -64,6 +136,71 @@ jobs:
       - run: npm ci
       - run: node --check signaling.js
       - run: npm audit --audit-level=high
+
+  python:
+    name: Moteur Python (${{ matrix.name }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Les deux bouts de la plage prise en charge (3.11 à 3.14).
+        include:
+          - { os: ubuntu-latest, name: linux, python: '3.11' }
+          - { os: ubuntu-latest, name: linux, python: '3.14' }
+          - { os: windows-latest, name: windows, python: '3.11' }
+          - { os: windows-latest, name: windows, python: '3.14' }
+    defaults:
+      run:
+        working-directory: cosint
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            cosint/pyproject.toml
+            cosint/requirements.lock.txt
+      - run: python -m pip install --upgrade pip
+      # Même installation que l'application (verrou à empreintes, roues seulement), AVANT
+      # pytest : les tests tournent sur les versions que les utilisateurs installent.
+      - run: 'python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.lock.txt'
+      # N'ajoute que pytest et le projet lui-même : ses dépendances sont déjà là, aux versions
+      # du verrou.
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest
+      # Catalogue du Market : `market/index.json` (tailles et SHA-256 des fichiers
+      # installables) doit correspondre à l'arbre. Sinon : `npm run market:index`.
+      - name: Index du Market à jour
+        run: python -m cli.cosint market index --check
+      # TOUS les modules livrés ET ceux du Market doivent passer le lint (code de sortie ≠ 0 sinon).
+      - name: Lint de tous les modules livrés et du Market
+        run: |
+          status=0
+          count=0
+          for dir in modules/*/ market/*/; do
+            [ -f "${dir}manifest.yaml" ] || continue
+            count=$((count + 1))
+            echo "::group::lint ${dir%/}"
+            python -m cli.cosint module lint "${dir%/}" --format json || { status=1; echo "::error::lint en échec : ${dir%/}"; }
+            echo "::endgroup::"
+          done
+          echo "$count module(s) vérifié(s)"
+          [ "$count" -gt 0 ] || { echo "::error::Aucun module trouvé dans cosint/modules"; exit 1; }
+          exit $status
+      # Scripts de mainteneur (I3), hors ligne : leurs tests, puis la concordance entre les
+      # données livrées et leurs verrous. Jamais validate_live.py ni « refresh.py --download ».
+      - name: Scripts de mainteneur (tests et contrôles hors ligne)
+        run: |
+          python -m pytest ../scripts/username-sites/test_scripts.py ../scripts/ip-ranges/test_refresh.py -q -p no:cacheprovider
+          python ../scripts/username-sites/build_scope.py --check
+          python ../scripts/ip-ranges/refresh.py --check
+          python ../scripts/phone-data/refresh.py --check
+      - run: python -m cli.cosint --version
 
   audit:
     name: Audit des dépendances

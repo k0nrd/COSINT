@@ -1,0 +1,34 @@
+{
+  "Status": 0,
+  "TC": false,
+  "RD": true,
+  "RA": true,
+  "AD": false,
+  "CD": false,
+  "Question": [
+    {
+      "name": "cosint_probe.",
+      "type": 1
+    }
+  ],
+  "Answer": [
+    {
+      "name": "cosint_probe.",
+      "type": 1,
+      "TTL": 300,
+      "data": "8.8.8.8"
+    },
+    {
+      "name": "8.8.8.8.origin.asn.cymru.com.",
+      "type": 16,
+      "TTL": 300,
+      "data": "15169 | 8.8.8.0/24 | US | arin | 2023-12-28"
+    },
+    {
+      "name": "AS15169.asn.cymru.com.",
+      "type": 16,
+      "TTL": 300,
+      "data": "15169 | US | arin | 2000-03-30 | GOOGLE, US"
+    }
+  ]
+}

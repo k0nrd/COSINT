@@ -1,0 +1,9 @@
+{
+  "id": 4242,
+  "username": "cosint_probe",
+  "name": "Compte de sonde",
+  "display_name": "Compte de sonde",
+  "user": {"id": 4242, "login": "cosint_probe", "slug": "cosint_probe"},
+  "data": {"profile": {"handle": "cosint_probe", "public": true}},
+  "note": "Corps invente pour la sonde hors ligne du module ; ne vient d'aucun site."
+}

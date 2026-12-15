@@ -1,0 +1,9 @@
+username,name,url_main,url_user,exists,http_status,response_time_s
+qzkvhwpxnmtb,7Cups,https://www.7cups.com/,https://www.7cups.com/@qzkvhwpxnmtb,Available,404,0.51
+qzkvhwpxnmtb,9GAG,https://www.9gag.com/,https://www.9gag.com/u/qzkvhwpxnmtb,Claimed,200,0.62
+qzkvhwpxnmtb,Airliners,https://www.airliners.net/,https://www.airliners.net/user/qzkvhwpxnmtb/profile/photos,Available,429,0.33
+qzkvhwpxnmtb,Apple Developer,https://developer.apple.com,https://developer.apple.com/forums/profile/qzkvhwpxnmtb,Available,200,0.40
+qzkvhwpxnmtb,Archive.org,https://archive.org,,WAF,,
+qzkvhwpxnmtb,BitBucket,https://bitbucket.org/,,Illegal,,
+qzkvhwpxnmtb,Codecademy,https://www.codecademy.com/,https://www.codecademy.com/profiles/qzkvhwpxnmtb,Unknown,,
+torvalds,GitHub,https://www.github.com/,https://www.github.com/torvalds,Available,404,0.2

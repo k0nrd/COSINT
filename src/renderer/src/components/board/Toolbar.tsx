@@ -17,6 +17,7 @@ import {
   Link,
   Maximize,
   Paperclip,
+  Store,
   Square,
   StickyNote,
   ZoomIn,
@@ -24,8 +25,10 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import type { NodeKind } from '@/types'
+import type { ArrangeModeId } from '@shared/arrangeModes'
 import { t, type MessageKey } from '@/i18n'
 import { useSettings } from '@/store/settings'
+import { ArrangeMenu } from '@/components/board/ArrangeMenu'
 
 interface ToolbarProps {
   onAddNode: (kind: NodeKind) => void
@@ -45,6 +48,10 @@ interface ToolbarProps {
   sourcesActive: boolean
   legendActive: boolean
   timelineActive: boolean
+  /** v2.0 : rangement automatique « Ranger ▾ » (éditeurs uniquement) ; le clic = 'smart'. */
+  onArrange: (mode: ArrangeModeId) => void
+  /** Ouvre le Market (add-ons, modules, création d'un module, environnement Python). */
+  onOpenMarket: () => void
 }
 
 const ADD_BUTTONS: Array<{ kind: NodeKind; icon: LucideIcon; titleKey: MessageKey }> = [
@@ -71,7 +78,9 @@ export function Toolbar({
   filterActive,
   sourcesActive,
   legendActive,
-  timelineActive
+  timelineActive,
+  onArrange,
+  onOpenMarket
 }: ToolbarProps): JSX.Element {
   // §3 v1.9 : position choisie par l'utilisateur (préférence locale).
   const toolbarPosition = useSettings((state) => state.toolbarPosition)
@@ -144,6 +153,14 @@ export function Toolbar({
       >
         <Maximize size={17} />
       </button>
+      {/* v2.0 : bouton partagé « Ranger ▾ » — un clic range en mode Intelligent (le tableau,
+          ou la sélection si ≥ 2 éléments) ; la flèche ▾ propose les autres modes. L'ancre du
+          tutoriel reste écrite ICI (tests/tutorial.test.ts lit ce fichier). */}
+      {canEdit && (
+        <div className="bd-arrange" data-tut="auto-arrange">
+          <ArrangeMenu onArrange={onArrange} toolbarPosition={toolbarPosition} />
+        </div>
+      )}
 
       <div className="bd-toolbar__sep" />
 
@@ -174,6 +191,19 @@ export function Toolbar({
       >
         <BookOpen size={17} />
       </button>
+      {/* Market : seul bouton des modules et add-ons. Masqué pour un visiteur, qui ne voit
+          que le tableau et la chronologie. Ouvre une fenêtre : sans état « actif ». */}
+      {canEdit && (
+        <button
+          className="bd-toolbar__btn"
+          onClick={onOpenMarket}
+          title={t('toolbar.market')}
+          aria-label={t('toolbar.market')}
+          data-tut="modules"
+        >
+          <Store size={17} />
+        </button>
+      )}
 
       <div className="bd-toolbar__sep" />
 

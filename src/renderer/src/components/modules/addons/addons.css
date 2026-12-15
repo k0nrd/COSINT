@@ -1,0 +1,141 @@
+/* v2.0 — add-ons : éléments de la fiche détails du Market et groupe « Add-ons » du clic droit. */
+
+/* ——— Fiche d'un add-on (vue détails du Market) ——— */
+.bd-addoncard__danger {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bd-addoncard__danger svg {
+  flex: none;
+  margin-top: 1px;
+}
+.bd-addoncard__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.bd-addoncard__consent input {
+  flex: none;
+  margin-top: 2px;
+}
+.bd-addoncard__consent--strong {
+  padding: 6px 8px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r-md);
+}
+.bd-addoncard__ready {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--success);
+}
+.bd-addoncard__error {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--danger);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  font-size: 11.5px;
+}
+.bd-addoncard__error p {
+  margin: 0 0 4px;
+}
+.bd-addoncard__detail {
+  font-size: 10.5px;
+  color: var(--text-mute);
+  overflow-wrap: anywhere;
+}
+.bd-addoncard__logwrap {
+  margin-top: 8px;
+}
+.bd-addoncard__logwrap .bd-modenv__log {
+  max-height: 160px;
+}
+
+/* ——— Badges de risque ——— */
+.bd-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.bd-risk--passive {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.bd-risk--active {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+.bd-risk--intrusive {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.bd-modbadge--warn {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+/* ——— Clic droit « Modules ▸ » : groupe Add-ons ——— */
+.bd-addonmenu__title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 7px;
+}
+.bd-addonmenu__name {
+  /* Le nom garde toujours une place lisible : c'est l'indice qui cède. */
+  flex: 1 1 auto;
+  min-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-addonmenu__tail {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.bd-addonmenu__hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--text-mute);
+}
+.bd-addonmenu__tail .bd-risk {
+  flex: none;
+}
+.bd-addonmenu__item--off {
+  color: var(--text-dim);
+}
+.bd-addonmenu__item--warn {
+  color: var(--danger);
+}
+.bd-addonmenu__item--warn:hover {
+  background: var(--danger-soft);
+}

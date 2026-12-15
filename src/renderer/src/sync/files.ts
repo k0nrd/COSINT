@@ -249,6 +249,27 @@ export async function resumeFile(handle: BoardHandle, hash: string, dataUrl: str
   return true
 }
 
+/**
+ * v2.0 — enregistre des fichiers venus de l'extérieur avec le hash qu'ils DÉCLARENT (photos
+ * de profil `resultFiles` d'un `.trace`) : le hash est recalculé sur la charge, et une
+ * entrée dont le hash ne correspond pas (fichier modifié, ou se faisant passer pour un
+ * autre) est ignorée — jamais écrite sous un hash qui n'est pas le sien. Écriture en
+ * morceaux (registerFile), une entrée après l'autre. Renvoie le nombre de fichiers retenus.
+ */
+export async function registerVerifiedFiles(
+  handle: BoardHandle,
+  files: ReadonlyArray<{ hash: string; dataUrl: string }>
+): Promise<number> {
+  let kept = 0
+  for (const file of files) {
+    const parsed = parseDataUrl(file.dataUrl)
+    if (!parsed) continue
+    if ((await hashPayload(parsed.payload)) !== file.hash) continue
+    if ((await registerFile(handle, file.dataUrl)) === file.hash) kept++
+  }
+  return kept
+}
+
 // ——— Avatars référencés par hash (§1) ———
 
 /** true si la valeur est une référence par hash (et non une data-URL héritée). */

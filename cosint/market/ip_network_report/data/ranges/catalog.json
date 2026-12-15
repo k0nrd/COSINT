@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "format": "cidr,provider,service",
+  "generated_by": "scripts/ip-ranges/refresh.py",
+  "providers": [
+    {
+      "id": "google",
+      "provider": "Google",
+      "retrieved": "2026-11-17",
+      "sources": [
+        {
+          "url": "https://www.gstatic.com/ipranges/cloud.json",
+          "included": true
+        },
+        {
+          "url": "https://www.gstatic.com/ipranges/goog.json",
+          "included": true
+        }
+      ],
+      "terms_url": "https://support.google.com/a/answer/10026322",
+      "terms_read": false,
+      "families": [
+        "ipv4",
+        "ipv6"
+      ],
+      "rows": 1294,
+      "files": [
+        {
+          "name": "google.csv",
+          "rows": 1294,
+          "bytes": 62333,
+          "sha256": "444cab59d0665aab501aa7358ae11527fc4dc4a62c73d2dee2e0317eb9a0bd65"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "provider": "Cloudflare",
+      "retrieved": "2026-11-17",
+      "sources": [
+        {
+          "url": "https://www.cloudflare.com/ips-v4",
+          "included": true
+        },
+        {
+          "url": "https://www.cloudflare.com/ips-v6",
+          "included": false
+        }
+      ],
+      "terms_url": "https://www.cloudflare.com/ips/",
+      "terms_read": false,
+      "families": [
+        "ipv4"
+      ],
+      "rows": 15,
+      "files": [
+        {
+          "name": "cloudflare.csv",
+          "rows": 15,
+          "bytes": 433,
+          "sha256": "bad8adc96daf5be5f907ccf51da5caf0c22e9dfcd67fa52e5c691a0749b1cb06"
+        }
+      ]
+    },
+    {
+      "id": "fastly",
+      "provider": "Fastly",
+      "retrieved": "2026-11-17",
+      "sources": [
+        {
+          "url": "https://api.fastly.com/public-ip-list",
+          "included": true
+        }
+      ],
+      "terms_url": "https://www.fastly.com/documentation/reference/api/utils/public-ip-list/",
+      "terms_read": false,
+      "families": [
+        "ipv4",
+        "ipv6"
+      ],
+      "rows": 24,
+      "files": [
+        {
+          "name": "fastly.csv",
+          "rows": 24,
+          "bytes": 583,
+          "sha256": "c5a325aa1f20f1bcf4bb05ea5e30edd325a4fba9af034f8181a902cf3eb7532c"
+        }
+      ]
+    },
+    {
+      "id": "oracle",
+      "provider": "Oracle Cloud",
+      "retrieved": "2026-11-17",
+      "sources": [
+        {
+          "url": "https://docs.oracle.com/en-us/iaas/tools/public_ip_ranges.json",
+          "included": true
+        }
+      ],
+      "terms_url": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/addressranges.htm",
+      "terms_read": false,
+      "families": [
+        "ipv4"
+      ],
+      "rows": 1118,
+      "files": [
+        {
+          "name": "oracle.csv",
+          "rows": 1118,
+          "bytes": 56274,
+          "sha256": "d745740f90eef47fd41b69eb08f2b044d31e2393f0c942174c4418d4ca7841c4"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "provider": "GitHub",
+      "retrieved": "2026-11-17",
+      "sources": [
+        {
+          "url": "https://api.github.com/meta",
+          "included": true
+        }
+      ],
+      "terms_url": "https://docs.github.com/en/rest/meta/meta",
+      "terms_read": false,
+      "families": [
+        "ipv4",
+        "ipv6"
+      ],
+      "rows": 399,
+      "files": [
+        {
+          "name": "github.csv",
+          "rows": 399,
+          "bytes": 15449,
+          "sha256": "736eec02994e6c5845ec386fa303944e532318ce0750d82909d5701740579534"
+        }
+      ]
+    }
+  ]
+}

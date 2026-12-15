@@ -1,0 +1,77 @@
+"""Module cosint genere par `cosint module new` (slug: $slug).
+
+Verification d'existence d'un profil public : GET sur le gabarit d'URL du
+manifeste, la cible etant encodee (quote, safe=""). HTTP 200 sur la meme
+page = profil trouve (Finding `profile_url`) ; 404/410 = rien ; page de
+challenge = Blocked ; 429 = TransientError (aucun retry cote module).
+
+Regles (enforcees au lint) : reseau UNIQUEMENT via ctx.http_session,
+aucun retry/sleep/changement d'User-Agent, run() est un generateur.
+"""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Iterator
+from urllib.parse import quote, urlparse
+
+from core.sdk import BaseModule, Blocked, Finding, TransientError
+
+if TYPE_CHECKING:  # pragma: no cover
+    from core.sdk import Context, Target
+
+URL_TEMPLATE = $url_template_py
+SITE = $domain_py
+
+
+def _retry_after(headers: Any) -> float:
+    try:
+        return max(0.0, float(str(headers.get("retry-after", "60"))))
+    except (TypeError, ValueError):
+        return 60.0
+
+
+def _same_page(requested: str, final: str) -> bool:
+    """Faux si une redirection a mene ailleurs (soft 404 classique)."""
+    a, b = urlparse(requested), urlparse(final)
+    return ((a.hostname or "").lower() == (b.hostname or "").lower()
+            and a.path.rstrip("/").lower() == b.path.rstrip("/").lower())
+
+
+class Module(BaseModule):
+    """Verifie qu'un profil public existe sur le site cible."""
+
+    def run(self, target: "Target", ctx: "Context") -> Iterator[Finding]:
+        ctx.check_cancel()
+        value = target.value.strip()
+        if not value:
+            return
+        url = URL_TEMPLATE.replace("{target}", quote(value, safe=""))
+        resp = ctx.http_session.get(url, timeout=10.0)
+
+        if resp.status_code == 429:
+            raise TransientError("rate_limit", retry_after_s=_retry_after(resp.headers))
+
+        reason = ctx.is_blocked(resp)
+        if reason is not None:
+            raise Blocked(reason, detail=url)
+
+        if resp.status_code in (404, 410):
+            return
+        if resp.status_code >= 500:
+            raise TransientError(f"upstream {resp.status_code}", retry_after_s=2.0)
+        if resp.status_code != 200:
+            raise TransientError(f"status inattendu {resp.status_code}")
+        if not _same_page(url, resp.url):
+            return
+
+        yield Finding(
+            site=SITE,
+            url=url,
+            field="profile_url",
+            value=url,
+            confidence=0.7,
+            source="",
+            fetched_at=ctx.now(),
+            raw_evidence=Finding.evidence_hash(resp.content),
+            confidence_breakdown={"http_200": 0.5, "url_template": 0.2},
+            rgpd_basis="donnee publique volontairement publiee",
+        )

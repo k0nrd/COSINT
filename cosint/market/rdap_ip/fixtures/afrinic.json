@@ -1,0 +1,434 @@
+{
+  "rdapConformance": [
+    "rdap_level_0",
+    "nro_rdap_profile_0",
+    "cidr0"
+  ],
+  "notices": [
+    {
+      "title": "ABOUT",
+      "description": [
+        "This is the AfriNIC RDAP server."
+      ],
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "describedby",
+          "href": "https://www.afrinic.net/support/whois-db/reference-manual",
+          "hreflang": [
+            "en"
+          ],
+          "type": "text/html",
+          "title": "AFRINIC Database Reference Manual",
+          "media": "screen"
+        }
+      ]
+    },
+    {
+      "title": "Terms and Conditions",
+      "description": [
+        "This is the AFRINIC Database query service. The objects are in RDAP format."
+      ],
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "terms-of-service",
+          "href": "https://afrinic.net/whois/terms",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "title": "Whois Inaccuracy Reporting",
+      "description": [
+        "If you see inaccuracies in the results, please visit: "
+      ],
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "inaccuracy-report",
+          "href": "https://www.afrinic.net/support/whois-db/reference-manual",
+          "type": "text/html",
+          "title": "AFRINIC WHOIS Inaccuracy Report"
+        }
+      ]
+    },
+    {
+      "title": "jCard sunset end",
+      "description": [
+        "2023-12-31T23:59:59Z"
+      ],
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "related",
+          "href": "https://www.ietf.org/id/draft-ietf-regext-rdap-jscontact-12.html",
+          "type": "text/html",
+          "title": "jCard deprecation and replacement with JSContact Card"
+        },
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "alternate",
+          "href": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255?jscard=1",
+          "type": "application/rdap+json",
+          "title": "JSContact Card version"
+        }
+      ]
+    },
+    {
+      "title": "jCard deprecation end",
+      "description": [
+        "2022-12-31T23:59:59Z"
+      ],
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "related",
+          "href": "https://www.ietf.org/id/draft-ietf-regext-rdap-jscontact-12.html",
+          "type": "text/html",
+          "title": "jCard deprecation and replacement with JSContact Card"
+        },
+        {
+          "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+          "rel": "alternate",
+          "href": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255?jscard=1",
+          "type": "application/rdap+json",
+          "title": "JSContact Card version"
+        }
+      ]
+    }
+  ],
+  "handle": "196.216.2.0 - 196.216.3.255",
+  "lang": "en",
+  "links": [
+    {
+      "value": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255",
+      "rel": "self",
+      "href": "https://rdap.afrinic.net/rdap/ip/196.216.2.0 - 196.216.3.255"
+    }
+  ],
+  "events": [
+    {
+      "eventAction": "registration",
+      "eventDate": "2005-02-21T15:30:00Z"
+    },
+    {
+      "eventAction": "last changed",
+      "eventDate": "2020-08-18T12:16:00Z"
+    }
+  ],
+  "status": [
+    "active"
+  ],
+  "port43": "whois.afrinic.net",
+  "name": "ORG-AFNC1-AFRINIC",
+  "type": "ASSIGNED PI",
+  "country": "ZA",
+  "entities": [
+    {
+      "handle": "SYN12-TEST",
+      "lang": "en",
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/entity/SYN12-TEST",
+          "rel": "self",
+          "href": "https://rdap.afrinic.net/rdap/entity/SYN12-TEST"
+        }
+      ],
+      "status": [
+        "active"
+      ],
+      "port43": "whois.afrinic.net",
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "individual"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "Personne Synthetique 13"
+          ],
+          [
+            "tel",
+            {
+              "type": "work"
+            },
+            "text",
+            "+00 000 000 0000"
+          ],
+          [
+            "tel",
+            {
+              "type": "work"
+            },
+            "text",
+            "+00 000 000 0000"
+          ],
+          [
+            "email",
+            {},
+            "text",
+            "person13@example.org"
+          ],
+          [
+            "adr",
+            {
+              "label": "1 rue de l'Exemple\nExempleville"
+            },
+            "text",
+            [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ]
+        ]
+      ],
+      "roles": [
+        "technical"
+      ],
+      "objectClassName": "entity"
+    },
+    {
+      "handle": "SYN13-TEST",
+      "lang": "en",
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/entity/SYN13-TEST",
+          "rel": "self",
+          "href": "https://rdap.afrinic.net/rdap/entity/SYN13-TEST"
+        }
+      ],
+      "status": [
+        "active"
+      ],
+      "port43": "whois.afrinic.net",
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "individual"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "Personne Synthetique 14"
+          ],
+          [
+            "tel",
+            {
+              "type": "work"
+            },
+            "text",
+            "+00 000 000 0000"
+          ],
+          [
+            "email",
+            {},
+            "text",
+            "person14@example.org"
+          ],
+          [
+            "adr",
+            {
+              "label": "1 rue de l'Exemple\nExempleville"
+            },
+            "text",
+            [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ]
+        ]
+      ],
+      "roles": [
+        "administrative"
+      ],
+      "objectClassName": "entity"
+    },
+    {
+      "handle": "ORG-AFNC1-AFRINIC",
+      "lang": "en",
+      "remarks": [
+        {
+          "title": "Remark",
+          "description": [
+            "======================================="
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "For more information on AFRINIC assigned blocks,"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "querry whois.afrinic.net port 43, or the web based"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "query at http://whois.afrinic.net or www.afrinic.net"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "website: www.afrinic.net"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "Other Contacts:"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "==============="
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "contact@example.org - for IP resources"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "contact@example.org - for new members and other"
+          ]
+        },
+        {
+          "title": "Remark",
+          "description": [
+            "inquiries."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "value": "https://rdap.afrinic.net/rdap/entity/ORG-AFNC1-AFRINIC",
+          "rel": "self",
+          "href": "https://rdap.afrinic.net/rdap/entity/ORG-AFNC1-AFRINIC"
+        }
+      ],
+      "status": [
+        "active"
+      ],
+      "port43": "whois.afrinic.net",
+      "vcardArray": [
+        "vcard",
+        [
+          [
+            "version",
+            {},
+            "text",
+            "4.0"
+          ],
+          [
+            "kind",
+            {},
+            "text",
+            "org"
+          ],
+          [
+            "fn",
+            {},
+            "text",
+            "African Network Information Center - (AfriNIC) Ltd"
+          ],
+          [
+            "tel",
+            {
+              "type": "work"
+            },
+            "text",
+            "+00 000 000 0000"
+          ],
+          [
+            "tel",
+            {
+              "type": "work"
+            },
+            "text",
+            "+00 000 000 0000"
+          ],
+          [
+            "email",
+            {},
+            "text",
+            "noc@example.org"
+          ],
+          [
+            "adr",
+            {
+              "label": "11th Floor, Standard Chartered Tower\n19, Cybercity\nEbène"
+            },
+            "text",
+            [
+              "11th Floor, Standard Chartered Tower",
+              "19, Cybercity",
+              "Ebène",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ]
+        ]
+      ],
+      "roles": [
+        "registrant"
+      ],
+      "objectClassName": "entity"
+    }
+  ],
+  "startAddress": "196.216.2.0",
+  "endAddress": "196.216.3.255",
+  "ipVersion": "v4",
+  "parentHandle": "196.0.0.0 - 196.255.255.255",
+  "cidr0_cidrs": [
+    {
+      "v4prefix": "196.216.2.0",
+      "length": 23
+    }
+  ],
+  "objectClassName": "ip network"
+}

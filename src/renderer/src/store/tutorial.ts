@@ -53,10 +53,24 @@ export const useTutorial = create<TutorialState>()(
     }),
     {
       name: 'cosint:tutorial',
-      version: 1,
+      // v2.0 (T-0017) : version 2. Le parcours a de nouvelles étapes (Ranger, modules,
+      // vie privée des recherches) : pour qui vient de la 1.x, la pastille « Tutoriel » de
+      // l'accueil revient. Rien ne s'ouvre seul pour autant.
+      version: 2,
       // Rien d'autre que « déjà vu » ne survit à un redémarrage : l'étape en cours
       // et l'état actif sont volontairement éphémères.
-      partialize: (state) => ({ seen: state.seen })
+      partialize: (state) => ({ seen: state.seen }),
+      // Appelé seulement si la version enregistrée est un nombre différent de 2 : une version 1
+      // repart à « pas vu » ; une version plus récente (retour en arrière) garde ce qui se lit.
+      // Un enregistrement sans numéro n'est pas migré par zustand (la 1.x écrivait toujours
+      // version 1).
+      migrate: (persisted, version) => ({
+        seen:
+          version >= 2 &&
+          typeof persisted === 'object' &&
+          persisted !== null &&
+          (persisted as { seen?: unknown }).seen === true
+      })
     }
   )
 )

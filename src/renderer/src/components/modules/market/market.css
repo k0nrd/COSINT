@@ -1,0 +1,913 @@
+/* Market — fenêtre des add-ons et des modules : onglets Catalogue (recherche, filtres,
+   fiches, détails), Créer un module et Environnement.
+   Couleurs : tokens uniquement (styles/tokens.css), donc thèmes sombre et clair. */
+
+.bd-market {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  /* Hauteur stable : la fenêtre ne change pas de taille pendant qu'on filtre. Elle remplit
+     exactement la hauteur que la modale peut prendre (marges de base.css, en-tête 54,
+     marges du corps 24, pied 48 : 132 px avec les bordures) — à 680 × 430 (zoom 150 %)
+     plus de double défilement corps + grille. */
+  height: min(640px, calc(100vh - 2 * var(--cm-modal-gy, 36px) - 132px));
+  min-height: 200px;
+  font-size: 12.5px;
+}
+
+/* ——— Onglets : Catalogue / Créer un module / Environnement ——— */
+.bd-market__tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+}
+.bd-market__tab {
+  padding: 7px 12px;
+  margin-bottom: -1px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+.bd-market__tab:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.bd-market__tab--active,
+.bd-market__tab--active:hover {
+  color: var(--text);
+  background: none;
+  border-bottom-color: var(--accent);
+}
+.bd-market__tab:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+/* Contenu de l'onglet : le Catalogue gère son propre défilement (grille, détails) ; les
+   deux autres onglets défilent d'un bloc, dans une colonne de largeur lisible.
+   Fenêtre très basse et avis empilés : la grille garde une hauteur minimale et c'est alors
+   le panneau entier qui défile (sans effet aux tailles courantes). */
+.bd-market__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.bd-market__panel--page {
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.bd-market__page {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--sp-1) 0 var(--sp-3);
+}
+.bd-market__page .bd-modform__targets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: var(--sp-2);
+}
+.bd-market__page .bd-modenv__log {
+  max-height: 260px;
+}
+
+/* ——— Barre : recherche, segments, tri, actualiser, dossier des modules ———
+   v2.0 (T-0017, B3) : passe à la ligne à toute largeur. Avec « Par pack… », elle débordait
+   entre ~761 et ~865 px (zoom 120-130 %) : « Actualiser » et le dossier des modules sortaient
+   du cadre. Sous 900 px, la recherche prend en plus toute la largeur (@media plus bas). */
+.bd-market__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+.bd-market__searchwrap {
+  position: relative;
+  flex: 1;
+  min-width: 160px;
+  max-width: 360px;
+}
+.bd-market__searchicon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-mute);
+  pointer-events: none;
+}
+.bd-market__search.cm-input {
+  padding-left: 30px;
+}
+.bd-market__segments {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.bd-market__segment {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.bd-market__segment:last-child {
+  border-right: none;
+}
+.bd-market__segment:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.bd-market__segment--active,
+.bd-market__segment--active:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.bd-market__segment:focus-visible,
+.bd-market__chip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+.bd-market__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+  font-size: 11.5px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+.bd-market__sort .cm-select {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+/* ——— Pastilles de filtre ——— */
+.bd-market__chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+.bd-market__chiprow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+/* Pastilles d'une rangée, à droite du libellé : elles se replient en fenêtre normale. */
+.bd-market__chipset {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.bd-market__chiplabel {
+  flex: none;
+}
+.bd-market__chiplabel {
+  min-width: 96px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.bd-market__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.bd-market__chip:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--panel-2);
+}
+.bd-market__chip--active,
+.bd-market__chip--active:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.bd-market__chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.bd-market__chipcount {
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--panel-3);
+  color: var(--text-mute);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bd-market__clear {
+  margin-left: auto;
+}
+
+/* ——— Avis du Catalogue (environnement non prêt, mode 100 % local, présentation des add-ons) ——— */
+.bd-market__intro {
+  flex: none;
+  margin: 0;
+}
+.bd-market__note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.bd-market__note > svg {
+  flex: none;
+  color: var(--text-mute);
+}
+.bd-market__note--warn {
+  border-left-color: var(--warn);
+}
+.bd-market__note--warn > svg {
+  color: var(--warn);
+}
+.bd-market__notetext {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.bd-market__note .cm-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ——— Bandeaux (import refusé, catalogue illisible) ——— */
+.bd-market__banner {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.bd-market__banner > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--danger);
+}
+.bd-market__bannerbody {
+  flex: 1;
+  min-width: 0;
+}
+.bd-market__bannerbody p {
+  margin: 0;
+}
+.bd-market__bannertitle {
+  font-weight: 650;
+}
+.bd-market__issues {
+  max-height: 132px;
+  overflow-y: auto;
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+}
+
+/* ——— Grille de fiches, rangée par pack (v2.0, L7) ——— */
+.bd-market__count {
+  flex: none;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+/* Boîte des sections : la SEULE zone qui défile (les grilles de chaque pack n'ont plus de
+   hauteur propre). */
+.bd-market__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  flex: 1;
+  /* Jamais moins d'une fiche visible (min-height d'une fiche : 136px). */
+  min-height: 150px;
+  overflow-y: auto;
+  /* Le léger retrait garde l'anneau de focus des fiches visible. */
+  padding: 2px 4px 4px 2px;
+}
+.bd-market__pack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.bd-market__packhead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.bd-market__packtext {
+  flex: 1;
+  min-width: 0;
+}
+.bd-market__packtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+  /* Reçoit le focus par programme seulement (fin de « Installer le pack »). */
+  outline: none;
+}
+.bd-market__packcount {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--panel-3);
+  color: var(--text-mute);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bd-market__packdesc {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.bd-market__packhead .cm-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bd-market__packhead .cm-btn[aria-disabled='true'] {
+  cursor: default;
+}
+.bd-market__packhint {
+  margin: 0;
+}
+.bd-market__packstatus {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--accent);
+}
+.bd-market__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  /* Hauteur d'une rangée = sa fiche la plus haute : une rangée ne retombe jamais à la
+     hauteur minimale des fiches (leur pied déborderait). */
+  grid-auto-rows: max-content;
+  gap: var(--sp-3);
+  align-content: start;
+}
+.bd-marketcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 136px;
+  padding: var(--sp-3);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.bd-marketcard:hover {
+  border-color: var(--border-strong);
+}
+.bd-marketcard:focus-within {
+  border-color: var(--border-focus);
+}
+.bd-marketcard--busy {
+  border-color: var(--accent);
+}
+.bd-marketcard--off .bd-marketcard__name {
+  color: var(--text-dim);
+}
+.bd-marketcard__open {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+}
+.bd-marketcard__open:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 4px;
+}
+.bd-marketcard__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.bd-marketcard__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-md);
+  background: var(--panel-3);
+  color: var(--text-dim);
+}
+.bd-marketcard__icon--addon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bd-marketcard__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-marketcard__summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.8em;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.bd-marketcard__summary--empty {
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.bd-marketcard__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.bd-marketcard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 26px;
+}
+.bd-marketcard__version {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-marketcard__working {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+/* Badges d'état (le texte est toujours présent : jamais la couleur seule). */
+.bd-marketstate--installed {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.bd-marketstate--update {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+.bd-marketstate--modified,
+.bd-marketstate--broken {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.bd-marketstate--personal {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bd-marketstate--busy {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* Module refusé au contrôle ou identifiant en double : à regarder. */
+.bd-marketbadge--flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.bd-marketbadge--kind {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  padding: 0 6px;
+}
+/* « À cocher vous-même » (v2.0, L7) : jamais installé par un pack. Bord tireté, texte écrit. */
+.bd-marketbadge--optin {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  padding: 0 6px;
+}
+
+/* ——— États vides ——— */
+.bd-market__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  text-align: center;
+  color: var(--text-mute);
+}
+.bd-market__empty p {
+  margin: 0;
+  font-size: 12.5px;
+}
+.bd-market__emptyactions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+/* ——— Vue détails ——— */
+.bd-market__detailshead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.bd-market__detailstitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+.bd-market__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: var(--sp-4);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-items: start;
+  padding-right: 2px;
+}
+.bd-market__main > :first-child,
+.bd-market__side > :first-child {
+  margin-top: 0;
+}
+.bd-market__main .cm-section-title:first-child {
+  margin-top: 0;
+}
+.bd-market__text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.bd-market__text--dim {
+  color: var(--text-mute);
+}
+.bd-market__notice {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 2px solid var(--warn);
+  border-radius: var(--r-sm);
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bd-market__domains {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bd-market__domain {
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+/* « + N autres » : suite de la liste des domaines, sur sa propre ligne. */
+.bd-market__domainsmore {
+  flex: 1 0 100%;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-mute);
+  overflow-wrap: anywhere;
+}
+/* Ligne permanente « adresse IP / VPN » d'un module ou d'un add-on qui la demande. */
+.bd-market__opsec {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: var(--sp-3) 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bd-market__opsec svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+/* Module livré hors ligne (v2.0, L7) : à la place de la liste des domaines contactés. */
+.bd-market__offline {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: var(--sp-3) 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--success);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bd-market__offline svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+/* Source des données tierces (attribution) : adresses longues, coupées où il faut. */
+.bd-market__datasource {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.bd-market__hints {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bd-market__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.bd-market__hint svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-mute);
+}
+.bd-market__hint--warn {
+  border-left: 3px solid var(--warn);
+}
+.bd-market__hint--warn svg {
+  color: var(--warn);
+}
+/* Contrôle d'un module : résultat de « Vérifier » et problèmes relevés. */
+.bd-market__review {
+  margin-top: var(--sp-3);
+}
+.bd-market__review .bd-modcard__lint {
+  margin-top: 0;
+}
+.bd-market__issuelist {
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.bd-market__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel-2);
+}
+.bd-market__slug {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-mute);
+  overflow-wrap: anywhere;
+}
+.bd-market__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px var(--sp-3);
+  margin: 0;
+  font-size: 12px;
+}
+.bd-market__facts dt {
+  color: var(--text-mute);
+}
+.bd-market__facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bd-market__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bd-market__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bd-market__actions .cm-btn {
+  justify-content: center;
+}
+.bd-market__blocked {
+  margin: 0;
+}
+.bd-market__side .bd-addoncard__consent {
+  margin-top: 0;
+}
+
+/* ——— Pied de fenêtre ——— */
+.bd-market__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-width: 0;
+}
+.bd-market__footerleft {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.bd-market__footerhint {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* v2.0 (T-0017, B3) : sous 900 px, la recherche prend toute la largeur, sur sa propre ligne, et
+   les commandes passent ensemble sur la ligne suivante. Sans cela, la barre passait à la ligne
+   par la fin : entre ~761 et ~820 px (jusqu'à ~895 px en polonais, libellés plus longs), le
+   bouton du dossier des modules restait seul sur la seconde ligne (contrôle à l'écran, 10/12).
+   Une seule rangée demande ~760 px de barre en français, ~735 en anglais, ~830 en polonais
+   (recherche à 160 px). Seuil unique : <html lang> ne suit pas la langue choisie. */
+@media (max-width: 900px) {
+  .bd-market__searchwrap {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .bd-market__toolbar {
+    flex-wrap: wrap;
+  }
+  .bd-market__details {
+    grid-template-columns: 1fr;
+  }
+  .bd-market__page .bd-modform__targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bd-market__note,
+  .bd-market__packhead {
+    flex-wrap: wrap;
+  }
+  .bd-market__footer {
+    flex-wrap: wrap;
+  }
+  .bd-market__footerhint {
+    display: none;
+  }
+}
+/* Fenêtre basse (zoom, mise à l'échelle Windows) : chaque rangée de pastilles tient sur UNE
+   ligne qui défile de côté (molette, clavier, pavé ; barre masquée, bord droit fondu —
+   masque d'opacité, pas une couleur) : la grille garde la place des fiches. */
+@media (max-height: 700px) {
+  .bd-market,
+  .bd-market__panel {
+    gap: var(--sp-2);
+  }
+  .bd-market__chips {
+    gap: 4px;
+  }
+  .bd-market__chipset {
+    flex-wrap: nowrap;
+    margin: -3px 0 -3px -3px;
+    padding: 3px 24px 3px 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to left, transparent, #000 24px);
+  }
+  .bd-market__chip {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* Sections par pack plus serrées ; la phrase d'un pack revient à la ligne, 2 lignes au
+     plus (sa fin reste lisible : infobulle `title` de MarketGrid, lecteurs d'écran). */
+  .bd-market__groups {
+    gap: var(--sp-3);
+  }
+  .bd-market__packdesc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-marketcard,
+  .bd-market__tab,
+  .bd-market__segment,
+  .bd-market__chip {
+    transition: none;
+  }
+}

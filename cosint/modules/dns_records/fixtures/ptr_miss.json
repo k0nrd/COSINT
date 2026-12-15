@@ -1,0 +1,1 @@
+{"Status":3,"TC":false,"RD":true,"RA":true,"AD":true,"CD":false,"Question":[{"name":"8.8.8.8.in-addr.arpa.","type":12}],"Authority":[{"name":"in-addr.arpa.","type":6,"TTL":1787,"data":"ns.example.net. hostmaster.example.net. 2017041914 1800 900 691200 10800"}]}

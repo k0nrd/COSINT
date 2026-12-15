@@ -1,0 +1,102 @@
+# market/openpgp_key_lookup/manifest.yaml
+# Cle OpenPGP publiee et verifiee pour une adresse e-mail (keys.openpgp.org).
+# Une requete : GET https://keys.openpgp.org/vks/v1/by-email/{adresse}
+# (API VKS documentee, sans cle). Une adresse n'est trouvable qu'apres
+# confirmation par son titulaire.
+
+api_version: "1.0.0"
+slug: openpgp_key_lookup
+kind: email
+version: "1.0.1"
+trust_tier: local
+name: "keys.openpgp.org — OpenPGP key"
+description: "Cherche une clé OpenPGP publiée et vérifiée pour une adresse e-mail (empreinte, identité, date)."
+license: MIT
+runtime: async
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - email
+
+scope:
+  domains:
+    - keys.openpgp.org
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.2
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module interroge l'API publique et documentée VKS de keys.openpgp.org
+    (une requête par adresse, sans clé d'accès). Une adresse n'y est
+    trouvable qu'après confirmation par son titulaire : seules des données
+    publiées volontairement sont renvoyées (empreinte de clé, nom déclaré
+    dans la clé, date de création). La recherche n'envoie aucun message au
+    titulaire. Base légale : intérêt légitime (RGPD art. 6.1.f). robots.txt
+    respecté ; débit limité à une requête toutes les cinq secondes.
+  en: |
+    This module queries the public, documented VKS API of keys.openpgp.org
+    (one request per address, no access key). An address can only be found
+    there after its owner confirmed it: only voluntarily published data is
+    returned (key fingerprint, name declared in the key, creation date). The
+    lookup sends no message to the key owner. Legal basis: legitimate
+    interest (GDPR art. 6.1.f). robots.txt is honoured; the rate is limited
+    to one request every five seconds.
+
+legal:
+  tos_url: "https://keys.openpgp.org/about/privacy"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  data_categories:
+    - public_key_material
+    - email_to_identity_link
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://keys.openpgp.org/about/api"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.txt"
+  miss: "fixtures/miss.txt"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - pgp_fingerprint
+  - key_url
+  - name
+  - created_at
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+
+tags:
+  - openpgp
+  - pgp
+  - email
+  - key

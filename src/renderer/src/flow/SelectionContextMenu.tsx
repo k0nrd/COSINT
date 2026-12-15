@@ -2,8 +2,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Copy, Download, ImagePlus, Trash2 } from 'lucide-react'
 import type { ElementStatus } from '@/types'
+import type { ArrangeModeId } from '@shared/arrangeModes'
 import { StatusPicker } from '@/components/board/StatusBadge'
 import { LinkPresetMenuSection } from '@/components/board/LinkPresetMenuSection'
+import { ModulesMenuSection } from '@/components/modules/ModulesMenuSection'
+import { ArrangeSubmenu } from '@/components/board/ArrangeMenu'
 import { t } from '@/i18n'
 
 interface SelectionContextMenuProps {
@@ -27,6 +30,18 @@ interface SelectionContextMenuProps {
   onClose: () => void
   /** §7 v1.9 : liens de la sélection — « Appliquer un préréglage » à tous d'un coup. */
   edgeIds?: string[]
+  /** v2.0 : modules OSINT — entité seule (`entityType`) ou plusieurs entités
+   *  (`entityType: null`, `entityCount` ≥ 2) ; absent = pas de section « Modules ». */
+  modules?: {
+    entityType: string | null
+    entityCount: number
+    onRun: (slugs?: string[]) => void
+    /** v2.0 : « Analyser un fichier… » (entité seule). */
+    onRunFile?: (addonId: string) => void
+  }
+  /** v2.0 : « Ranger la sélection ▸ » (7 modes, T-0019) ; présent seulement avec ≥ 2 éléments
+   *  rangeables sélectionnés (hors zones et masqués, countArrangeCandidates). */
+  onArrange?: (mode: ArrangeModeId) => void
 }
 
 export function SelectionContextMenu({
@@ -41,7 +56,9 @@ export function SelectionContextMenu({
   onSaveImage,
   readOnly = false,
   onClose,
-  edgeIds
+  edgeIds,
+  modules,
+  onArrange
 }: SelectionContextMenuProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ left: screenX, top: screenY })
@@ -145,6 +162,25 @@ export function SelectionContextMenu({
           <ImagePlus size={15} />
           {t('entity.addImage')}
         </button>
+      )}
+      {/* v2.0 : transformations par modules OSINT (entité seule ou sélection d'entités). */}
+      {modules && (
+        <ModulesMenuSection
+          entityType={modules.entityType}
+          entityCount={modules.entityCount}
+          onRun={modules.onRun}
+          onRunFile={modules.onRunFile}
+          onDone={onClose}
+        />
+      )}
+      {/* v2.0 : rangement limité à la sélection — sous-menu dépliable des 7 modes (trait avant « Désencombrer »). */}
+      {onArrange && (
+        <ArrangeSubmenu
+          onPick={(mode) => {
+            onArrange(mode)
+            onClose()
+          }}
+        />
       )}
       {/* §7 v1.9 : préréglage de lien appliqué à tous les liens de la sélection. */}
       {edgeIds && <LinkPresetMenuSection edgeIds={edgeIds} onDone={onClose} />}

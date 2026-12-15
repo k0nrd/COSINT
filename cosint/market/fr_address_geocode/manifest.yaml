@@ -1,0 +1,108 @@
+# market/fr_address_geocode/manifest.yaml
+# Module du Market COSINT : verification et normalisation d'une adresse
+# postale francaise par le service de geocodage de la Geoplateforme (IGN),
+# qui interroge la Base Adresse Nationale. Sans cle, en lecture seule,
+# une requete par cible.
+
+api_version: "1.0.0"
+slug: fr_address_geocode
+kind: meta
+version: "1.0.1"
+trust_tier: local
+name: "French address lookup (BAN)"
+description: "Vérifie et normalise une adresse postale française avec la Base Adresse Nationale et donne ses coordonnées."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+
+scope:
+  domains:
+    - data.geopf.fr
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module envoie l'adresse saisie au service public de géocodage de la
+    Géoplateforme (IGN), sans clé et en lecture seule, et lit la réponse
+    issue de la Base Adresse Nationale (données publiques, Licence Ouverte
+    2.0). Une adresse postale peut être celle d'une personne : base légale
+    intérêt légitime (RGPD art. 6.1.f). Respect des CGU de la Géoplateforme,
+    de robots.txt et d'un débit d'une requête par seconde au plus.
+  en: |
+    This module sends the address you typed to the public geocoding service
+    of the French Géoplateforme (IGN), without a key and read-only, and reads
+    the answer taken from the national address base (BAN, public data, Open
+    Licence 2.0). A postal address can be a person's home: legal basis is
+    legitimate interest (GDPR art. 6.1.f). It respects the Géoplateforme
+    Terms of Use, robots.txt and a rate of one request per second at most.
+
+legal:
+  tos_url: "https://cartes.gouv.fr/cgu/"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - postal_address
+    - geolocation
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://data.geopf.fr/geocodage/openapi"
+  - "https://data.geopf.fr/geocodage/getcapabilities"
+  - "https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/geocodage/"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - normalized_address
+  - postcode
+  - city
+  - district
+  - insee_code
+  - context
+  - address_type
+  - ban_id
+  - coordinates
+  - match_score
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - reason
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - france
+  - address
+  - geocoding
+  - ban

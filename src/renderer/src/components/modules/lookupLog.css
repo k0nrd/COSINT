@@ -1,0 +1,667 @@
+/*
+ * v2.0 (T-0018, L10) — journal des recherches : panneau (lj-*), lien de l'indicateur des
+ * recherches (bd-modrun__log) et fenêtre d'export du .trace (lj-trace*).
+ *
+ * Styles REPRIS de la fenêtre des résultats (results.css, rs-*) et non partagés : le journal
+ * ne dépend d'aucune classe `rs-`. Tout passe par les tokens (thèmes sombre et clair) : aucune
+ * couleur codée en dur. Importé par LookupLogPanel.tsx, TraceExportDialog.tsx ET
+ * ModuleRunsIndicator.tsx (le lien de l'indicateur doit être cliquable même si le panneau n'a
+ * jamais été ouvert).
+ */
+
+/* ——— Lien « Journal » de l'indicateur des recherches ———
+   Le conteneur `.bd-modruns` laisse passer les clics (`pointer-events: none`, modules.css) :
+   pas ce bouton, comme « Tout annuler ». */
+.bd-modrun__log {
+  pointer-events: auto;
+  box-shadow: var(--shadow-md);
+}
+
+/* Texte réservé aux lecteurs d'écran (explication d'un badge, libellé d'un champ). */
+.lj-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ——— Fenêtre du journal ———
+   Grande fenêtre, hauteur FIXE (elle ne saute pas quand un filtre réduit la liste). Les
+   marges suivent la place, comme la fenêtre des résultats. Conteneur de requêtes `lj`. */
+.cm-modal.lj-modal {
+  --lj-gx: clamp(8px, 4vw - 20px, 48px);
+  --lj-gy: clamp(8px, 4vh - 12px, 40px);
+  width: min(1180px, calc(100vw - 2 * var(--lj-gx)));
+  height: min(960px, calc(100vh - 2 * var(--lj-gy)));
+  max-height: none;
+  overflow: hidden;
+  container: lj / size;
+}
+.lj-modal .cm-modal__header {
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.lj-modal .cm-modal__heading {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.lj-modal .cm-modal__title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.lj-modal .cm-modal__subtitle {
+  font-size: 13px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.lj-modal .cm-modal__header > .cm-btn {
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.lj-modal .cm-modal__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.lj-modal .cm-modal__footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 22px;
+  background: var(--bg-elev);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.lj-modal :is(button, select, input):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+/* ——— Avis en tête : phrase d'information, journal plein, entrées non affichées ——— */
+.lj-notices {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 12px 22px 0;
+}
+.lj-notices:empty {
+  display: none;
+}
+.lj-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lj-notice__icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--text-dim);
+}
+.lj-notice__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.lj-notice > .cm-btn {
+  flex: 0 0 auto;
+  align-self: center;
+}
+.lj-alert {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--warn-strong);
+}
+.lj-info {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+/* ——— Barre : recherche, états, opérateur ——— */
+.lj-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.lj-search {
+  display: flex;
+  align-items: center;
+  flex: 0 1 240px;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 150px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--text-dim);
+}
+.lj-search:focus-within {
+  border-color: var(--border-focus);
+}
+.lj-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.lj-modal .lj-search input:focus-visible {
+  outline: none;
+}
+.lj-search input::placeholder {
+  color: var(--text-mute);
+}
+.lj-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.lj-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.lj-chip:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.lj-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+/* Compteur atténué par une COULEUR de texte (≥ 4,5:1), jamais par l'opacité. */
+.lj-chip__count {
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+.lj-chip[aria-pressed='true'] .lj-chip__count {
+  color: var(--text-dim);
+}
+.lj-operator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.lj-operator select {
+  max-width: 220px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* ——— Liste ——— */
+.lj-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 22px;
+  background: var(--panel);
+}
+.lj-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 48px 16px;
+  color: var(--text-dim);
+  font-size: 14px;
+  text-align: center;
+}
+.lj-empty p {
+  margin: 0;
+}
+.lj-table {
+  width: 100%;
+  table-layout: fixed;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.lj-th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 34px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lj-th:first-child {
+  padding-left: 12px;
+  border-top-left-radius: var(--r-lg);
+}
+.lj-th:last-child {
+  border-top-right-radius: var(--r-lg);
+}
+.lj-col--date {
+  width: 140px;
+}
+.lj-col--operator {
+  width: 130px;
+}
+.lj-col--tools {
+  width: 120px;
+}
+.lj-col--result {
+  width: 230px;
+}
+.lj-col--duration {
+  width: 80px;
+}
+.lj-td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  overflow: hidden;
+}
+.lj-td:first-child {
+  padding-left: 12px;
+}
+.lj-entry:last-of-type > tr:last-child > .lj-td {
+  border-bottom: 0;
+}
+.lj-row:hover .lj-td {
+  background: var(--panel-2);
+}
+.lj-row--open .lj-td {
+  border-bottom-color: transparent;
+}
+.lj-td--dim {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.lj-line {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lj-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lj-target__text {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lj-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 3px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+.lj-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.lj-icon-btn:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.lj-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px 2px 2px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lj-toggle:hover {
+  background: var(--panel-3);
+}
+.lj-toggle svg {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+  transition: transform var(--t-fast);
+}
+.lj-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.lj-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Badge d'état : toujours du TEXTE, la couleur ne fait que le souligner. Texte « -strong »
+   sur fond « -soft » : ≥ 4,5:1 dans les deux thèmes. */
+.lj-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--panel-3);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lj-pill--ok {
+  color: var(--success-strong);
+  background: var(--success-soft);
+}
+.lj-pill--degraded,
+.lj-pill--blocked,
+.lj-pill--conflict {
+  color: var(--warn-strong);
+  background: var(--warn-soft);
+}
+.lj-pill--error {
+  color: var(--danger-strong);
+  background: var(--danger-soft);
+}
+.lj-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  line-height: 15px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* Détail d'une recherche (outils dépliés). */
+.lj-details > .lj-td {
+  padding-top: 0;
+  background: var(--panel);
+}
+.lj-row:hover + .lj-details > .lj-td {
+  background: var(--panel-2);
+}
+.lj-tools {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px dashed var(--border);
+}
+.lj-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 220px) 110px;
+  align-items: center;
+  column-gap: 12px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.lj-tool__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lj-tool__version {
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.lj-tool__reason {
+  min-width: 0;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lj-tool__found {
+  color: var(--text-dim);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lj-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 4px 0 2px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.lj-run__label {
+  font-weight: 600;
+}
+.lj-more {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 0;
+}
+.lj-purged,
+.lj-clock {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.lj-purged {
+  color: var(--text-dim);
+}
+
+/* ——— Pied : compteur, exports, purge ——— */
+.lj-foot {
+  display: flex;
+  flex: 1 1 200px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px var(--sp-4);
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.lj-foot__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  margin-left: auto;
+}
+
+/* Confirmation de purge (dans la même fenêtre : deux fenêtres empilées se fermeraient
+   ensemble sur Échap). */
+.lj-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: 640px;
+  padding: 24px 22px;
+}
+.lj-confirm__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.lj-confirm__body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* ——— Fenêtre compacte ———
+   Opérateur et Durée passent à une largeur NULLE, sans sortir de la grille : avec
+   `display: none`, la ligne dépliée (colSpan 6) rouvrait deux colonnes sans largeur qui
+   écrasaient la Cible. `visibility: hidden` les retire aussi des lecteurs d'écran. Seuil à
+   900 px : entre 760 et 900 px, les six colonnes ne laissaient que 30 à 100 px à la Cible. */
+@container lj (max-width: 899px) {
+  .lj-col--operator,
+  .lj-col--duration {
+    width: 0;
+    padding: 0;
+    border-left: 0;
+    border-right: 0;
+    visibility: hidden;
+  }
+  .lj-col--date {
+    width: 110px;
+  }
+  .lj-col--result {
+    width: 150px;
+  }
+  .lj-tool {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .lj-tool__reason,
+  .lj-tool__found {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+@container lj (max-height: 559px) {
+  .lj-modal .cm-modal__header {
+    padding: 10px 16px 8px;
+  }
+  .lj-toolbar {
+    padding: 8px 16px;
+  }
+  .lj-notices {
+    padding: 8px 16px 0;
+  }
+  .lj-scroll {
+    padding: 10px 16px;
+  }
+}
+
+/* ——— Export du .trace : case du journal ——— */
+.lj-trace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.lj-trace__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+.lj-trace__check input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.lj-trace__warn {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.lj-trace__omitted {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-mute);
+}

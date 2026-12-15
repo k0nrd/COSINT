@@ -103,11 +103,37 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     textKey: 'tutorial.search.text'
   },
   {
+    // v2.0 : bouton « Ranger » (réservé aux éditeurs ; absent → coach sans repère).
+    id: 'arrange',
+    scope: 'board',
+    anchor: 'auto-arrange',
+    titleKey: 'tutorial.arrange.title',
+    textKey: 'tutorial.arrange.text'
+  },
+  {
+    // v2.0 : chemin du menu natif traduit et badges « Confirmé » / « À vérifier ».
+    id: 'modules',
+    scope: 'board',
+    anchor: 'modules',
+    titleKey: 'tutorial.modules.title',
+    textKey: 'tutorial.modules.text2'
+  },
+  {
+    // v2.0 : une recherche en ligne sort du poste (sites tiers, adresse IP, VPN, mode
+    // « 100 % local ») — tout ne tient pas dans la fiche de l'étape « modules ».
+    id: 'lookup-privacy',
+    scope: 'board',
+    anchor: 'modules',
+    titleKey: 'tutorial.lookupPrivacy.title',
+    textKey: 'tutorial.lookupPrivacy.text'
+  },
+  {
     id: 'share',
     scope: 'board',
     anchor: 'share',
+    // T-0025 : l'ancien texte disait « jamais par un serveur », faux avec un serveur TURN saisi.
     titleKey: 'tutorial.share.title',
-    textKey: 'tutorial.share.text'
+    textKey: 'tutorial.share.text2'
   },
   {
     id: 'roles',
@@ -117,17 +143,20 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     textKey: 'tutorial.roles.text'
   },
   {
+    // v2.0 : l'ancien texte promettait que rien ne sortait des postes ; le nouveau nomme
+    // l'exception (recherche en ligne → sites tiers, depuis l'adresse IP).
     id: 'privacy',
     scope: 'board',
     anchor: 'connection',
     titleKey: 'tutorial.privacy.title',
-    textKey: 'tutorial.privacy.text'
+    textKey: 'tutorial.privacy.text3'
   },
   {
     id: 'storage',
     scope: 'board',
+    // T-0025 : l'ancien texte disait « personne d'autre ne l'a », faux sur un tableau partagé.
     titleKey: 'tutorial.storage.title',
-    textKey: 'tutorial.storage.text'
+    textKey: 'tutorial.storage.text2'
   },
   {
     id: 'export',

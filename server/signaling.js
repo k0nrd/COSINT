@@ -3,10 +3,15 @@
  * Mini-serveur de signalisation y-webrtc pour COSINT (v1.3, §1.2 ; durci v1.8.7).
  *
  * Adapté du script officiel `y-webrtc/bin/server.js` (MIT). Rôle : mettre en
- * relation les pairs d'une même « room » (identifiant dérivé, non réversible).
+ * relation les pairs d'une même « room » (identifiant dérivé du code de partage par une
+ * dérivation rapide : un attaquant très motivé qui voit le serveur pourrait en théorie
+ * retrouver le code par recherche exhaustive, voir SECURITY.md).
  * Il ne voit passer AUCUNE donnée de tableau : les messages `publish` sont
- * chiffrés de bout en bout (AES-GCM, clé dérivée du code de partage) et le
- * contenu des tableaux ne transite jamais par la signalisation.
+ * chiffrés de bout en bout (AES-GCM) et le contenu des tableaux ne transite
+ * jamais par la signalisation. La clé dépend du salon : le salon du document est
+ * chiffré avec le secret de session aléatoire du tableau ; le code de partage ne
+ * sert qu'au salon d'attente, et au salon du document d'un ancien tableau sans
+ * secret de session (avant le salon d'attente).
  *
  * ——— §1 v1.8.7 : deux ajouts pour les déploiements en réseau fermé ———
  *

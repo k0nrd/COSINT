@@ -1,0 +1,18 @@
+{
+  "name": {
+    "fr": "Annuaire des entreprises (France)",
+    "en": "French company register",
+    "pl": "Francuski rejestr przedsiębiorstw"
+  },
+  "description": {
+    "fr": "Retrouve une entreprise française par nom ou SIREN/SIRET : siège, activité, dirigeants.",
+    "en": "Finds a French company by name or SIREN/SIRET: head office, activity, officers.",
+    "pl": "Wyszukuje francuską firmę po nazwie lub numerze SIREN/SIRET: siedziba, działalność, kierownictwo."
+  },
+  "notice": {
+    "fr": "Source : API publique « Recherche d’entreprises » de l’État français (recherche-entreprises.api.gouv.fr), données INSEE Sirene et Registre national des entreprises sous Licence Ouverte 2.0, sans clé, une requête par recherche. Peut renvoyer des données personnelles : nom et fonction des dirigeants, et le nom d’un entrepreneur individuel comme nom d’entreprise. Les dates de naissance ne sont jamais lues, les fiches à diffusion restreinte sont ignorées et l’adresse d’un entrepreneur individuel n’est jamais renvoyée. Une recherche par nom ne donne que des candidats (nom, SIREN, commune) : relancez sur le SIREN pour la fiche. Conditions de la source non relues lors de l’écriture du module (voir LEGAL.md).",
+    "en": "Source: the French State’s public “Recherche d’entreprises” API (recherche-entreprises.api.gouv.fr), INSEE Sirene and National Business Register data under Licence Ouverte 2.0, no key, one request per lookup. May return personal data: officers’ names and roles, and the name of a sole trader used as the company name. Birth dates are never read, records with restricted diffusion are skipped and a sole trader’s address is never returned. A search by name only returns candidates (name, SIREN, town): run it again on the SIREN for the record. Source terms not re-read when the module was written (see LEGAL.md).",
+    "pl": "Źródło: publiczne API „Recherche d’entreprises” państwa francuskiego (recherche-entreprises.api.gouv.fr), dane INSEE Sirene i krajowego rejestru przedsiębiorstw na licencji Licence Ouverte 2.0, bez klucza, jedno zapytanie na wyszukiwanie. Może zwracać dane osobowe: imiona, nazwiska i funkcje osób zarządzających oraz nazwisko przedsiębiorcy indywidualnego jako nazwę firmy. Daty urodzenia nigdy nie są odczytywane, wpisy o ograniczonym rozpowszechnianiu są pomijane, a adres przedsiębiorcy indywidualnego nigdy nie jest zwracany. Wyszukiwanie po nazwie zwraca tylko kandydatów (nazwa, SIREN, miejscowość): uruchom ponownie na numerze SIREN, aby uzyskać wpis. Warunki źródła nie zostały ponownie przeczytane podczas pisania modułu (zob. LEGAL.md)."
+  },
+  "entityTypes": ["company", "institution", "unique_identifier"]
+}

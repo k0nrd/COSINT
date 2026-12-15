@@ -21,6 +21,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Boxes,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -32,6 +33,7 @@ import {
   Spline,
   Palette,
   Radar,
+  Scale,
   Server,
   ShieldCheck,
   TriangleAlert,
@@ -52,12 +54,16 @@ import {
   type Theme,
   type ToolbarPosition
 } from '@/store/settings'
+import { isOpsecNoticeHidden } from '@shared/opsecNotice'
 import { ICE_SERVERS } from '@/sync/network'
 import { parseOrgProfile, serializeOrgProfile } from '@/lib/orgProfile'
 import { locateServer } from '@/sync/discovery'
 import { REPO_URL, deployGuideUrl, openExternal } from '@/lib/project'
 import { useToasts } from '@/store/toasts'
 import { useTutorial } from '@/store/tutorial'
+// v2.0 (T-0017) : « Choisir mes outils de recherche » (jamais pour un visiteur, comme le Market).
+import { useMarket } from '@/store/market'
+import { useOnboarding } from '@/store/onboarding'
 import { USER_COLORS } from '@/lib/colors'
 import type { UserProfile } from '@/types'
 import { Modal } from '@/components/common/Modal'
@@ -118,6 +124,9 @@ function NetworkRecap({ config }: { config: EffectiveNetworkConfig }): JSX.Eleme
   // par défaut par référence quand (et seulement quand) elles sont utilisées.
   const signalingPublic = config.signalingUrls === DEFAULT_SIGNALING_URLS
   const icePublic = config.iceServers === ICE_SERVERS
+  // Un serveur TURN (« turn: » ou « turns: ») peut relayer le contenu, chiffré : la phrase
+  // « ne transite par AUCUN serveur » ne vaut que sans lui. Les ICE par défaut sont du STUN seul.
+  const usesRelay = config.iceServers.some((server) => iceUrls(server).some((url) => /^turns?:/i.test(url)))
   return (
     <div className="hm-recap" role="status">
       <div className="hm-recap__title">{t('settings.recapTitle')}</div>
@@ -173,7 +182,7 @@ function NetworkRecap({ config }: { config: EffectiveNetworkConfig }): JSX.Eleme
           </>
         )}
         <dt>{t('settings.recapContent')}</dt>
-        <dd>{t('settings.recapContentValue')}</dd>
+        <dd>{t(usesRelay ? 'settings.recapContentRelay' : 'settings.recapContentDirect')}</dd>
       </dl>
       {config.contactsPublicServices ? (
         <p className="hm-recap__verdict hm-recap__verdict--public">
@@ -183,7 +192,9 @@ function NetworkRecap({ config }: { config: EffectiveNetworkConfig }): JSX.Eleme
       ) : (
         <p className="hm-recap__verdict hm-recap__verdict--clean">
           <ShieldCheck size={14} aria-hidden="true" />
-          {t('settings.recapVerdictClean')}
+          {/* Mode standard : les recherches des modules et les photos de profil restent possibles
+              (T-0031). En mode local ils sont bloqués : la phrase d'origine y reste exacte. */}
+          {t(config.mode === 'standard' ? 'settings.recapVerdictCleanStd' : 'settings.recapVerdictClean')}
         </p>
       )}
     </div>
@@ -204,6 +215,12 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
   const signalingToken = useSettings((state) => state.signalingToken)
   const autoDiscoverServer = useSettings((state) => state.autoDiscoverServer)
   const setAutoDiscoverServer = useSettings((state) => state.setAutoDiscoverServer)
+  // v2.0 : rappel « adresse IP / VPN » avant une recherche en ligne (actif = non masqué).
+  const opsecNoticeEnabled = useSettings((state) => !isOpsecNoticeHidden(state.opsecNoticeHiddenVersion))
+  const setOpsecNoticeEnabled = useSettings((state) => state.setOpsecNoticeEnabled)
+  // v2.0 : « Télécharger les photos de profil trouvées » (actif par défaut).
+  const profilePhotos = useSettings((state) => state.profilePhotos)
+  const setProfilePhotos = useSettings((state) => state.setProfilePhotos)
   const setProfile = useSettings((state) => state.setProfile)
   const setTheme = useSettings((state) => state.setTheme)
   const setLanguage = useSettings((state) => state.setLanguage)
@@ -215,6 +232,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
   const setSignalingToken = useSettings((state) => state.setSignalingToken)
   const pushToast = useToasts((state) => state.push)
   const openTutorialIntro = useTutorial((state) => state.openIntro)
+  const canChooseTools = useMarket((state) => state.canEdit)
 
   const [tab, setTab] = useState<SettingsTab>('profile')
   const [draft, setDraft] = useState<UserProfile>(() => draftProfile(profile))
@@ -225,6 +243,11 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
   const [localUpdateDraft, setLocalUpdateDraft] = useState(localUpdateCheck)
   const [tokenDraft, setTokenDraft] = useState(signalingToken)
   const [autoDiscoverDraft, setAutoDiscoverDraft] = useState(autoDiscoverServer)
+  // null = case non touchée : le réglage suit alors ce qu'une autre fenêtre enregistre
+  // (« Ne plus afficher » coché ailleurs pendant que ce dialogue est ouvert).
+  const [opsecDraft, setOpsecDraft] = useState<boolean | null>(null)
+  // Même règle pour les photos de profil : non touchée, la case suit les autres fenêtres.
+  const [photosDraft, setPhotosDraft] = useState<boolean | null>(null)
   const [searching, setSearching] = useState(false)
   const [pseudoError, setPseudoError] = useState(false)
   const [signalingError, setSignalingError] = useState(false)
@@ -372,6 +395,11 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
     setLocalUpdateCheck(localUpdateDraft)
     setSignalingToken(tokenDraft.trim())
     setAutoDiscoverServer(autoDiscoverDraft)
+    // Rappel OPSEC : écrit seulement si la case a été touchée ; réactiver efface aussi la
+    // dernière acceptation (le rappel revient à la prochaine recherche en ligne).
+    if (opsecDraft !== null) setOpsecNoticeEnabled(opsecDraft)
+    // Photos de profil : écrit seulement si la case a été touchée.
+    if (photosDraft !== null) setProfilePhotos(photosDraft)
     // La langue est déjà appliquée en direct : figer la référence pour ne pas la restaurer.
     initialLanguage.current = language
     pushToast(t('settings.saved'), 'success')
@@ -382,6 +410,32 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
   const replayTutorial = (): void => {
     handleCancel()
     openTutorialIntro()
+  }
+
+  /**
+   * v2.0 (T-0017) : rouvre l'assistant des outils de recherche. Comme le tutoriel : referme
+   * d'abord les réglages par « Annuler » (thème et langue en aperçu restaurés) — jamais
+   * fermés directement, sinon l'aperçu resterait appliqué sous l'assistant.
+   */
+  const chooseTools = (): void => {
+    handleCancel()
+    useOnboarding.getState().openWizard()
+  }
+
+  /**
+   * v2.0 (T-0017) : licences des logiciels tiers. Le processus principal montre le THIRD_PARTY.md
+   * livré avec l'application, sélectionné dans son dossier (canal sans argument : le chemin n'est
+   * jamais choisi ici). Un refus, un fichier absent ou un canal pas encore enregistré donnent un
+   * message, jamais d'erreur muette.
+   */
+  const openLicenses = async (): Promise<void> => {
+    let opened = false
+    try {
+      opened = typeof window.cosint?.openLicenses === 'function' && (await window.cosint.openLicenses()) === true
+    } catch {
+      opened = false
+    }
+    if (!opened) pushToast(t('onboarding.about.licensesShowError'), 'error')
   }
 
   const themeOption = (value: Theme, label: string): JSX.Element => (
@@ -526,10 +580,10 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
 
           {tab === 'network' && (
             <>
-              <p className="hm-tabpanel__lead">{t('settings.networkHint')}</p>
+              <p className="hm-tabpanel__lead">{t('settings.networkHint2')}</p>
               <div className="hm-netmode">
                 {modeCard('standard', t('settings.modeStandard'), t('settings.modeStandardDesc'))}
-                {modeCard('local', t('settings.modeLocal'), t('settings.modeLocalDesc'))}
+                {modeCard('local', t('settings.modeLocal'), t('settings.modeLocalDesc2'))}
               </div>
 
               <label className="cm-label" htmlFor="hm-settings-signaling">
@@ -637,7 +691,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
                         </button>
                       </div>
                     </div>
-                    <p className="cm-hint">{t('settings.orgProfileHint')}</p>
+                    <p className="cm-hint">{t('settings.orgProfileHint2')}</p>
                   </div>
                 </>
               )}
@@ -668,6 +722,31 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
                 </>
               )}
 
+              {/* v2.0 : rappel « adresse IP / VPN » avant une recherche en ligne — permet de
+                  le faire revenir après « Ne plus afficher ». */}
+              <label className="hm-radio hm-update-check">
+                <input
+                  type="checkbox"
+                  checked={opsecDraft ?? opsecNoticeEnabled}
+                  onChange={(event) => setOpsecDraft(event.target.checked)}
+                />
+                {t('settings.opsecNotice')}
+              </label>
+              <p className="cm-hint">{t('settings.opsecNoticeDesc')}</p>
+
+              {/* v2.0 : photos de profil trouvées par une recherche — décochée, aucune photo
+                  n'est demandée (les fiches gardent leurs initiales). */}
+              <label className="hm-radio hm-update-check">
+                <input
+                  type="checkbox"
+                  checked={photosDraft ?? profilePhotos}
+                  onChange={(event) => setPhotosDraft(event.target.checked)}
+                  data-setting="profile-photos"
+                />
+                {t('settings.profilePhotos')}
+              </label>
+              <p className="cm-hint">{t('settings.profilePhotosDesc2')}</p>
+
               <NetworkRecap config={draftConfig} />
             </>
           )}
@@ -684,7 +763,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
                   <AuthorTag />
                 </div>
               </div>
-              <p className="hm-about-tab__tagline">{t('settings.aboutTagline')}</p>
+              <p className="hm-about-tab__tagline">{t('settings.aboutTagline2')}</p>
 
               <div className="hm-about-tab__row">
                 <button className="cm-btn" onClick={replayTutorial}>
@@ -692,6 +771,15 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
                 </button>
                 <p className="cm-hint">{t('settings.aboutTutorialHint')}</p>
               </div>
+
+              {canChooseTools && (
+                <div className="hm-about-tab__row">
+                  <button className="cm-btn" onClick={chooseTools}>
+                    <Boxes size={15} /> {t('onboarding.chooseTools')}
+                  </button>
+                  <p className="cm-hint">{t('onboarding.about.chooseToolsHint')}</p>
+                </div>
+              )}
 
               <div className="hm-about-tab__row">
                 <button className="cm-btn" onClick={() => openExternal(REPO_URL)}>
@@ -705,6 +793,16 @@ export function SettingsDialog({ onClose }: SettingsDialogProps): JSX.Element {
                   <Server size={15} /> {t('settings.aboutDeploy')}
                 </button>
                 <p className="cm-hint">{t('settings.aboutDeployHint')}</p>
+              </div>
+
+              <div className="hm-about-tab__row">
+                <button className="cm-btn" onClick={() => void openLicenses()}>
+                  <Scale size={15} /> {t('onboarding.about.licenses')}
+                </button>
+                {/* T-0017 (MAIN-3) : renvoie à THIRD_PARTY.md, qui donne l'emplacement de chaque
+                    licence (Electron et Chromium sont à côté de l'exécutable, pas dans resources).
+                    Le fichier est montré dans son dossier, jamais ouvert (choix du 10/12). */}
+                <p className="cm-hint">{t('onboarding.about.licensesHintFolder')}</p>
               </div>
 
               <p className="hm-about">{t('settings.about', { version: version || '…' })}</p>

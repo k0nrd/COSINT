@@ -24,7 +24,8 @@ describe('normalizeExternalUrl — cas valides', () => {
     expect(normalizeExternalUrl('https://exemple.org/r?q=osint&lang=fr#section')).toBe(
       'https://exemple.org/r?q=osint&lang=fr#section'
     )
-    expect(normalizeExternalUrl('exemple.org/r?q=a b'.replace(' ', '%20'))).toBe(
+    // Espace déjà encodé en %20 (chaîne littérale : aucun remplacement partiel).
+    expect(normalizeExternalUrl('exemple.org/r?q=a%20b')).toBe(
       'https://exemple.org/r?q=a%20b'
     )
   })

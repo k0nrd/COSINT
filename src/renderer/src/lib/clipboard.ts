@@ -7,8 +7,9 @@
  * fragment de graphe autoportant. On réutilise les assainisseurs défensifs de
  * lib/serialization pour valider un fragment collé (qui peut venir de l'extérieur).
  */
-import type { BoardEdgeData, BoardNodeData } from '@/types'
+import type { BoardEdgeData, BoardNodeData, ModuleResultList } from '@/types'
 import { newId } from '@/lib/id'
+import { cloneResultList } from '@/lib/resultListModel'
 import { sanitizeEdge, sanitizeNode } from '@/lib/serialization'
 
 export const CLIP_FORMAT = 'cosint-clip'
@@ -117,6 +118,17 @@ export function clipBounds(nodes: BoardNodeData[]): { minX: number; minY: number
   return { minX, minY, maxX, maxY }
 }
 
+/** v2.0 — liste d'une fiche de résultats collée : ids de nœuds remappés, ids de lignes conservés. */
+function remapResults(list: ModuleResultList, idMap: Map<string, string>): ModuleResultList {
+  const copy = cloneResultList(list)
+  copy.seedId = idMap.get(copy.seedId) ?? copy.seedId
+  for (const item of copy.items) {
+    if (item.from !== undefined) item.from = idMap.get(item.from) ?? item.from
+    if (item.parents) item.parents = item.parents.map((parent) => idMap.get(parent) ?? parent)
+  }
+  return copy
+}
+
 /**
  * Recrée un fragment prêt à insérer : nouveaux ids (nœuds ET champs), positions
  * décalées de (dx, dy), waypoints translatés du même offset, liens remappés vers les
@@ -130,9 +142,10 @@ export function remapClip(
   now: number
 ): { nodes: BoardNodeData[]; edges: BoardEdgeData[] } {
   const idMap = new Map<string, string>()
+  // Ids attribués d'abord : une fiche de résultats peut désigner un nœud placé APRÈS elle.
+  for (const node of clip.nodes) idMap.set(node.id, newId())
   const nodes: BoardNodeData[] = clip.nodes.map((node) => {
-    const id = newId()
-    idMap.set(node.id, id)
+    const id = idMap.get(node.id) as string
     return {
       ...node,
       id,
@@ -143,6 +156,10 @@ export function remapClip(
       style: node.style ? { ...node.style } : undefined,
       // §2 v1.9 (galerie) : copie profonde de la liste d'images (mêmes hashes).
       images: node.images ? node.images.map((image) => ({ ...image })) : undefined,
+      // v2.0 — fiche de résultats : entité de départ et parents suivent le collage quand
+      // ils en font partie (sinon laissés : la sortie se fera sans lien vers la graine).
+      // Les ids de LIGNES ne changent pas.
+      results: node.results ? remapResults(node.results, idMap) : undefined,
       createdBy: author,
       createdAt: now,
       updatedBy: author,

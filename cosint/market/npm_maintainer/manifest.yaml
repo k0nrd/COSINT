@@ -1,0 +1,110 @@
+# market/npm_maintainer/manifest.yaml
+# Module du Market "username" : paquets npm publies par un identifiant et
+# adresse e-mail publique du mainteneur, via l'API de recherche documentee du
+# registre npm (GET /-/v1/search?text=maintainer:<identifiant>), sans
+# authentification.
+
+api_version: "1.0.0"
+slug: npm_maintainer
+kind: username
+version: "1.0.1"
+trust_tier: local
+name: "npm — package maintainer"
+description: "Retrouve les paquets npm publiés par un identifiant et l'adresse e-mail publique du mainteneur."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - username
+
+scope:
+  domains:
+    - registry.npmjs.org
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module interroge l'API de recherche publique et documentée du registre
+    npm (GET /-/v1/search, filtre « maintainer ») sans authentification, à
+    raison d'une seule requête par cible. Il ne lit que ce que les mainteneurs
+    publient avec leurs paquets : identifiant, adresse e-mail publique, noms de
+    paquets et liens de dépôt. Rien n'est renvoyé si l'identifiant exact ne
+    figure pas parmi les mainteneurs d'un paquet. Base légale : intérêt légitime
+    (RGPD art. 6.1.f). Respect des conditions d'utilisation de npm, de
+    robots.txt et d'un débit prudent ; aucune donnée n'est conservée par le
+    module.
+  en: |
+    This module queries the public, documented search API of the npm registry
+    (GET /-/v1/search, "maintainer" filter) without authentication, with a
+    single request per target. It only reads what maintainers publish with
+    their packages: username, public e-mail address, package names and
+    repository links. Nothing is returned unless the exact username is listed
+    among the maintainers of a package. Legal basis: legitimate interest
+    (GDPR art. 6.1.f). It respects the npm Terms of Use, robots.txt and a
+    conservative rate; the module stores no data.
+
+legal:
+  tos_url: "https://docs.npmjs.com/policies/open-source-terms"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - public_profile
+    - contact
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md"
+  - "https://registry.npmjs.org/-/v1/search"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - profile_url
+  - username
+  - email
+  - package_count
+  - package
+  - repositories
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+robots_override: false
+
+tags:
+  - npm
+  - developer
+  - username

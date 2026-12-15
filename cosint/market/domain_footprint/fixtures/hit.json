@@ -1,0 +1,9 @@
+{
+  "token_endpoint": "https://login.microsoftonline.com/11111111-2222-4333-8444-555555555555/oauth2/token",
+  "issuer": "https://sts.windows.net/11111111-2222-4333-8444-555555555555/",
+  "tenant_region_scope": "EU",
+  "name": "cosint_probe",
+  "status": "preloaded",
+  "bulk": false,
+  "preloadedDomain": "cosint_probe"
+}

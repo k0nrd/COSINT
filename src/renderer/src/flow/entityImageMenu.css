@@ -1,0 +1,46 @@
+/*
+ * v2.0 — menu d'une image d'entité (flow/EntityImageMenu.tsx). Base commune des menus du
+ * canvas (.fl-add-menu, canvas.css) ; ici, seulement l'intitulé « Afficher comme », la
+ * colonne de coche des modes et le focus clavier. Tokens uniquement (thèmes sombre + clair).
+ */
+.fl-img-menu {
+  min-width: 216px;
+}
+.fl-img-menu .fl-add-menu__item {
+  min-height: 30px;
+}
+/* Focus clavier visible (flèches) — le survol garde le fond des autres menus. */
+.fl-img-menu .fl-add-menu__item:focus {
+  outline: none;
+}
+.fl-img-menu .fl-add-menu__item:focus-visible {
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--border-focus);
+}
+.fl-img-menu .fl-add-menu__item--danger:focus-visible {
+  background: var(--danger-soft);
+}
+/* Intitulé du groupe de modes (petites capitales, comme les étiquettes des fiches). */
+.fl-img-menu__head {
+  padding: 6px 9px 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  user-select: none;
+}
+/* Colonne de coche : les trois libellés restent alignés, coché ou non. */
+.fl-img-menu__check {
+  flex: 0 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+.fl-img-menu__radio--checked,
+.fl-img-menu__radio--checked:hover {
+  background: var(--accent-soft);
+}

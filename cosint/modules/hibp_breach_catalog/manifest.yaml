@@ -1,0 +1,110 @@
+# modules/hibp_breach_catalog/manifest.yaml
+# Catalogue public des fuites de Have I Been Pwned (API v3, points d'acces
+# sans cle /breaches?domain= et /breach/{Name}). Metadonnees d'organisation
+# uniquement : jamais d'adresse, de mot de passe ni d'identifiant.
+# Donnees HIBP sous licence CC BY 4.0 (credit : haveibeenpwned.com).
+
+api_version: "1.0.0"
+slug: hibp_breach_catalog
+kind: breach
+version: "1.0.0"
+trust_tier: bundled
+name: "Have I Been Pwned Breach Catalogue"
+description: "Fuites de données publiquement connues touchant un domaine ou une organisation (catalogue Have I Been Pwned) : date, volume, types de données exposées. Ne fournit jamais d'identifiants."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - breach
+  - domain
+
+scope:
+  domains:
+    - haveibeenpwned.com
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 0.5
+  burst: 1
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module lit le catalogue public des fuites de Have I Been Pwned (API v3,
+    points d'accès sans clé /breaches et /breach), données publiées sous
+    licence CC BY 4.0 et créditées à haveibeenpwned.com. Il ne renvoie que des
+    métadonnées sur des organisations (date, volume, catégories de données) :
+    jamais d'adresse, de mot de passe ni d'identifiant, et aucune recherche
+    par e-mail. Base légale : intérêt légitime (RGPD art. 6.1.f). Respect des
+    CGU HIBP et de robots.txt.
+  en: |
+    This module reads Have I Been Pwned's public breach catalogue (API v3
+    keyless /breaches and /breach endpoints), data licensed CC BY 4.0 and
+    credited to haveibeenpwned.com. It only returns organisation-level
+    metadata (date, size, data categories): never addresses, passwords or
+    credentials, and no per-email search. Legal basis: legitimate interest
+    (GDPR art. 6.1.f). It respects the HIBP Terms of Use and robots.txt.
+
+legal:
+  tos_url: "https://haveibeenpwned.com/TermsOfUse"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - breach_metadata
+  pii_level: low
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://haveibeenpwned.com/API/v3#AllBreaches"
+  - "https://haveibeenpwned.com/API/v3#SingleBreach"
+  - "https://haveibeenpwned.com/API/v3#License"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.txt"
+  blocked: "fixtures/blocked.html"
+  soft_404: "fixtures/soft_404.json"
+
+pii_classes:
+  - breach_name
+  - domain
+  - breach_date
+  - added_date
+  - pwn_count
+  - data_classes
+  - description
+  - url
+  - avatar_url
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - hibp
+  - breach
+  - leak
+  - domain

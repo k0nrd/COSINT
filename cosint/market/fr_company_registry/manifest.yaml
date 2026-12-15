@@ -1,0 +1,121 @@
+# market/fr_company_registry/manifest.yaml
+# Module optionnel du Market : fiche d'une entreprise francaise par SIREN,
+# SIRET, numero de TVA ou nom, via l'API publique « Recherche d'entreprises »
+# de l'Etat (INSEE Sirene + Registre national des entreprises). Sans cle,
+# lecture seule, une requete par cible.
+
+api_version: "1.0.0"
+slug: fr_company_registry
+kind: meta
+version: "1.0.2"
+trust_tier: local
+name: "Annuaire des entreprises (France)"
+description: "Retrouve une entreprise française par nom ou SIREN/SIRET : siège, activité, dirigeants."
+license: MIT
+
+author:
+  name: "COSINT"
+  url: "https://github.com/k0nrd/COSINT"
+
+targets:
+  - meta
+
+scope:
+  domains:
+    - recherche-entreprises.api.gouv.fr
+  auth: none
+  reads_only: true
+
+rate:
+  per_domain_rps: 1.0
+  burst: 2
+  backoff_on_429: exponential
+  per_target_timeout_s: 15
+
+legal_notice:
+  fr: |
+    Ce module interroge l'API publique « Recherche d'entreprises » de l'État
+    français (données INSEE Sirene et Registre national des entreprises,
+    Licence Ouverte 2.0), sans clé et en lecture seule. Les fiches dont la
+    diffusion est restreinte sont ignorées et les dates de naissance des
+    dirigeants ne sont jamais lues. L'adresse d'un entrepreneur individuel
+    (souvent son domicile) n'est jamais renvoyée. Une recherche par nom ne
+    donne que des candidats (nom, SIREN, commune). Les noms de dirigeants sont
+    des données personnelles rendues publiques par la loi : base légale RGPD art. 6.1.f
+    (intérêt légitime), usage limité à l'enquête en cours. Respect des CGU du
+    service, de robots.txt et d'un débit prudent.
+  en: |
+    This module queries the French State's public "Recherche d'entreprises"
+    API (INSEE Sirene and National Business Register data, Licence Ouverte
+    2.0), without a key and read-only. Records with restricted diffusion are
+    skipped and officers' birth dates are never read. A sole trader's
+    address (often a home address) is never returned. A search by name only
+    returns candidates (name, SIREN, town). Officers' names are
+    personal data made public by law: GDPR legal basis art. 6.1.f (legitimate
+    interest), use limited to the investigation at hand. It respects the
+    service Terms, robots.txt and a conservative rate.
+
+legal:
+  tos_url: "https://recherche-entreprises.api.gouv.fr/docs/"
+  robots_checked_at: "2026-11-09T00:00:00Z"
+  robots_policy: strict
+  robots_exceptions: []
+  data_categories:
+    - company_registry
+    - company_officers
+    - business_address
+  pii_level: medium
+  gdpr_lawful_basis: legitimate_interest
+  retention_hint_days: 30
+
+data_sources:
+  - "https://recherche-entreprises.api.gouv.fr/docs/"
+  - "https://recherche-entreprises.api.gouv.fr/search"
+
+blocked_signals:
+  http_status: [403, 429, 503]
+  body_markers:
+    - "captcha"
+    - "Just a moment"
+    - "cf-chl-bypass"
+    - "challenge-platform"
+
+probe:
+  hit: "fixtures/hit.json"
+  miss: "fixtures/miss.json"
+  blocked: "fixtures/blocked.html"
+
+pii_classes:
+  - company
+  - siren
+  - siret
+  - vat_number
+  - status
+  - creation_date
+  - activity_code
+  - legal_form_code
+  - company_category
+  - location
+  - coordinates
+  - full_name
+  - officers
+  - company_match
+
+config_schema: []
+
+log_fields:
+  - event
+  - status
+  - target_hash
+  - url
+
+dependencies: []
+python_requires: ">=3.11"
+runtime: async
+
+tags:
+  - france
+  - company
+  - siren
+  - siret
+  - registry

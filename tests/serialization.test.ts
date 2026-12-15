@@ -20,11 +20,14 @@ import {
   edgeToYMap,
   getCommentsMap,
   getEdgesMap,
+  getFilesMap,
   getNodesMap,
   nodeToYMap,
   writeMeta,
   yMapToNode
 } from '@/sync/model'
+import { readFileStatus, registerFile, registerVerifiedFiles } from '@/sync/files'
+import type { BoardHandle } from '@/sync/BoardDoc'
 
 /** Data-URL d'un PNG 1×1 (image factice). */
 const DATA_URL =
@@ -291,5 +294,138 @@ describe('parseTrace — assainissement', () => {
     })
     const parsed = parseTrace(json)
     expect(parsed.nodes[0].tags).toEqual(['ok', 'aussi'])
+  })
+})
+
+// ——— v2.0 : photos de profil des fiches de résultats (`resultFiles`) ———
+
+/** Data-URL d'un JPEG factice (en-tête seulement : le contenu n'est jamais décodé ici). */
+const JPEG_URL = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDA=='
+const INCOMPLETE = 'IncompleteHashXXXXXXXX'
+
+function resultsDoc(complete: string): Y.Doc {
+  const doc = new Y.Doc()
+  doc.transact(() => {
+    const files = getFilesMap(doc)
+    // Fichier incomplet : 1 morceau reçu sur 2.
+    files.set(`m:${INCOMPLETE}`, { mime: 'image/png', chunkCount: 2, size: 40 })
+    files.set(`c:${INCOMPLETE}:0`, 'AAAA')
+    const card = makeNode({
+      id: 'card',
+      kind: 'entity',
+      entityType: 'generic_other',
+      title: 'god — 2 comptes',
+      results: {
+        v: 1,
+        slug: 'username_sites',
+        tool: 'Recherche de pseudo multi-sites',
+        seedId: 'seed',
+        type: 'account_profile',
+        autoTitle: 'god — 2 comptes',
+        items: [
+          { id: 'r1', type: 'account_profile', title: 'https://site001.example/god', site: 'Site 001', url: '', confidence: 70, avatarHash: complete, bannerHash: INCOMPLETE, displayName: 'Alex Martin' },
+          { id: 'r2', type: 'account_profile', title: 'https://site002.example/god', site: 'Site 002', url: '', confidence: 35, avatarHash: INCOMPLETE }
+        ],
+        truncated: 0,
+        dropped: 0,
+        partial: false,
+        updatedAt: 3,
+        summary: '2026-11-22 14:02 UTC — 2 trouvés'
+      }
+    })
+    getNodesMap(doc).set(card.id, nodeToYMap(card))
+  })
+  return doc
+}
+
+describe('v2.0 — photos de profil des fiches de résultats dans le .trace', () => {
+  it('l’export embarque les photos complètes et retire de la copie les hashes incomplets (jamais de référence pendante)', async () => {
+    const source = new Y.Doc()
+    const complete = (await registerFile({ doc: source } as unknown as BoardHandle, DATA_URL))!
+    const doc = resultsDoc(complete)
+    // Le fichier complet est enregistré dans CE document.
+    await registerFile({ doc } as unknown as BoardHandle, DATA_URL)
+    const exported = exportBoardData(doc, 1)
+    expect(exported.resultFiles).toEqual([{ hash: complete, dataUrl: DATA_URL }])
+    const items = exported.nodes.find((node) => node.id === 'card')!.results!.items
+    expect(items[0]).toMatchObject({ avatarHash: complete, displayName: 'Alex Martin' })
+    expect(Object.hasOwn(items[0], 'bannerHash')).toBe(false)
+    expect(Object.hasOwn(items[1], 'avatarHash')).toBe(false)
+    // Le document n'est pas modifié par l'export.
+    const live = yMapToNode('card', getNodesMap(doc).get('card')!).results!.items
+    expect(live[0].bannerHash).toBe(INCOMPLETE)
+
+    // Aller-retour : relu, réimporté, photo enregistrée (hash revérifié) dans le nouveau tableau.
+    const parsed = parseTrace(serializeTrace(exported))
+    expect(parsed.resultFiles).toEqual([{ hash: complete, dataUrl: DATA_URL }])
+    expect(parsed.nodes.find((node) => node.id === 'card')!.results!.summary).toBe('2026-11-22 14:02 UTC — 2 trouvés')
+    const target = new Y.Doc()
+    importTraceIntoDoc(parsed, target)
+    expect(await registerVerifiedFiles({ doc: target } as unknown as BoardHandle, parsed.resultFiles!)).toBe(1)
+    expect(readFileStatus(target, complete)).toMatchObject({ status: 'complete', dataUrl: DATA_URL })
+  })
+
+  it('un tableau sans photo n’écrit pas de `resultFiles` (fichier identique pour v1.9.2)', () => {
+    expect(Object.hasOwn(exportBoardData(buildSampleDoc(), 1), 'resultFiles')).toBe(false)
+    expect(Object.hasOwn(parseTrace(traceJson({})), 'resultFiles')).toBe(false)
+  })
+
+  it('parseTrace écarte une entrée trop grosse, non image, au hash invalide ou en double ; 2000 au plus', () => {
+    const good = { hash: 'GoodHashAAAAAAAAAAAAAA', dataUrl: DATA_URL }
+    const raw = JSON.parse(traceJson({})) as Record<string, unknown>
+    raw.resultFiles = [
+      good,
+      { hash: 'JpegHashAAAAAAAAAAAAAA', dataUrl: JPEG_URL },
+      { hash: 'BigHashAAAAAAAAAAAAAAA', dataUrl: `data:image/png;base64,${'A'.repeat(1024 * 1024)}` },
+      { hash: 'SvgHashAAAAAAAAAAAAAAA', dataUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' },
+      { hash: 'TextHashAAAAAAAAAAAAAA', dataUrl: 'data:text/html;base64,PGI+eDwvYj4=' },
+      { hash: 'NoB64HashAAAAAAAAAAAAA', dataUrl: 'data:image/png,<svg onload=x>' },
+      { hash: 'bad hash', dataUrl: DATA_URL },
+      { hash: good.hash, dataUrl: JPEG_URL },
+      'texte',
+      null
+    ]
+    expect(parseTrace(JSON.stringify(raw)).resultFiles).toEqual([good, { hash: 'JpegHashAAAAAAAAAAAAAA', dataUrl: JPEG_URL }])
+    raw.resultFiles = Array.from({ length: 2500 }, (_, i) => ({ hash: `Hash${String(i).padStart(18, '0')}`, dataUrl: DATA_URL }))
+    expect(parseTrace(JSON.stringify(raw)).resultFiles).toHaveLength(2000)
+    raw.resultFiles = 'pas une liste'
+    expect(Object.hasOwn(parseTrace(JSON.stringify(raw)), 'resultFiles')).toBe(false)
+  })
+
+  it('registerVerifiedFiles refuse un fichier dont le hash déclaré n’est pas le sien', async () => {
+    const doc = new Y.Doc()
+    const handle = { doc } as unknown as BoardHandle
+    const forged = 'ForgedHashAAAAAAAAAAAA'
+    expect(await registerVerifiedFiles(handle, [{ hash: forged, dataUrl: DATA_URL }, { hash: forged, dataUrl: 'pas une data-url' }])).toBe(0)
+    expect(readFileStatus(doc, forged).status).toBe('missing')
+    expect(getFilesMap(doc).size).toBe(0)
+    const real = (await registerFile({ doc: new Y.Doc() } as unknown as BoardHandle, DATA_URL))!
+    expect(await registerVerifiedFiles(handle, [{ hash: real, dataUrl: DATA_URL }])).toBe(1)
+    expect(readFileStatus(doc, real).status).toBe('complete')
+  })
+
+  it('seconde relecture : un fichier dont les octets ne sont pas du type déclaré n’est ni importé ni exporté', async () => {
+    const SVG_AS_PNG = 'data:image/png;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIG9ubG9hZD0ieCIvPg=='
+    const JPEG_AS_PNG = JPEG_URL.replace('image/jpeg', 'image/png')
+    const PNG_AS_WEBP = DATA_URL.replace('image/png', 'image/webp')
+    const WEBP_URL = 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAA='
+    const raw = JSON.parse(traceJson({})) as Record<string, unknown>
+    raw.resultFiles = [
+      { hash: 'SvgPngHashAAAAAAAAAAAA', dataUrl: SVG_AS_PNG },
+      { hash: 'JpegPngHashAAAAAAAAAAA', dataUrl: JPEG_AS_PNG },
+      { hash: 'PngWebpHashAAAAAAAAAAA', dataUrl: PNG_AS_WEBP },
+      { hash: 'ShortHashAAAAAAAAAAAAA', dataUrl: 'data:image/png;base64,iVBO' },
+      { hash: 'WebpHashAAAAAAAAAAAAAA', dataUrl: WEBP_URL }
+    ]
+    expect(parseTrace(JSON.stringify(raw)).resultFiles).toEqual([{ hash: 'WebpHashAAAAAAAAAAAAAA', dataUrl: WEBP_URL }])
+
+    // Export : une photo « PNG » qui n'en est pas une n'est pas embarquée, son hash est retiré de la ligne.
+    const forged = (await registerFile({ doc: new Y.Doc() } as unknown as BoardHandle, SVG_AS_PNG))!
+    const doc = resultsDoc(forged)
+    await registerFile({ doc } as unknown as BoardHandle, SVG_AS_PNG)
+    expect(readFileStatus(doc, forged).status).toBe('complete')
+    const exported = exportBoardData(doc, 1)
+    expect(Object.hasOwn(exported, 'resultFiles')).toBe(false)
+    expect(Object.hasOwn(exported.nodes.find((node) => node.id === 'card')!.results!.items[0], 'avatarHash')).toBe(false)
   })
 })

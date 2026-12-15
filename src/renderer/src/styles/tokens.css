@@ -46,8 +46,13 @@
   --danger: #e5675f;
   --danger-soft: rgba(229, 103, 95, 0.14);
   --warn: #d9a441;
+  --warn-soft: rgba(217, 164, 65, 0.14);
   --success: #4cb782;
   --success-soft: rgba(76, 183, 130, 0.14);
+  /* Petit texte posé sur un fond « -soft » (pastilles d'état) : ≥ 4,5:1 sur ce fond. */
+  --warn-strong: #d9a441;
+  --success-strong: #4cb782;
+  --danger-strong: #e5675f;
 
   /* Canvas */
   --canvas-bg: #0b0c0e;
@@ -74,7 +79,8 @@
 
   --text: #17191c;
   --text-dim: #5b616b;
-  --text-mute: #646a74;
+  /* Même exigence qu'en sombre : ≥ 4,5:1 jusque sur --panel-3. */
+  --text-mute: #616771;
 
   --accent: #3d5bd9;
   --accent-hover: #3450c4;
@@ -89,8 +95,16 @@
   --danger: #c9403a;
   --danger-soft: rgba(201, 64, 58, 0.1);
   --warn: #9a6a00;
+  --warn-soft: rgba(154, 106, 0, 0.1);
   --success: #1a7f4f;
   --success-soft: rgba(26, 127, 79, 0.1);
+  /* --warn / --success n'atteignent que 4,2:1 et 4,4:1 sur leur fond « -soft » en thème
+     clair : teintes plus sombres pour le petit texte des pastilles (5,2:1 et 5,4:1). */
+  --warn-strong: #875c00;
+  --success-strong: #157044;
+  /* Petit texte d'erreur sur --panel-2 (« Transfert de l'image incomplet… ») : --danger
+     n'y atteint que 4,3:1 en thème clair ; cette teinte donne 5,3:1 (4,9:1 sur --panel-3). */
+  --danger-strong: #b5342e;
 
   --canvas-bg: #eceef0;
   --canvas-dots: #cdd1d7;

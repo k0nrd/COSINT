@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+*.pyo
+.cache/
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+.tox/
+
+# Local artefacts (fiverr_osint standalone output + cosint runs)
+*.log
+last_blocked.html
+last_blocked_proxy.html
+last_login.html
+page_auth.html
+.workflow_result.json
+.wf_journal.jsonl
+.wmn_hosts.yaml
+
+# Config utilisateur (contient potentiellement un consent token)
+config.yaml
+
+# Working dirs engine
+/tmp/cosint-*

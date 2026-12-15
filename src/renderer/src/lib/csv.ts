@@ -6,11 +6,53 @@
  * CRLF ou LF. Détection automatique du séparateur (`,` `;` tabulation) et de la
  * présence d'une ligne d'en-tête. À l'écriture : guillemets seulement si nécessaires,
  * BOM UTF-8 optionnel (pour Excel), fins de ligne CRLF.
+ *
+ * Neutralisation des formules (v2.0, constat I26) : les valeurs exportées peuvent venir
+ * de la personne visée (nom affiché, bio lus sur un site). Une cellule qui commence par
+ * `=`, `+`, `-`, `@`, une tabulation, un retour chariot ou un saut de ligne serait
+ * exécutée comme formule par Excel ou LibreOffice (`=HYPERLINK(…)` contacte un serveur,
+ * `=cmd|…` lance une commande), même entre guillemets. À l'écriture, `csvCell` la
+ * préfixe donc d'une apostrophe (`guardCsvFormula`), AVANT la mise entre guillemets,
+ * en-têtes compris. À la lecture, `parseCsv` retire cette apostrophe
+ * (`unguardCsvFormula`) avant toute détection : export puis import COSINT rendent la
+ * valeur d'origine. Dans le tableur, l'apostrophe reste visible devant la valeur.
+ * Limite acceptée : une cellule d'un autre outil qui vaut vraiment `'-texte` perd son
+ * apostrophe à l'import.
  */
 
 export type CsvDelimiter = ',' | ';' | '\t'
 
 const DELIMITERS: CsvDelimiter[] = [',', ';', '\t']
+
+/**
+ * Caractères qui font d'une cellule une formule dans un tableur : `=`, `+`, `-`, `@`,
+ * tabulation, retour chariot, plus le saut de ligne par prudence. UNE SEULE liste,
+ * partagée par l'écriture et la lecture : c'est elle qui garantit l'aller-retour.
+ */
+const FORMULA_TRIGGERS = '[=+\\-@\\t\\r\\n]'
+/** Zéro apostrophe ou plus, puis un déclencheur : la valeur doit être préfixée. */
+const NEEDS_GUARD_RE = new RegExp(`^'*${FORMULA_TRIGGERS}`)
+/** Au moins une apostrophe, puis un déclencheur : une apostrophe a été ajoutée. */
+const IS_GUARDED_RE = new RegExp(`^'+${FORMULA_TRIGGERS}`)
+
+/**
+ * Neutralise une valeur qui serait lue comme une formule : lui ajoute une apostrophe
+ * en tête. Le `'*` protège les vraies apostrophes : « 'Ndrangheta » n'est pas touché
+ * (pas de déclencheur après l'apostrophe), et « '@john' … » devient « ''@john' … »,
+ * pour que la lecture, qui retire UNE apostrophe, rende la valeur intacte.
+ */
+export function guardCsvFormula(value: string): string {
+  return NEEDS_GUARD_RE.test(value) ? `'${value}` : value
+}
+
+/**
+ * Inverse de `guardCsvFormula` : retire UNE apostrophe si elle est suivie (après
+ * d'éventuelles autres apostrophes) d'un déclencheur. Pour toute chaîne `v`,
+ * `unguardCsvFormula(guardCsvFormula(v)) === v`.
+ */
+export function unguardCsvFormula(cell: string): string {
+  return IS_GUARDED_RE.test(cell) ? cell.slice(1) : cell
+}
 
 export interface ParsedCsv {
   /** En-tête détecté (ou null si absent). */
@@ -112,6 +154,9 @@ export function guessHasHeader(records: string[][]): boolean {
 /**
  * Analyse un CSV. Sépare l'en-tête (si présent) des lignes de données. Le séparateur
  * et la présence d'en-tête sont détectés si non fournis. Le BOM UTF-8 est retiré.
+ * L'apostrophe de neutralisation (voir `guardCsvFormula`) est retirée de chaque cellule
+ * juste après le découpage, AVANT la détection d'en-tête et avant toute détection de
+ * type (lib/csvSchema.ts) : un « '+33 6… » relu est bien reconnu comme un téléphone.
  */
 export function parseCsv(
   input: string,
@@ -119,27 +164,33 @@ export function parseCsv(
 ): ParsedCsv {
   const text = input.replace(/^\uFEFF/, '')
   const delimiter = options.delimiter ?? detectDelimiter(text)
-  const records = tokenize(text, delimiter).filter(
-    (record) => !(record.length === 1 && record[0] === '')
-  )
+  const records = tokenize(text, delimiter)
+    .map((record) => record.map(unguardCsvFormula))
+    .filter((record) => !(record.length === 1 && record[0] === ''))
   const hasHeader = options.hasHeader ?? guessHasHeader(records)
   if (records.length === 0) return { header: null, rows: [], delimiter, hasHeader: false }
   if (hasHeader) return { header: records[0], rows: records.slice(1), delimiter, hasHeader: true }
   return { header: null, rows: records, delimiter, hasHeader: false }
 }
 
-/** Échappe une cellule pour l'écriture (guillemets seulement si nécessaires). */
+/**
+ * Échappe une cellule pour l'écriture (guillemets seulement si nécessaires). Une
+ * formule est d'abord neutralisée (`guardCsvFormula`) : l'apostrophe doit être DANS les
+ * guillemets, car le tableur exécute aussi une formule écrite entre guillemets.
+ */
 export function csvCell(value: string, delimiter: CsvDelimiter): string {
   if (value === '') return ''
-  if (value.includes('"') || value.includes(delimiter) || /[\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`
+  const safe = guardCsvFormula(value)
+  if (safe.includes('"') || safe.includes(delimiter) || /[\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`
   }
-  return value
+  return safe
 }
 
 /**
  * Génère un CSV depuis une matrice de chaînes. BOM UTF-8 optionnel (Excel), fins de
  * ligne CRLF. La première ligne peut être l'en-tête (à la charge de l'appelant).
+ * Chaque cellule, en-tête compris, passe par `csvCell` : les formules sont neutralisées.
  */
 export function stringifyCsv(
   rows: string[][],
