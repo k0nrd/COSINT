@@ -12,6 +12,7 @@ import {
   boardItems,
   investigationItems84,
   narrowZoneBoard,
+  perfMs,
   subzoneCornerBoard,
   withHidden,
   type TestBoard
@@ -101,6 +102,6 @@ describe('mode Grille (vrai moteur)', () => {
       expect(arrangeBoard(input).kind).toBe('arranged')
       best = Math.min(best, performance.now() - start)
     }
-    expect(best).toBeLessThan(200)
+    expect(perfMs(best)).toBeLessThan(200)
   })
 })

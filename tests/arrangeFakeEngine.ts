@@ -739,10 +739,24 @@ export function outsideGrownFrame(
 }
 
 /**
- * Meilleure durée (ms) de `run` face à une borne `limit` : un rangement d'échauffement, puis au
- * plus 3 séries de 3 rangements ; on garde la meilleure durée et l'on s'arrête dès qu'une série
- * passe sous la borne (même mesure que N-M4 d'arrangeEngine.test.ts). Un moteur vraiment plus
- * lent dépasse la borne à chaque série ; un pic de charge passager, seulement à une série.
+ * Les machines partagées de GitHub (variable `CI`) sont lentes et irrégulières : le 15/12/2026, le
+ * même commit y passait puis y échouait à dix minutes d'écart (pile de 2 000 cartes : 707 ms, contre
+ * 150 à 210 ms sur un poste). Les bornes gardent leur sens sur un poste ; en CI, elles ne servent
+ * qu'à repérer une régression grave (4 fois plus lent).
+ */
+const CI_SLOWNESS = process.env.CI ? 4 : 1
+
+/** Durée mesurée (ms) ramenée à celle d'un poste : à comparer aux bornes des tests de durée. */
+export function perfMs(elapsed: number): number {
+  return elapsed / CI_SLOWNESS
+}
+
+/**
+ * Meilleure durée (ms, ramenée à un poste par `perfMs`) de `run` face à une borne `limit` : un
+ * rangement d'échauffement, puis au plus 3 séries de 3 rangements ; on garde la meilleure durée et
+ * l'on s'arrête dès qu'une série passe sous la borne (même mesure que N-M4 d'arrangeEngine.test.ts).
+ * Un moteur vraiment plus lent dépasse la borne à chaque série ; un pic de charge passager,
+ * seulement à une série.
  */
 export function bestUnder(run: () => unknown, limit: number): number {
   run() // échauffement JIT
@@ -751,7 +765,7 @@ export function bestUnder(run: () => unknown, limit: number): number {
     for (let k = 0; k < 3; k++) {
       const start = performance.now()
       run()
-      best = Math.min(best, performance.now() - start)
+      best = Math.min(best, perfMs(performance.now() - start))
     }
   }
   return best

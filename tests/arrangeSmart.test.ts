@@ -12,6 +12,7 @@ import {
   boardItems,
   investigationItems84,
   narrowZoneBoard,
+  perfMs,
   separated,
   subzoneCornerBoard,
   wideStarZoneBoard,
@@ -178,7 +179,7 @@ describe('performances (§6.2-20)', () => {
         best = Math.min(best, performance.now() - start)
         expect(res.kind).toBe('arranged')
       }
-      expect(best).toBeLessThan(200)
+      expect(perfMs(best)).toBeLessThan(200)
     })
   }
 })

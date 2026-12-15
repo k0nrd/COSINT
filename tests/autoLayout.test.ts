@@ -27,6 +27,7 @@ import {
   makeEdgeData,
   setEdgeRouting
 } from '@/sync/boardOps'
+import { perfMs } from './arrangeFakeEngine'
 
 type Box = Omit<LayoutRect, 'id'>
 
@@ -262,7 +263,7 @@ describe('autoLayout', () => {
     const moves = autoLayout(nodes, edges)
     const elapsed = performance.now() - start
     expect(moves.size).toBeGreaterThan(500)
-    expect(elapsed).toBeLessThan(200)
+    expect(perfMs(elapsed)).toBeLessThan(200)
     const linked = new Set(edges.flatMap((e) => (e.source === e.target ? [] : [e.source, e.target])))
     assertNoOverlap(finalRects(nodes, moves).filter((r) => linked.has(r.id)), 30)
   })
