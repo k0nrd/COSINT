@@ -51,7 +51,7 @@ jobs:
           node-version: 22
           cache: npm
       # Python + dépendances du moteur : pour le test bout en bout des modules ci-dessous.
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       # Même installation que l'application (verrou à empreintes, roues seulement) : le
@@ -158,7 +158,7 @@ jobs:
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip
